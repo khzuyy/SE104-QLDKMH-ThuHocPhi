@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QLDKMH.BUS", "QLDKMH.BUS\QL
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QLDKMH.Web", "QLDKMH.Web\QLDKMH.Web.csproj", "{B387C39E-43EE-46BE-8C70-B44648CC3E53}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QLDKMH.Tests", "QLDKMH.Tests\QLDKMH.Tests.csproj", "{0CD0602F-39E7-4C59-B3DF-B3A453639582}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -36,5 +38,9 @@ Global
 		{B387C39E-43EE-46BE-8C70-B44648CC3E53}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B387C39E-43EE-46BE-8C70-B44648CC3E53}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B387C39E-43EE-46BE-8C70-B44648CC3E53}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0CD0602F-39E7-4C59-B3DF-B3A453639582}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0CD0602F-39E7-4C59-B3DF-B3A453639582}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0CD0602F-39E7-4C59-B3DF-B3A453639582}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0CD0602F-39E7-4C59-B3DF-B3A453639582}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

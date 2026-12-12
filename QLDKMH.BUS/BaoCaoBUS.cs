@@ -91,8 +91,12 @@ public sealed class BaoCaoBUS
                 r.SoTienConLai.ToString("0")));
         }
 
-        var utf8Bom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
-        return utf8Bom.GetBytes(sb.ToString());
+        var preamble = Encoding.UTF8.GetPreamble();
+        var body = Encoding.UTF8.GetBytes(sb.ToString());
+        var result = new byte[preamble.Length + body.Length];
+        Buffer.BlockCopy(preamble, 0, result, 0, preamble.Length);
+        Buffer.BlockCopy(body, 0, result, preamble.Length, body.Length);
+        return result;
     }
 
     private static string EscapeCsv(string? val)

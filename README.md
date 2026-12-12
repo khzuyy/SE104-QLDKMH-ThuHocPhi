@@ -5,6 +5,7 @@
 - `QLDKMH.DAL`: `DataProvider` (Singleton, Parameterized Query, `SqlTransaction`) + 10 lớp DAL.
 - `QLDKMH.BUS`: 10 lớp BUS (chứa nghiệp vụ QĐ1–QĐ7, PBKDF2-SHA256) + `AppConfigBUS`.
 - `QLDKMH.Web`: 11 Controllers + ActionFilter `[RequireScreen]` (RBAC theo `PHANQUYENMANHINH`) + Razor Views.
+- `QLDKMH.Tests`: Bộ kiểm thử tự động xUnit kiểm chứng giá trị biên, quy định QĐ1–QĐ7, bảo mật RBAC và toàn vẹn giao dịch đồng thời `SqlTransaction`.
 
 Quy tắc thang máy: `QLDKMH.Web` chỉ tham chiếu `QLDKMH.BUS` và `QLDKMH.DTO` (không tham chiếu trực tiếp `QLDKMH.DAL`).
 
@@ -20,6 +21,10 @@ Quy tắc thang máy: `QLDKMH.Web` chỉ tham chiếu `QLDKMH.BUS` và `QLDKMH.D
    dotnet run --project QLDKMH.Web
    ```
    Mở `http://localhost:5006` trên trình duyệt.
+4. Chạy bộ kiểm thử tự động xUnit (kết nối CSDL `QLDKMH_THUHP` và tự dọn dữ liệu kiểm thử):
+   ```powershell
+   dotnet test QLDKMH_THUHP.sln --verbosity normal
+   ```
 
 ## Trạng thái các phân hệ
 - **Đã hoàn thiện 100% (10/10 Use Cases — 13/13 màn hình):**
