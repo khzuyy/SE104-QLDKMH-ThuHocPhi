@@ -11,7 +11,7 @@ Quy tắc thang máy: `QLDKMH.Web` chỉ tham chiếu `QLDKMH.BUS` và `QLDKMH.D
 ## Hướng dẫn chạy nhanh
 1. Nạp CSDL `QLDKMH_THUHP` bằng file `../../baocao_chuan_hoa/QLDKMH_THUHP.sql`:
    ```powershell
-   sqlcmd -S localhost -E -C -I -i "..\..\baocao_chuan_hoa\QLDKMH_THUHP.sql"
+   sqlcmd -S localhost -E -C -I -f 65001 -i "..\..\baocao_chuan_hoa\QLDKMH_THUHP.sql"
    ```
 2. Kiểm tra chuỗi kết nối trong `QLDKMH.Web/appsettings.json`.
 3. Chạy ứng dụng:
