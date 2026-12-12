@@ -1,0 +1,526 @@
+-- =============================================================================
+-- HỆ THỐNG WEB QUẢN LÝ ĐĂNG KÝ MÔN HỌC VÀ THU HỌC PHÍ CỦA SINH VIÊN (SE104)
+-- Nhóm 25 - Lớp SE104.R13 - UIT
+-- Hệ quản trị CSDL: Microsoft SQL Server (T-SQL)
+-- Đồng bộ 100% với Chương 3 (20 Bảng, 2 Views, 7 Indexes, 14 Tham số QĐ1–QĐ7)
+-- =============================================================================
+
+IF DB_ID(N'QLDKMH_THUHP') IS NULL
+BEGIN
+    CREATE DATABASE QLDKMH_THUHP;
+END
+GO
+
+USE QLDKMH_THUHP;
+GO
+
+-- =============================================================================
+-- PHẦN 1: TẠO 20 BẢNG DỮ LIỆU THEO ĐÚNG THỨ TỰ KHÓA NGOẠI (3NF + TIẾN HÓA)
+-- =============================================================================
+
+-- 1. PHANQUYEN
+CREATE TABLE dbo.PHANQUYEN (
+    MaVaiTro   VARCHAR(10)   NOT NULL,
+    TenVaiTro  NVARCHAR(50)  NOT NULL,
+    MoTaQuyen  NVARCHAR(200) NULL,
+    CONSTRAINT PK_PHANQUYEN PRIMARY KEY (MaVaiTro)
+);
+GO
+
+-- 2. PHANQUYENMANHINH
+CREATE TABLE dbo.PHANQUYENMANHINH (
+    MaVaiTro   VARCHAR(10) NOT NULL,
+    MaManHinh  VARCHAR(50) NOT NULL,
+    CONSTRAINT PK_PHANQUYENMANHINH PRIMARY KEY (MaVaiTro, MaManHinh),
+    CONSTRAINT FK_PQMH_PHANQUYEN FOREIGN KEY (MaVaiTro) REFERENCES dbo.PHANQUYEN(MaVaiTro)
+);
+GO
+
+-- 3. KHOA
+CREATE TABLE dbo.KHOA (
+    MaKhoa   VARCHAR(10)   NOT NULL,
+    TenKhoa  NVARCHAR(100) NOT NULL,
+    CONSTRAINT PK_KHOA PRIMARY KEY (MaKhoa)
+);
+GO
+
+-- 4. NGANH
+CREATE TABLE dbo.NGANH (
+    MaNganh   VARCHAR(10)   NOT NULL,
+    TenNganh  NVARCHAR(100) NOT NULL,
+    MaKhoa    VARCHAR(10)   NOT NULL,
+    CONSTRAINT PK_NGANH PRIMARY KEY (MaNganh),
+    CONSTRAINT FK_NGANH_KHOA FOREIGN KEY (MaKhoa) REFERENCES dbo.KHOA(MaKhoa)
+);
+GO
+
+-- 5. TINH
+CREATE TABLE dbo.TINH (
+    MaTinh   VARCHAR(10)   NOT NULL,
+    TenTinh  NVARCHAR(100) NOT NULL,
+    CONSTRAINT PK_TINH PRIMARY KEY (MaTinh)
+);
+GO
+
+-- 6. HUYEN
+CREATE TABLE dbo.HUYEN (
+    MaHuyen        VARCHAR(10)   NOT NULL,
+    TenHuyen       NVARCHAR(100) NOT NULL,
+    MaTinh         VARCHAR(10)   NOT NULL,
+    VungSauVungXa  BIT           NOT NULL CONSTRAINT DF_HUYEN_VSVX DEFAULT (0),
+    CONSTRAINT PK_HUYEN PRIMARY KEY (MaHuyen),
+    CONSTRAINT FK_HUYEN_TINH FOREIGN KEY (MaTinh) REFERENCES dbo.TINH(MaTinh)
+);
+GO
+
+-- 7. DOITUONG
+CREATE TABLE dbo.DOITUONG (
+    MaDoiTuong      VARCHAR(10)   NOT NULL,
+    TenDoiTuong     NVARCHAR(100) NOT NULL,
+    TiLeGiamHocPhi  DECIMAL(3,2)  NOT NULL,
+    CONSTRAINT PK_DOITUONG PRIMARY KEY (MaDoiTuong),
+    CONSTRAINT CK_DOITUONG_TiLeGiam CHECK (TiLeGiamHocPhi >= 0.00 AND TiLeGiamHocPhi <= 1.00)
+);
+GO
+
+-- 8. SINHVIEN
+CREATE TABLE dbo.SINHVIEN (
+    MSSV        VARCHAR(10)   NOT NULL,
+    HoTen       NVARCHAR(100) NOT NULL,
+    NgaySinh    DATE          NOT NULL,
+    GioiTinh    NVARCHAR(5)   NOT NULL,
+    DiaChi      NVARCHAR(200) NULL,
+    MaHuyen     VARCHAR(10)   NOT NULL,
+    MaDoiTuong  VARCHAR(10)   NOT NULL,
+    MaNganh     VARCHAR(10)   NOT NULL,
+    CONSTRAINT PK_SINHVIEN PRIMARY KEY (MSSV),
+    CONSTRAINT CK_SINHVIEN_GioiTinh CHECK (GioiTinh IN (N'Nam', N'Nữ')),
+    CONSTRAINT FK_SINHVIEN_HUYEN FOREIGN KEY (MaHuyen) REFERENCES dbo.HUYEN(MaHuyen),
+    CONSTRAINT FK_SINHVIEN_DOITUONG FOREIGN KEY (MaDoiTuong) REFERENCES dbo.DOITUONG(MaDoiTuong),
+    CONSTRAINT FK_SINHVIEN_NGANH FOREIGN KEY (MaNganh) REFERENCES dbo.NGANH(MaNganh)
+);
+GO
+
+-- 9. TAIKHOAN (quan hệ 0..1 - 0..1 với SINHVIEN qua Filtered UNIQUE Index)
+CREATE TABLE dbo.TAIKHOAN (
+    TenDangNhap  VARCHAR(50)   NOT NULL,
+    MatKhau      VARCHAR(255)  NOT NULL,
+    HoTen        NVARCHAR(100) NOT NULL,
+    MaVaiTro     VARCHAR(10)   NOT NULL,
+    MSSV         VARCHAR(10)   NULL,
+    TrangThai    BIT           NOT NULL CONSTRAINT DF_TAIKHOAN_TrangThai DEFAULT (1),
+    CONSTRAINT PK_TAIKHOAN PRIMARY KEY (TenDangNhap),
+    CONSTRAINT FK_TAIKHOAN_PHANQUYEN FOREIGN KEY (MaVaiTro) REFERENCES dbo.PHANQUYEN(MaVaiTro),
+    CONSTRAINT FK_TAIKHOAN_SINHVIEN FOREIGN KEY (MSSV) REFERENCES dbo.SINHVIEN(MSSV)
+);
+GO
+
+CREATE UNIQUE NONCLUSTERED INDEX UX_TAIKHOAN_MSSV
+    ON dbo.TAIKHOAN(MSSV)
+    WHERE MSSV IS NOT NULL;
+GO
+
+-- 10. LOAIMON
+CREATE TABLE dbo.LOAIMON (
+    MaLoaiMon        VARCHAR(10)  NOT NULL,
+    TenLoaiMon       NVARCHAR(50) NOT NULL,
+    SoTietTrenMotTC  INT          NOT NULL,
+    CONSTRAINT PK_LOAIMON PRIMARY KEY (MaLoaiMon),
+    CONSTRAINT CK_LOAIMON_DinhMuc CHECK (SoTietTrenMotTC > 0)
+);
+GO
+
+-- 11. MONHOC (bao gồm FK tự tham chiếu 0..1 môn tiên quyết - QĐ2-MR)
+CREATE TABLE dbo.MONHOC (
+    MaMonHoc        VARCHAR(10)   NOT NULL,
+    TenMonHoc       NVARCHAR(100) NOT NULL,
+    MaLoaiMon       VARCHAR(10)   NOT NULL,
+    SoTiet          INT           NOT NULL,
+    SoTinChi        INT           NOT NULL,
+    MaMonTienQuyet  VARCHAR(10)   NULL,
+    CONSTRAINT PK_MONHOC PRIMARY KEY (MaMonHoc),
+    CONSTRAINT CK_MONHOC_SoTiet CHECK (SoTiet > 0),
+    CONSTRAINT CK_MONHOC_SoTinChi CHECK (SoTinChi > 0),
+    CONSTRAINT CK_MONHOC_KhongTuTienQuyet CHECK (MaMonTienQuyet IS NULL OR MaMonTienQuyet <> MaMonHoc),
+    CONSTRAINT FK_MONHOC_LOAIMON FOREIGN KEY (MaLoaiMon) REFERENCES dbo.LOAIMON(MaLoaiMon),
+    CONSTRAINT FK_MONHOC_TIENQUYET FOREIGN KEY (MaMonTienQuyet) REFERENCES dbo.MONHOC(MaMonHoc)
+);
+GO
+
+-- 12. CHUONGTRINHHOC
+CREATE TABLE dbo.CHUONGTRINHHOC (
+    MaCTHoc   INT           IDENTITY(1,1) NOT NULL,
+    MaNganh   VARCHAR(10)   NOT NULL,
+    MaMonHoc  VARCHAR(10)   NOT NULL,
+    HocKyCT   TINYINT       NOT NULL,
+    GhiChu    NVARCHAR(200) NULL,
+    CONSTRAINT PK_CHUONGTRINHHOC PRIMARY KEY (MaCTHoc),
+    CONSTRAINT UQ_CHUONGTRINHHOC_Nganh_Mon UNIQUE (MaNganh, MaMonHoc),
+    CONSTRAINT CK_CHUONGTRINHHOC_HocKy CHECK (HocKyCT BETWEEN 1 AND 8),
+    CONSTRAINT FK_CTH_NGANH FOREIGN KEY (MaNganh) REFERENCES dbo.NGANH(MaNganh),
+    CONSTRAINT FK_CTH_MONHOC FOREIGN KEY (MaMonHoc) REFERENCES dbo.MONHOC(MaMonHoc)
+);
+GO
+
+-- 13. HOCKY
+CREATE TABLE dbo.HOCKY (
+    MaHocKy        VARCHAR(10)  NOT NULL,
+    TenHocKy       NVARCHAR(50) NOT NULL,
+    NamHoc         VARCHAR(20)  NOT NULL,
+    NgayBatDau     DATE         NOT NULL,
+    NgayKetThuc    DATE         NOT NULL,
+    HanDongHocPhi  DATE         NOT NULL,
+    LaHocKyChinh   BIT          NOT NULL CONSTRAINT DF_HOCKY_LaChinh DEFAULT (1),
+    CONSTRAINT PK_HOCKY PRIMARY KEY (MaHocKy),
+    CONSTRAINT CK_HOCKY_Ngay CHECK (NgayKetThuc >= NgayBatDau)
+);
+GO
+
+-- 14. DSMONHOCMO
+CREATE TABLE dbo.DSMONHOCMO (
+    MaMonMo          VARCHAR(15) NOT NULL,
+    MaHocKy          VARCHAR(10) NOT NULL,
+    MaMonHoc         VARCHAR(10) NOT NULL,
+    SoLuongToiDa     INT         NOT NULL,
+    SoLuongDaDangKy  INT         NOT NULL CONSTRAINT DF_DSMM_DaDK DEFAULT (0),
+    TrangThaiMo      BIT         NOT NULL CONSTRAINT DF_DSMM_Mo DEFAULT (1),
+    CONSTRAINT PK_DSMONHOCMO PRIMARY KEY (MaMonMo),
+    CONSTRAINT UQ_DSMONHOCMO_HK_Mon UNIQUE (MaHocKy, MaMonHoc),
+    CONSTRAINT CK_DSMONHOCMO_SiSo CHECK (SoLuongToiDa > 0 AND SoLuongDaDangKy >= 0 AND SoLuongDaDangKy <= SoLuongToiDa),
+    CONSTRAINT FK_DSMM_HOCKY FOREIGN KEY (MaHocKy) REFERENCES dbo.HOCKY(MaHocKy),
+    CONSTRAINT FK_DSMM_MONHOC FOREIGN KEY (MaMonHoc) REFERENCES dbo.MONHOC(MaMonHoc)
+);
+GO
+
+-- 15. PHIEUDKMH
+CREATE TABLE dbo.PHIEUDKMH (
+    SoPhieuDK         VARCHAR(15)   NOT NULL,
+    MSSV              VARCHAR(10)   NOT NULL,
+    MaHocKy           VARCHAR(10)   NOT NULL,
+    NgayLap           DATETIME      NOT NULL CONSTRAINT DF_PHIEUDK_Ngay DEFAULT (GETDATE()),
+    TongSoTinChi      INT           NOT NULL,
+    TongHocPhiGoc     DECIMAL(18,0) NOT NULL,
+    TiLeGiamApDung    DECIMAL(3,2)  NOT NULL,
+    TongTienPhaiDong  DECIMAL(18,0) NOT NULL,
+    SoTienDaDong      DECIMAL(18,0) NOT NULL CONSTRAINT DF_PHIEUDK_DaDong DEFAULT (0),
+    SoTienConLai      DECIMAL(18,0) NOT NULL,
+    CONSTRAINT PK_PHIEUDKMH PRIMARY KEY (SoPhieuDK),
+    CONSTRAINT UQ_PHIEUDKMH_MSSV_HK UNIQUE (MSSV, MaHocKy),
+    CONSTRAINT CK_PHIEUDKMH_Values CHECK (
+        TongSoTinChi >= 0
+        AND TongHocPhiGoc >= 0
+        AND TiLeGiamApDung >= 0.00 AND TiLeGiamApDung <= 1.00
+        AND TongTienPhaiDong >= 0 AND TongTienPhaiDong <= TongHocPhiGoc
+        AND SoTienDaDong >= 0 AND SoTienDaDong <= TongTienPhaiDong
+        AND SoTienConLai >= 0
+    ),
+    CONSTRAINT FK_PHIEUDK_SINHVIEN FOREIGN KEY (MSSV) REFERENCES dbo.SINHVIEN(MSSV),
+    CONSTRAINT FK_PHIEUDK_HOCKY FOREIGN KEY (MaHocKy) REFERENCES dbo.HOCKY(MaHocKy)
+);
+GO
+
+-- 16. CTPHIEUDKMH
+CREATE TABLE dbo.CTPHIEUDKMH (
+    SoPhieuDK            VARCHAR(15)   NOT NULL,
+    MaMonMo              VARCHAR(15)   NOT NULL,
+    SoTinChi             INT           NOT NULL,
+    DonGiaTaiThoiDiemDK  DECIMAL(18,0) NOT NULL,
+    HocPhiMon            DECIMAL(18,0) NOT NULL,
+    CONSTRAINT PK_CTPHIEUDKMH PRIMARY KEY (SoPhieuDK, MaMonMo),
+    CONSTRAINT CK_CTPHIEUDKMH_Values CHECK (SoTinChi > 0 AND DonGiaTaiThoiDiemDK > 0 AND HocPhiMon >= 0),
+    CONSTRAINT FK_CTDK_PHIEUDK FOREIGN KEY (SoPhieuDK) REFERENCES dbo.PHIEUDKMH(SoPhieuDK),
+    CONSTRAINT FK_CTDK_DSMM FOREIGN KEY (MaMonMo) REFERENCES dbo.DSMONHOCMO(MaMonMo)
+);
+GO
+
+-- 17. PHIEUTHUHP
+CREATE TABLE dbo.PHIEUTHUHP (
+    SoPhieuThu        VARCHAR(15)   NOT NULL,
+    SoPhieuDK         VARCHAR(15)   NOT NULL,
+    NgayThu           DATETIME      NOT NULL CONSTRAINT DF_PHIEUTHU_Ngay DEFAULT (GETDATE()),
+    SoTienThu         DECIMAL(18,0) NOT NULL,
+    NguoiThu          NVARCHAR(50)  NOT NULL,
+    HinhThucThanhToan NVARCHAR(50)  NOT NULL,
+    CONSTRAINT PK_PHIEUTHUHP PRIMARY KEY (SoPhieuThu),
+    CONSTRAINT CK_PHIEUTHU_Tien CHECK (SoTienThu > 0),
+    CONSTRAINT CK_PHIEUTHU_HinhThuc CHECK (HinhThucThanhToan IN (N'Tiền mặt', N'Chuyển khoản')),
+    CONSTRAINT FK_PHIEUTHU_PHIEUDK FOREIGN KEY (SoPhieuDK) REFERENCES dbo.PHIEUDKMH(SoPhieuDK)
+);
+GO
+
+-- 18. BAOCAO
+CREATE TABLE dbo.BAOCAO (
+    MaBaoCao       VARCHAR(15)   NOT NULL,
+    MaHocKy        VARCHAR(10)   NOT NULL,
+    NgayLapBaoCao  DATETIME      NOT NULL CONSTRAINT DF_BAOCAO_Ngay DEFAULT (GETDATE()),
+    NguoiLap       NVARCHAR(50)  NOT NULL,
+    TongSoSVNo     INT           NOT NULL,
+    TongTienNo     DECIMAL(18,0) NOT NULL,
+    CONSTRAINT PK_BAOCAO PRIMARY KEY (MaBaoCao),
+    CONSTRAINT CK_BAOCAO_Values CHECK (TongSoSVNo >= 0 AND TongTienNo >= 0),
+    CONSTRAINT FK_BAOCAO_HOCKY FOREIGN KEY (MaHocKy) REFERENCES dbo.HOCKY(MaHocKy)
+);
+GO
+
+-- 19. CTBAOCAO
+CREATE TABLE dbo.CTBAOCAO (
+    MaBaoCao          VARCHAR(15)   NOT NULL,
+    MSSV              VARCHAR(10)   NOT NULL,
+    TongHocPhiGoc     DECIMAL(18,0) NOT NULL,
+    TongTienPhaiDong  DECIMAL(18,0) NOT NULL,
+    SoTienDaDong      DECIMAL(18,0) NOT NULL,
+    SoTienConLai      DECIMAL(18,0) NOT NULL,
+    GhiChuXuLy        NVARCHAR(100) NULL,
+    CONSTRAINT PK_CTBAOCAO PRIMARY KEY (MaBaoCao, MSSV),
+    CONSTRAINT CK_CTBAOCAO_Values CHECK (
+        TongHocPhiGoc >= 0
+        AND TongTienPhaiDong >= 0 AND TongTienPhaiDong <= TongHocPhiGoc
+        AND SoTienDaDong >= 0
+        AND SoTienConLai > 0
+    ),
+    CONSTRAINT FK_CTBC_BAOCAO FOREIGN KEY (MaBaoCao) REFERENCES dbo.BAOCAO(MaBaoCao),
+    CONSTRAINT FK_CTBC_SINHVIEN FOREIGN KEY (MSSV) REFERENCES dbo.SINHVIEN(MSSV)
+);
+GO
+
+-- 20. THAMSO (chỉ dùng SELECT và UPDATE trong ứng dụng)
+CREATE TABLE dbo.THAMSO (
+    TenThamSo    VARCHAR(50)   NOT NULL,
+    GiaTri       NVARCHAR(100) NOT NULL,
+    KieuDuLieu   VARCHAR(20)   NOT NULL,
+    DonViTinh    NVARCHAR(30)  NULL,
+    NgayCapNhat  DATETIME      NOT NULL CONSTRAINT DF_THAMSO_Ngay DEFAULT (GETDATE()),
+    GiaiThich    NVARCHAR(200) NULL,
+    CONSTRAINT PK_THAMSO PRIMARY KEY (TenThamSo)
+);
+GO
+
+-- =============================================================================
+-- PHẦN 2: TẠO 7 NON-CLUSTERED INDEX TỐI ƯU HIỆU NĂNG (BẢNG 3.6)
+-- =============================================================================
+
+CREATE NONCLUSTERED INDEX IX_SINHVIEN_HoTen
+    ON dbo.SINHVIEN(HoTen);
+GO
+
+CREATE NONCLUSTERED INDEX IX_SINHVIEN_MaNganh
+    ON dbo.SINHVIEN(MaNganh);
+GO
+
+CREATE NONCLUSTERED INDEX IX_MONHOC_TenMonHoc
+    ON dbo.MONHOC(TenMonHoc);
+GO
+
+CREATE NONCLUSTERED INDEX IX_DSMO_HocKy
+    ON dbo.DSMONHOCMO(MaHocKy, MaMonHoc);
+GO
+
+CREATE NONCLUSTERED INDEX IX_PHIEUDK_MSSV_HK
+    ON dbo.PHIEUDKMH(MSSV, MaHocKy);
+GO
+
+CREATE NONCLUSTERED INDEX IX_PHIEUDK_SoTienConLai
+    ON dbo.PHIEUDKMH(SoTienConLai);
+GO
+
+CREATE NONCLUSTERED INDEX IX_PHIEUTHU_SoPhieuDK
+    ON dbo.PHIEUTHUHP(SoPhieuDK);
+GO
+
+-- =============================================================================
+-- PHẦN 3: TẠO 2 KHUNG NHÌN READ-ONLY PHỤC VỤ TRA CỨU (MỤC 3.2.12.7)
+-- =============================================================================
+
+CREATE VIEW dbo.v_TraCuuSinhVien
+AS
+SELECT
+    sv.MSSV,
+    sv.HoTen,
+    sv.NgaySinh,
+    sv.GioiTinh,
+    sv.DiaChi,
+    h.TenHuyen,
+    t.TenTinh,
+    h.VungSauVungXa,
+    n.MaNganh,
+    n.TenNganh,
+    k.MaKhoa,
+    k.TenKhoa,
+    dt.MaDoiTuong,
+    dt.TenDoiTuong,
+    dt.TiLeGiamHocPhi
+FROM dbo.SINHVIEN sv
+INNER JOIN dbo.HUYEN h     ON sv.MaHuyen = h.MaHuyen
+INNER JOIN dbo.TINH t      ON h.MaTinh = t.MaTinh
+INNER JOIN dbo.NGANH n     ON sv.MaNganh = n.MaNganh
+INNER JOIN dbo.KHOA k      ON n.MaKhoa = k.MaKhoa
+INNER JOIN dbo.DOITUONG dt ON sv.MaDoiTuong = dt.MaDoiTuong;
+GO
+
+CREATE VIEW dbo.v_TraCuuCongNo
+AS
+SELECT
+    p.SoPhieuDK,
+    p.MSSV,
+    sv.HoTen,
+    n.TenNganh,
+    hk.MaHocKy,
+    hk.TenHocKy,
+    hk.NamHoc,
+    hk.HanDongHocPhi,
+    p.NgayLap,
+    p.TongSoTinChi,
+    p.TongHocPhiGoc,
+    p.TiLeGiamApDung,
+    p.TongTienPhaiDong,
+    p.SoTienDaDong,
+    p.SoTienConLai
+FROM dbo.PHIEUDKMH p
+INNER JOIN dbo.SINHVIEN sv ON p.MSSV = sv.MSSV
+INNER JOIN dbo.NGANH n     ON sv.MaNganh = n.MaNganh
+INNER JOIN dbo.HOCKY hk    ON p.MaHocKy = hk.MaHocKy;
+GO
+
+-- =============================================================================
+-- PHẦN 4: DỮ LIỆU KHỞI TẠO CHUẨN (14 THAM SỐ, RBAC 13 MÀN HÌNH & DỮ LIỆU MẪU)
+-- =============================================================================
+
+-- 4.1. 4 vai trò RBAC
+INSERT INTO dbo.PHANQUYEN (MaVaiTro, TenVaiTro, MoTaQuyen) VALUES
+('ADMIN',    N'Quản trị viên',     N'Quản lý tài khoản, phân quyền màn hình (UC09) và cấu hình tham số quy định (UC08)'),
+('DAOTAO',   N'Nhân viên Giáo vụ', N'Quản lý hồ sơ SV (BM1), môn học (BM2), CTH (BM3), môn mở (BM4) và hỗ trợ ĐKHP (UC05)'),
+('TAIVU',    N'Nhân viên Tài vụ',  N'Thu học phí nhiều đợt (BM6) và lập báo cáo sinh viên chưa đóng học phí (BM7)'),
+('SINHVIEN', N'Sinh viên',         N'Trực tiếp đăng ký học phần (BM5), xem công nợ và tra cứu thông tin cá nhân');
+GO
+
+-- 4.2. Ma trận phân quyền 13 màn hình (khớp Bảng 3.34)
+INSERT INTO dbo.PHANQUYENMANHINH (MaVaiTro, MaManHinh) VALUES
+-- ADMIN (toàn quyền hệ thống)
+('ADMIN','vDangNhap'),('ADMIN','vDoiMatKhau'),('ADMIN','vTrangChu'),
+('ADMIN','vHoSoSinhVien'),('ADMIN','vDanhSachMonHoc'),('ADMIN','vChuongTrinhHoc'),('ADMIN','vMonHocMo'),
+('ADMIN','vPhieuDKHP'),('ADMIN','vPhieuThuHocPhi'),('ADMIN','vTraCuu'),('ADMIN','vBaoCaoChuaDongHP'),
+('ADMIN','vQuanLyThamSo'),('ADMIN','vQuanLyTaiKhoan'),
+-- DAOTAO
+('DAOTAO','vDangNhap'),('DAOTAO','vDoiMatKhau'),('DAOTAO','vTrangChu'),
+('DAOTAO','vHoSoSinhVien'),('DAOTAO','vDanhSachMonHoc'),('DAOTAO','vChuongTrinhHoc'),('DAOTAO','vMonHocMo'),
+('DAOTAO','vPhieuDKHP'),('DAOTAO','vTraCuu'),
+-- TAIVU
+('TAIVU','vDangNhap'),('TAIVU','vDoiMatKhau'),('TAIVU','vTrangChu'),
+('TAIVU','vPhieuThuHocPhi'),('TAIVU','vTraCuu'),('TAIVU','vBaoCaoChuaDongHP'),
+-- SINHVIEN
+('SINHVIEN','vDangNhap'),('SINHVIEN','vDoiMatKhau'),('SINHVIEN','vTrangChu'),
+('SINHVIEN','vPhieuDKHP'),('SINHVIEN','vTraCuu');
+GO
+
+-- 4.3. 11 Tham số trong THAMSO (khớp Bảng 3.28 mục 1–11)
+INSERT INTO dbo.THAMSO (TenThamSo, GiaTri, KieuDuLieu, DonViTinh, GiaiThich) VALUES
+('TuoiToiThieu',         N'18',    'int',     N'Tuổi',    N'QĐ1-MR: Tuổi tối thiểu khi tiếp nhận hồ sơ sinh viên'),
+('TuoiToiDa',            N'25',    'int',     N'Tuổi',    N'QĐ1-MR: Tuổi tối đa khi tiếp nhận hồ sơ sinh viên'),
+('SoTCToiThieu',         N'10',    'int',     N'Tín chỉ', N'QĐ5-MR: Tổng số tín chỉ tối thiểu mỗi phiếu ĐKHP trong học kỳ'),
+('SoTCToiDa',            N'24',    'int',     N'Tín chỉ', N'QĐ5-MR: Tổng số tín chỉ tối đa mỗi phiếu ĐKHP trong học kỳ'),
+('DonGiaTinChiLT',       N'27000', 'decimal', N'VNĐ/TC',  N'QĐ5: Đơn giá thu 1 tín chỉ môn Lý thuyết'),
+('DonGiaTinChiTH',       N'37000', 'decimal', N'VNĐ/TC',  N'QĐ5: Đơn giá thu 1 tín chỉ môn Thực hành'),
+('SiSoToiThieuMoLop',    N'15',    'int',     N'SV',      N'QĐ4-MR: Sĩ số tối thiểu cho phép mở lớp học phần'),
+('SiSoToiDaMacDinh',     N'80',    'int',     N'SV',      N'QĐ4-MR: Sĩ số tối đa mặc định khi mở lớp học phần'),
+('SoHocKyToiDaTrongNam', N'3',     'int',     N'Học kỳ',  N'QĐ4-MR: Tối đa 3 học kỳ trong năm (HK I, HK II, HK Hè)'),
+('AD_DKMonNgoaiCTH',     N'0',     'bit',     N'Cờ',      N'QĐ3, QĐ5-MR: 0 = chỉ đăng ký môn thuộc CTH; 1 = cho phép ngoài CTH'),
+('SoNgayChoPhepHuyMon',  N'14',    'int',     N'Ngày',    N'QĐ5-MR: Số ngày cho phép hiệu chỉnh/hủy môn kể từ ngày mở ĐK');
+GO
+
+-- 4.4. Bảng tham số danh mục còn lại (LOAIMON, DOITUONG - Bảng 3.28 mục 12–13)
+INSERT INTO dbo.LOAIMON (MaLoaiMon, TenLoaiMon, SoTietTrenMotTC) VALUES
+('LT', N'Lý thuyết',  15),
+('TH', N'Thực hành',  30);
+GO
+
+INSERT INTO dbo.DOITUONG (MaDoiTuong, TenDoiTuong, TiLeGiamHocPhi) VALUES
+('LS',   N'Con liệt sĩ',                 0.80),
+('TB',   N'Con thương binh',             0.50),
+('VSVX', N'Sinh viên vùng sâu vùng xa',  0.30),
+('KUT',  N'Không thuộc diện ưu tiên',    0.00);
+GO
+
+-- 4.5. Danh mục Khoa, Ngành, Tỉnh, Huyện
+INSERT INTO dbo.KHOA (MaKhoa, TenKhoa) VALUES
+('CNPM', N'Công nghệ Phần mềm'),
+('HTTT', N'Hệ thống Thông tin');
+GO
+
+INSERT INTO dbo.NGANH (MaNganh, TenNganh, MaKhoa) VALUES
+('KTPM', N'Kỹ thuật Phần mềm', 'CNPM'),
+('HTTT', N'Hệ thống Thông tin', 'HTTT');
+GO
+
+INSERT INTO dbo.TINH (MaTinh, TenTinh) VALUES
+('HCM', N'TP. Hồ Chí Minh'),
+('BD',  N'Bình Dương'),
+('BP',  N'Bình Phước');
+GO
+
+INSERT INTO dbo.HUYEN (MaHuyen, TenHuyen, MaTinh, VungSauVungXa) VALUES
+('TDC', N'TP. Thủ Đức',     'HCM', 0),
+('DA',  N'TP. Dĩ An',       'BD',  0),
+('BDG', N'Huyện Bù Đăng',   'BP',  1);
+GO
+
+-- 4.6. Sinh viên & Tài khoản mẫu (Nhóm 25 + cán bộ)
+INSERT INTO dbo.SINHVIEN (MSSV, HoTen, NgaySinh, GioiTinh, DiaChi, MaHuyen, MaDoiTuong, MaNganh) VALUES
+('24520518', N'Vũ Minh Hiếu',      '2006-03-15', N'Nam', N'KTX Khu A, Thủ Đức', 'TDC', 'LS',   'KTPM'),
+('24520501', N'Nguyễn Duy Hiếu',   '2006-05-20', N'Nam', N'Xã Đức Liễu, Bù Đăng','BDG', 'VSVX', 'KTPM'),
+('24520491', N'Lê Đình Hiếu',      '2006-07-10', N'Nam', N'Phường Đông Hòa',    'DA',  'KUT',  'KTPM'),
+('24520370', N'Hà Phan Khánh Duy', '2006-09-18', N'Nam', N'KTX Khu B, Thủ Đức', 'TDC', 'TB',   'KTPM');
+GO
+
+-- Lưu ý: Chuỗi MatKhau dưới đây là giá trị placeholder dạng băm SHA256/PBKDF2 minh họa khi khởi tạo
+INSERT INTO dbo.TAIKHOAN (TenDangNhap, MatKhau, HoTen, MaVaiTro, MSSV, TrangThai) VALUES
+('admin',     '$PBKDF2$100000$DemoSaltAdmin$HashedPlaceholderValue001',   N'Quản trị Hệ thống',  'ADMIN',    NULL,       1),
+('daotao01',  '$PBKDF2$100000$DemoSaltDaoTao$HashedPlaceholderValue002',  N'Trần Văn Giáo Vụ',   'DAOTAO',   NULL,       1),
+('taivu01',   '$PBKDF2$100000$DemoSaltTaiVu$HashedPlaceholderValue003',   N'Lê Thị Lan',         'TAIVU',    NULL,       1),
+('24520501',  '$PBKDF2$100000$DemoSaltSV501$HashedPlaceholderValue004',   N'Nguyễn Duy Hiếu',    'SINHVIEN', '24520501', 1);
+GO
+
+-- 4.7. Môn học, Chương trình học, Học kỳ & Môn học mở mẫu (khớp bộ kiểm chứng 418.000đ)
+INSERT INTO dbo.MONHOC (MaMonHoc, TenMonHoc, MaLoaiMon, SoTiet, SoTinChi, MaMonTienQuyet) VALUES
+('IT003',    N'Cấu trúc dữ liệu và Giải thuật', 'LT', 60, 4, NULL),
+('IT004',    N'Cơ sở Dữ liệu',                  'LT', 45, 3, 'IT003'),
+('SE104',    N'Nhập môn Công nghệ Phần mềm',    'LT', 45, 3, NULL),
+('SE104_TH', N'Thực hành Nhập môn CNPM',        'TH', 60, 2, NULL),
+('IT004_TH', N'Thực hành Cơ sở Dữ liệu',        'TH', 60, 2, NULL);
+GO
+
+INSERT INTO dbo.CHUONGTRINHHOC (MaNganh, MaMonHoc, HocKyCT, GhiChu) VALUES
+('KTPM', 'IT003',    3, N'Bắt buộc'),
+('KTPM', 'IT004',    4, N'Bắt buộc'),
+('KTPM', 'SE104',    5, N'Bắt buộc'),
+('KTPM', 'SE104_TH', 5, N'Bắt buộc'),
+('KTPM', 'IT004_TH', 4, N'Bắt buộc');
+GO
+
+INSERT INTO dbo.HOCKY (MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh) VALUES
+('HK1_2627', N'Học kỳ I', '2026-2027', '2026-09-07', '2027-01-10', '2026-10-30', 1);
+GO
+
+INSERT INTO dbo.DSMONHOCMO (MaMonMo, MaHocKy, MaMonHoc, SoLuongToiDa, SoLuongDaDangKy, TrangThaiMo) VALUES
+('HK1_SE104',   'HK1_2627', 'SE104',    80, 1, 1),
+('HK1_IT003',   'HK1_2627', 'IT003',    80, 1, 1),
+('HK1_IT004',   'HK1_2627', 'IT004',    80, 1, 1),
+('HK1_SE104TH', 'HK1_2627', 'SE104_TH', 40, 1, 1),
+('HK1_IT004TH', 'HK1_2627', 'IT004_TH', 40, 1, 1);
+GO
+
+-- 4.8. Giao dịch mẫu chuẩn cho MSSV 24520501 (10 LT + 4 TH = 14 TC = 418.000đ gốc; -30% = 292.600đ)
+INSERT INTO dbo.PHIEUDKMH (SoPhieuDK, MSSV, MaHocKy, NgayLap, TongSoTinChi, TongHocPhiGoc, TiLeGiamApDung, TongTienPhaiDong, SoTienDaDong, SoTienConLai) VALUES
+('DK2627_0001', '24520501', 'HK1_2627', '2026-09-12T09:30:00', 14, 418000, 0.30, 292600, 150000, 142600);
+GO
+
+INSERT INTO dbo.CTPHIEUDKMH (SoPhieuDK, MaMonMo, SoTinChi, DonGiaTaiThoiDiemDK, HocPhiMon) VALUES
+('DK2627_0001', 'HK1_SE104',   3, 27000,  81000),
+('DK2627_0001', 'HK1_IT003',   4, 27000, 108000),
+('DK2627_0001', 'HK1_IT004',   3, 27000,  81000),
+('DK2627_0001', 'HK1_SE104TH', 2, 37000,  74000),
+('DK2627_0001', 'HK1_IT004TH', 2, 37000,  74000);
+GO
+
+INSERT INTO dbo.PHIEUTHUHP (SoPhieuThu, SoPhieuDK, NgayThu, SoTienThu, NguoiThu, HinhThucThanhToan) VALUES
+('PT2627_0001', 'DK2627_0001', '2026-09-15T10:15:00', 150000, N'Lê Thị Lan', N'Chuyển khoản');
+GO

@@ -9,15 +9,21 @@
 Quy tắc thang máy: `QLDKMH.Web` chỉ tham chiếu `QLDKMH.BUS` và `QLDKMH.DTO` (không tham chiếu trực tiếp `QLDKMH.DAL`).
 
 ## Hướng dẫn chạy nhanh
-1. Nạp CSDL `QLDKMH_THUHP` bằng file `../../baocao_chuan_hoa/QLDKMH_THUHP.sql`:
+1. Nạp CSDL `QLDKMH_THUHP` bằng file `database/QLDKMH_THUHP.sql` *(cờ `-I` bật `QUOTED_IDENTIFIER`, cờ `-f 65001` giữ chuẩn tiếng Việt UTF-8)*:
    ```powershell
-   sqlcmd -S localhost -E -C -I -f 65001 -i "..\..\baocao_chuan_hoa\QLDKMH_THUHP.sql"
+   sqlcmd -S localhost -E -C -I -f 65001 -i "database\QLDKMH_THUHP.sql"
    ```
-2. Kiểm tra chuỗi kết nối trong `QLDKMH.Web/appsettings.json`.
-3. Chạy ứng dụng:
+   *(Nếu máy dùng SQL Server Express, đổi `-S localhost` thành `-S .\SQLEXPRESS`.)*
+2. Kiểm tra chuỗi kết nối trong `QLDKMH.Web/appsettings.json` (`Server=localhost` hoặc `Server=.\SQLEXPRESS`).
+3. Chạy ứng dụng (cần **.NET 8 SDK**):
    ```powershell
    dotnet run --project QLDKMH.Web
    ```
+   Mở `http://localhost:5006` trên trình duyệt.
+
+## Trạng thái các phân hệ
+- **Đã hoàn thiện:** Xác thực & phân quyền (`UC00`), Trang chủ tổng quan dữ liệu thật theo vai trò, **Đợt 1:** Hồ sơ sinh viên (`UC01`), Danh mục môn học (`UC02`), Cài đặt quy định & tham số (`UC08`), Quản lý tài khoản & phân quyền (`UC09`).
+- **Đang triển khai tiếp:** Đợt 2 (`UC03` Chương trình học, `UC04` Môn học mở), Đợt 3 (`UC05` Đăng ký học phần, `UC06` Thu học phí, `UC07` Báo cáo công nợ, Tra cứu đa tiêu chí).
 
 ## Tài khoản kiểm thử mặc định
 Khi khởi động lần đầu, hệ thống tự động băm PBKDF2-SHA256 cho 4 tài khoản mẫu:
