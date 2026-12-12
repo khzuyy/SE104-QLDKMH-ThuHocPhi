@@ -12,5 +12,6 @@ public class BaoCaoController : ModuleBaseController
             "Báo cáo Sinh viên Chưa đóng Học phí",
             "UC07",
             "BM7, QĐ7, QĐ7-MR (Snapshot BAOCAO & CTBAOCAO)",
-            "Thống kê danh sách sinh viên còn nợ học phí theo học kỳ, chốt sổ snapshot báo cáo và xuất Excel.");
+            "Thống kê danh sách sinh viên còn nợ học phí theo học kỳ, chốt sổ snapshot báo cáo và xuất Excel.",
+            "Tra cứu & Quản trị");
 }

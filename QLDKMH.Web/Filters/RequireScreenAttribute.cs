@@ -30,11 +30,14 @@ public sealed class RequireScreenAttribute : ActionFilterAttribute
 
         var maVaiTro = user.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
         var allowedScreens = TaiKhoanBUS.Instance.KiemTraPhanQuyen(maVaiTro);
+        var activeHocKy = BaoCaoBUS.Instance.GetActiveHocKy();
 
         context.HttpContext.Items["AllowedScreens"] = allowedScreens;
+        context.HttpContext.Items["ActiveHocKy"] = activeHocKy;
         if (context.Controller is Controller controller)
         {
             controller.ViewBag.AllowedScreens = allowedScreens;
+            controller.ViewBag.ActiveHocKy = activeHocKy;
         }
 
         var hasAccess = allowedScreens.Any(s => string.Equals(s, ScreenCode, StringComparison.OrdinalIgnoreCase));

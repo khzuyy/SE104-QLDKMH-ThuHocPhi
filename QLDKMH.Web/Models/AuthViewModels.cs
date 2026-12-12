@@ -11,6 +11,8 @@ public class LoginViewModel
     [DataType(DataType.Password)]
     public string MatKhau { get; set; } = string.Empty;
 
+    public bool GhiNhoDangNhap { get; set; } = true;
+
     public string? ReturnUrl { get; set; }
 }
 

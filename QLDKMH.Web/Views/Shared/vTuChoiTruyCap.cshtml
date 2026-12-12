@@ -3,24 +3,36 @@
     var deniedScreen = ViewData["DeniedScreen"] as string;
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-7">
-        <div class="card border-danger shadow-sm rounded-3">
-            <div class="card-body p-4 text-center">
-                <h3 class="fw-bold text-danger mb-2">403 — Không có quyền truy cập</h3>
-                <p class="text-muted mb-3">
-                    Vai trò hiện tại của bạn không được cấp quyền truy cập màn hình
-                    @if (!string.IsNullOrWhiteSpace(deniedScreen))
-                    {
-                        <code>@deniedScreen</code>
-                    }
-                    trong bảng <code>PHANQUYENMANHINH</code>.
-                </p>
-                <div class="d-flex justify-content-center gap-2">
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm">Về Trang chủ</a>
-                    <a asp-controller="TaiKhoan" asp-action="DangNhap" class="btn btn-outline-secondary btn-sm">Đăng nhập tài khoản khác</a>
-                </div>
-            </div>
-        </div>
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Từ chối truy cập (HTTP 403)</h1>
+        <p class="uit-page-subtitle">Kiểm soát phân quyền theo ma trận PHANQUYENMANHINH</p>
+    </div>
+</div>
+
+<div class="uit-card" style="max-width: 640px; border-color: var(--uit-red-border);">
+    <div class="uit-card-header">
+        <h2 class="uit-card-title" style="color: var(--uit-red);">
+            <i class="bi bi-shield-exclamation me-1"></i> 403 — Không có quyền truy cập
+        </h2>
+        <span class="uit-pill uit-pill-red">RBAC Blocked</span>
+    </div>
+
+    <p class="text-secondary mb-3">
+        Vai trò hiện tại của bạn không được cấp quyền mở màn hình
+        @if (!string.IsNullOrWhiteSpace(deniedScreen))
+        {
+            <code>@deniedScreen</code>
+        }
+        trong bảng <code>PHANQUYENMANHINH</code>.
+    </p>
+
+    <div class="uit-callout mb-4">
+        Nếu bạn cần truy cập chức năng này phục vụ công tác học vụ hoặc tài chính, vui lòng liên hệ Quản trị viên hệ thống (<code>ADMIN</code>) để được cấp quyền.
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="Home" asp-action="Index" class="uit-btn-primary">Về Trang chủ</a>
+        <a asp-controller="TaiKhoan" asp-action="DangNhap" class="uit-btn-outline">Đăng nhập tài khoản khác</a>
     </div>
 </div>

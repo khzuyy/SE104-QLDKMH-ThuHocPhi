@@ -10,10 +10,13 @@ public abstract class ModuleBaseController : Controller
         string tenChucNang,
         string maUseCase,
         string bieuMauQuyDinh,
-        string moTa)
+        string moTa,
+        string breadcrumbGroup = "Phân hệ chức năng")
     {
         ViewData["Title"] = tenChucNang;
         ViewData["ActiveScreen"] = maManHinh;
+        ViewData["BreadcrumbGroup"] = breadcrumbGroup;
+        ViewData["BreadcrumbTitle"] = tenChucNang;
 
         var model = new ModulePlaceholderViewModel
         {

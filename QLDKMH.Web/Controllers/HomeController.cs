@@ -13,8 +13,10 @@ public class HomeController : Controller
     [RequireScreen("vTrangChu")]
     public IActionResult Index()
     {
-        ViewData["Title"] = "Bảng điều khiển Tổng quan";
+        ViewData["Title"] = "Bảng điều khiển Tổng quan Học vụ";
         ViewData["ActiveScreen"] = "vTrangChu";
+        ViewData["BreadcrumbGroup"] = "Tổng quan";
+        ViewData["BreadcrumbTitle"] = "Bảng điều khiển";
 
         var maVaiTro = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
         var mssv = string.Equals(maVaiTro, "SINHVIEN", StringComparison.OrdinalIgnoreCase)

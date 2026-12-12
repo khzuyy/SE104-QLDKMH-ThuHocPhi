@@ -12,6 +12,9 @@ public sealed class BaoCaoBUS
 
     private BaoCaoBUS() { }
 
+    public HocKyDTO? GetActiveHocKy()
+        => _baoCaoDAL.GetActiveHocKy();
+
     public DashboardKpiDTO GetDashboardKpi(string? mssv = null)
         => _baoCaoDAL.GetDashboardKpi(mssv);
 }

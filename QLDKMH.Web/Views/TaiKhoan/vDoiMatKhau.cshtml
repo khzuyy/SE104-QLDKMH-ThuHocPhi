@@ -1,45 +1,76 @@
 @model QLDKMH.Web.Models.ChangePasswordViewModel
+@using System.Security.Claims
 @{
-    ViewData["Title"] = "Đổi mật khẩu (vDoiMatKhau)";
+    ViewData["Title"] = "Đổi mật khẩu tài khoản (UC00)";
+    var username = User.Identity?.Name ?? string.Empty;
+    var hoTen = User.FindFirstValue("HoTen") ?? username;
+    var maVaiTro = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-body p-4">
-                <h5 class="fw-bold mb-1" style="color: var(--uit-navy);">Thay đổi mật khẩu tài khoản</h5>
-                <p class="text-muted small mb-4">Mật khẩu mới yêu cầu tối thiểu 8 ký tự. Sau khi đổi thành công, hệ thống sẽ đăng xuất để bạn đăng nhập lại.</p>
-
-                <form asp-controller="TaiKhoan" asp-action="DoiMatKhau" method="post">
-                    @Html.AntiForgeryToken()
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="MatKhauCu" class="form-label fw-semibold">Mật khẩu hiện tại</label>
-                        <input asp-for="MatKhauCu" class="form-control" />
-                        <span asp-validation-for="MatKhauCu" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="MatKhauMoi" class="form-label fw-semibold">Mật khẩu mới</label>
-                        <input asp-for="MatKhauMoi" class="form-control" />
-                        <span asp-validation-for="MatKhauMoi" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-4">
-                        <label asp-for="XacNhanMatKhauMoi" class="form-label fw-semibold">Xác nhận mật khẩu mới</label>
-                        <input asp-for="XacNhanMatKhauMoi" class="form-control" />
-                        <span asp-validation-for="XacNhanMatKhauMoi" class="text-danger small"></span>
-                    </div>
-
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-uit-red fw-semibold">Lưu mật khẩu mới</button>
-                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Quay lại Trang chủ</a>
-                    </div>
-                </form>
-            </div>
-        </div>
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Đổi mật khẩu tài khoản (UC00)</h1>
+        <p class="uit-page-subtitle">Cập nhật mật khẩu cá nhân định kỳ — áp dụng kiểm tra độ mạnh mật khẩu</p>
     </div>
+</div>
+
+<div class="uit-card" style="max-width: 600px;">
+    <div class="uit-card-header">
+        <h2 class="uit-card-title">Thông tin đổi mật khẩu</h2>
+        <span class="uit-pill uit-pill-blue">Tài khoản: @username</span>
+    </div>
+
+    <form asp-controller="TaiKhoan" asp-action="DoiMatKhau" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+        <div class="mb-3">
+            <label class="form-label">Tên đăng nhập</label>
+            <input type="text" class="form-control bg-light" value="@username (@hoTen — @maVaiTro)" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MatKhauCu" class="form-label">Mật khẩu hiện tại</label>
+            <div class="input-group">
+                <input asp-for="MatKhauCu" id="oldPassInput" class="form-control" autocomplete="current-password" />
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="oldPassInput" style="border-color: var(--uit-border);">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            <span asp-validation-for="MatKhauCu" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MatKhauMoi" class="form-label">Mật khẩu mới (tối thiểu 8 ký tự)</label>
+            <div class="input-group">
+                <input asp-for="MatKhauMoi" id="newPassInput" class="form-control" autocomplete="new-password" />
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="newPassInput" style="border-color: var(--uit-border);">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            <span asp-validation-for="MatKhauMoi" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="XacNhanMatKhauMoi" class="form-label">Xác nhận mật khẩu mới</label>
+            <div class="input-group">
+                <input asp-for="XacNhanMatKhauMoi" id="confirmPassInput" class="form-control" autocomplete="new-password" />
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="confirmPassInput" style="border-color: var(--uit-border);">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            <span asp-validation-for="XacNhanMatKhauMoi" class="text-danger small"></span>
+        </div>
+
+        <div class="uit-callout mb-4">
+            Sau khi lưu thành công, hệ thống kết thúc phiên làm việc hiện tại và chuyển về màn hình Đăng nhập (vDangNhap).
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-controller="Home" asp-action="Index" class="uit-btn-outline">Hủy bỏ</a>
+            <button type="submit" class="uit-btn-primary">Lưu thay đổi</button>
+        </div>
+    </form>
 </div>
 
 @section Scripts {

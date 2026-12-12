@@ -51,7 +51,11 @@ public class TaiKhoanController : ModuleBaseController
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+        var authProps = new AuthenticationProperties
+        {
+            IsPersistent = model.GhiNhoDangNhap
+        };
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, authProps);
 
         var screens = TaiKhoanBUS.Instance.KiemTraPhanQuyen(tk.MaVaiTro);
         HttpContext.Session.SetString("AllowedScreens", string.Join(",", screens));
@@ -75,8 +79,10 @@ public class TaiKhoanController : ModuleBaseController
     [RequireScreen("vDoiMatKhau")]
     public IActionResult DoiMatKhau()
     {
-        ViewData["Title"] = "Đổi mật khẩu";
+        ViewData["Title"] = "Đổi mật khẩu tài khoản (UC00)";
         ViewData["ActiveScreen"] = "vDoiMatKhau";
+        ViewData["BreadcrumbGroup"] = "Tài khoản";
+        ViewData["BreadcrumbTitle"] = "Đổi mật khẩu";
         return View("vDoiMatKhau", new ChangePasswordViewModel());
     }
 
@@ -85,8 +91,10 @@ public class TaiKhoanController : ModuleBaseController
     [RequireScreen("vDoiMatKhau")]
     public async Task<IActionResult> DoiMatKhau(ChangePasswordViewModel model)
     {
-        ViewData["Title"] = "Đổi mật khẩu";
+        ViewData["Title"] = "Đổi mật khẩu tài khoản (UC00)";
         ViewData["ActiveScreen"] = "vDoiMatKhau";
+        ViewData["BreadcrumbGroup"] = "Tài khoản";
+        ViewData["BreadcrumbTitle"] = "Đổi mật khẩu";
 
         if (!ModelState.IsValid)
             return View("vDoiMatKhau", model);
@@ -109,6 +117,8 @@ public class TaiKhoanController : ModuleBaseController
     public IActionResult TuChoiTruyCap(string? screen = null)
     {
         ViewData["Title"] = "Không có quyền truy cập";
+        ViewData["BreadcrumbGroup"] = "Hệ thống";
+        ViewData["BreadcrumbTitle"] = "Từ chối truy cập";
         ViewData["DeniedScreen"] = screen;
         Response.StatusCode = StatusCodes.Status403Forbidden;
         return View("~/Views/Shared/vTuChoiTruyCap.cshtml");
@@ -122,5 +132,6 @@ public class TaiKhoanController : ModuleBaseController
             "Quản lý Tài khoản & Phân quyền (RBAC)",
             "UC09",
             "PHANQUYEN, PHANQUYENMANHINH, TAIKHOAN",
-            "Quản trị tài khoản người dùng và cấu hình ma trận phân quyền màn hình theo vai trò (ADMIN, DAOTAO, TAIVU, SINHVIEN).");
+            "Quản trị tài khoản người dùng và cấu hình ma trận phân quyền màn hình theo vai trò (ADMIN, DAOTAO, TAIVU, SINHVIEN).",
+            "Tra cứu & Quản trị");
 }
