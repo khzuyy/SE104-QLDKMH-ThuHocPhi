@@ -1,0 +1,125 @@
+@model QLDKMH.DTO.DashboardKpiDTO
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Bảng điều khiển Tổng quan (vTrangChu)";
+    var hoTen = User.FindFirstValue("HoTen") ?? User.Identity?.Name ?? "Người dùng";
+    var maVaiTro = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+    var allowedScreens = ViewBag.AllowedScreens as List<string> ?? new List<string>();
+    bool CanSee(string code) => allowedScreens.Any(s => string.Equals(s, code, StringComparison.OrdinalIgnoreCase));
+}
+
+<div class="alert alert-light border d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="fw-bold" style="color: var(--uit-navy);">Xin chào, @hoTen!</div>
+        <div class="small text-muted">
+            Học kỳ đang hoạt động: <span class="badge bg-primary">@Model.HocKyHienTai</span>
+            &nbsp;|&nbsp; Vai trò: <span class="badge bg-dark">@maVaiTro</span>
+            &nbsp;|&nbsp; Số màn hình được phân quyền: <strong>@allowedScreens.Count</strong>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    @if (Model.LaSinhVien)
+    {
+        <div class="col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Số tín chỉ ĐK (@Model.HocKyHienTai)</div>
+                <div class="kpi-value">@Model.SoTinChiDaDangKy TC</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Học phí phải đóng</div>
+                <div class="kpi-value">@Model.TongTienPhaiDong.ToString("N0") đ</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Số tiền đã đóng</div>
+                <div class="kpi-value text-success">@Model.TongTienDaDong.ToString("N0") đ</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Dư nợ còn lại</div>
+                <div class="kpi-value text-danger">@Model.TongDuNo.ToString("N0") đ</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Tổng Sinh viên</div>
+                <div class="kpi-value">@Model.TongSinhVien</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Môn học / Môn mở</div>
+                <div class="kpi-value">@Model.TongMonHoc / @Model.TongMonHocMo</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Tổng học phí đã thu</div>
+                <div class="kpi-value text-success">@Model.TongTienDaDong.ToString("N0") đ</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Tổng dư nợ (@Model.SoSinhVienConNo SV)</div>
+                <div class="kpi-value text-danger">@Model.TongDuNo.ToString("N0") đ</div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <h6 class="fw-bold mb-3" style="color: var(--uit-navy);">Lối tắt nhanh theo phân quyền (@maVaiTro)</h6>
+        <div class="d-flex flex-wrap gap-2">
+            @if (CanSee("vHoSoSinhVien"))
+            {
+                <a class="btn btn-outline-primary btn-sm" asp-controller="SinhVien" asp-action="Index">Hồ sơ Sinh viên (UC01)</a>
+            }
+            @if (CanSee("vDanhSachMonHoc"))
+            {
+                <a class="btn btn-outline-primary btn-sm" asp-controller="MonHoc" asp-action="Index">Danh sách Môn học (UC02)</a>
+            }
+            @if (CanSee("vChuongTrinhHoc"))
+            {
+                <a class="btn btn-outline-primary btn-sm" asp-controller="ChuongTrinhHoc" asp-action="Index">Chương trình học (UC03)</a>
+            }
+            @if (CanSee("vMonHocMo"))
+            {
+                <a class="btn btn-outline-primary btn-sm" asp-controller="MonHocMo" asp-action="Index">Môn học mở (UC04)</a>
+            }
+            @if (CanSee("vPhieuDKHP"))
+            {
+                <a class="btn btn-outline-danger btn-sm" asp-controller="PhieuDKMH" asp-action="Index">Lập phiếu ĐKHP (UC05)</a>
+            }
+            @if (CanSee("vPhieuThuHocPhi"))
+            {
+                <a class="btn btn-outline-success btn-sm" asp-controller="PhieuThuHP" asp-action="Index">Thu học phí (UC06)</a>
+            }
+            @if (CanSee("vTraCuu"))
+            {
+                <a class="btn btn-outline-dark btn-sm" asp-controller="TraCuu" asp-action="Index">Tra cứu đa tiêu chí</a>
+            }
+            @if (CanSee("vBaoCaoChuaDongHP"))
+            {
+                <a class="btn btn-outline-warning btn-sm" asp-controller="BaoCao" asp-action="Index">Báo cáo nợ HP (UC07)</a>
+            }
+            @if (CanSee("vQuanLyThamSo"))
+            {
+                <a class="btn btn-outline-secondary btn-sm" asp-controller="ThamSo" asp-action="Index">Quản lý tham số (UC08)</a>
+            }
+            @if (CanSee("vQuanLyTaiKhoan"))
+            {
+                <a class="btn btn-outline-secondary btn-sm" asp-controller="TaiKhoan" asp-action="QuanLyTaiKhoan">Quản lý tài khoản (UC09)</a>
+            }
+        </div>
+    </div>
+</div>

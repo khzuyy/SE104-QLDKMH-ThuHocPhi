@@ -1,0 +1,19 @@
+@model QLDKMH.Web.Models.ModulePlaceholderViewModel
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="badge bg-primary">@Model.MaUseCase</span>
+            <span class="badge bg-secondary">@Model.MaManHinh</span>
+            <span class="badge bg-info text-dark">Khung 3 lớp đã sẵn sàng</span>
+        </div>
+        <h4 class="fw-bold mb-2" style="color: var(--uit-navy);">@Model.TenChucNang</h4>
+        <p class="text-muted mb-3">@Model.MoTa</p>
+
+        <div class="alert alert-light border small mb-4">
+            <strong>Biểu mẫu &amp; Quy định liên quan:</strong> @Model.BieuMauQuyDinh
+        </div>
+
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary btn-sm">Quay lại Trang chủ</a>
+    </div>
+</div>

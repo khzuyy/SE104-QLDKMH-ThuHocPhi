@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Từ chối truy cập (403)";
+    var deniedScreen = ViewData["DeniedScreen"] as string;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-danger shadow-sm rounded-3">
+            <div class="card-body p-4 text-center">
+                <h3 class="fw-bold text-danger mb-2">403 — Không có quyền truy cập</h3>
+                <p class="text-muted mb-3">
+                    Vai trò hiện tại của bạn không được cấp quyền truy cập màn hình
+                    @if (!string.IsNullOrWhiteSpace(deniedScreen))
+                    {
+                        <code>@deniedScreen</code>
+                    }
+                    trong bảng <code>PHANQUYENMANHINH</code>.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm">Về Trang chủ</a>
+                    <a asp-controller="TaiKhoan" asp-action="DangNhap" class="btn btn-outline-secondary btn-sm">Đăng nhập tài khoản khác</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

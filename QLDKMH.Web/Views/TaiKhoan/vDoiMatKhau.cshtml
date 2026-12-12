@@ -1,0 +1,47 @@
+@model QLDKMH.Web.Models.ChangePasswordViewModel
+@{
+    ViewData["Title"] = "Đổi mật khẩu (vDoiMatKhau)";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-1" style="color: var(--uit-navy);">Thay đổi mật khẩu tài khoản</h5>
+                <p class="text-muted small mb-4">Mật khẩu mới yêu cầu tối thiểu 8 ký tự. Sau khi đổi thành công, hệ thống sẽ đăng xuất để bạn đăng nhập lại.</p>
+
+                <form asp-controller="TaiKhoan" asp-action="DoiMatKhau" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="MatKhauCu" class="form-label fw-semibold">Mật khẩu hiện tại</label>
+                        <input asp-for="MatKhauCu" class="form-control" />
+                        <span asp-validation-for="MatKhauCu" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MatKhauMoi" class="form-label fw-semibold">Mật khẩu mới</label>
+                        <input asp-for="MatKhauMoi" class="form-control" />
+                        <span asp-validation-for="MatKhauMoi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="XacNhanMatKhauMoi" class="form-label fw-semibold">Xác nhận mật khẩu mới</label>
+                        <input asp-for="XacNhanMatKhauMoi" class="form-control" />
+                        <span asp-validation-for="XacNhanMatKhauMoi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-uit-red fw-semibold">Lưu mật khẩu mới</button>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Quay lại Trang chủ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

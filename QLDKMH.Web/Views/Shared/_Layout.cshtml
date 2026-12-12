@@ -1,0 +1,154 @@
+@using System.Security.Claims
+@using QLDKMH.BUS
+@{
+    var maVaiTro = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+    var hoTen = User.FindFirstValue("HoTen") ?? User.Identity?.Name ?? "Người dùng";
+    var tenVaiTro = User.FindFirstValue("TenVaiTro") ?? maVaiTro;
+    var activeScreen = ViewData["ActiveScreen"] as string ?? string.Empty;
+
+    var allowedScreens = ViewBag.AllowedScreens as List<string>
+        ?? Context.Items["AllowedScreens"] as List<string>
+        ?? (string.IsNullOrEmpty(maVaiTro) ? new List<string>() : TaiKhoanBUS.Instance.KiemTraPhanQuyen(maVaiTro));
+
+    bool CanSee(string code) => allowedScreens.Any(s => string.Equals(s, code, StringComparison.OrdinalIgnoreCase));
+    string Active(string code) => string.Equals(activeScreen, code, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - QLDKMH &amp; Thu Học Phí (UIT)</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-badge">UIT</div>
+                <div>
+                    <div class="fw-bold" style="font-size: 14px;">QL ĐKMH &amp; THU HP</div>
+                    <div style="font-size: 11px; color: rgba(255,255,255,0.68);">SE104.R13 — Nhóm 25</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                @if (CanSee("vTrangChu"))
+                {
+                    <div class="nav-section-title">Tổng quan</div>
+                    <a class="sidebar-link @Active("vTrangChu")" asp-controller="Home" asp-action="Index">
+                        <span>Trang chủ</span>
+                    </a>
+                }
+
+                @if (CanSee("vHoSoSinhVien") || CanSee("vDanhSachMonHoc") || CanSee("vChuongTrinhHoc") || CanSee("vMonHocMo"))
+                {
+                    <div class="nav-section-title">Quản lý Học vụ</div>
+                    @if (CanSee("vHoSoSinhVien"))
+                    {
+                        <a class="sidebar-link @Active("vHoSoSinhVien")" asp-controller="SinhVien" asp-action="Index">
+                            <span>Hồ sơ Sinh viên (BM1)</span>
+                        </a>
+                    }
+                    @if (CanSee("vDanhSachMonHoc"))
+                    {
+                        <a class="sidebar-link @Active("vDanhSachMonHoc")" asp-controller="MonHoc" asp-action="Index">
+                            <span>Danh sách Môn học (BM2)</span>
+                        </a>
+                    }
+                    @if (CanSee("vChuongTrinhHoc"))
+                    {
+                        <a class="sidebar-link @Active("vChuongTrinhHoc")" asp-controller="ChuongTrinhHoc" asp-action="Index">
+                            <span>Chương trình học (BM3)</span>
+                        </a>
+                    }
+                    @if (CanSee("vMonHocMo"))
+                    {
+                        <a class="sidebar-link @Active("vMonHocMo")" asp-controller="MonHocMo" asp-action="Index">
+                            <span>Môn học mở (BM4)</span>
+                        </a>
+                    }
+                }
+
+                @if (CanSee("vPhieuDKHP") || CanSee("vPhieuThuHocPhi"))
+                {
+                    <div class="nav-section-title">Đăng ký &amp; Học phí</div>
+                    @if (CanSee("vPhieuDKHP"))
+                    {
+                        <a class="sidebar-link @Active("vPhieuDKHP")" asp-controller="PhieuDKMH" asp-action="Index">
+                            <span>Phiếu ĐKHP (BM5)</span>
+                        </a>
+                    }
+                    @if (CanSee("vPhieuThuHocPhi"))
+                    {
+                        <a class="sidebar-link @Active("vPhieuThuHocPhi")" asp-controller="PhieuThuHP" asp-action="Index">
+                            <span>Phiếu thu Học phí (BM6)</span>
+                        </a>
+                    }
+                }
+
+                @if (CanSee("vTraCuu") || CanSee("vBaoCaoChuaDongHP") || CanSee("vQuanLyThamSo") || CanSee("vQuanLyTaiKhoan"))
+                {
+                    <div class="nav-section-title">Tra cứu &amp; Quản trị</div>
+                    @if (CanSee("vTraCuu"))
+                    {
+                        <a class="sidebar-link @Active("vTraCuu")" asp-controller="TraCuu" asp-action="Index">
+                            <span>Tra cứu đa tiêu chí</span>
+                        </a>
+                    }
+                    @if (CanSee("vBaoCaoChuaDongHP"))
+                    {
+                        <a class="sidebar-link @Active("vBaoCaoChuaDongHP")" asp-controller="BaoCao" asp-action="Index">
+                            <span>Báo cáo Nợ HP (BM7)</span>
+                        </a>
+                    }
+                    @if (CanSee("vQuanLyThamSo"))
+                    {
+                        <a class="sidebar-link @Active("vQuanLyThamSo")" asp-controller="ThamSo" asp-action="Index">
+                            <span>Tham số Quy định</span>
+                        </a>
+                    }
+                    @if (CanSee("vQuanLyTaiKhoan"))
+                    {
+                        <a class="sidebar-link @Active("vQuanLyTaiKhoan")" asp-controller="TaiKhoan" asp-action="QuanLyTaiKhoan">
+                            <span>Tài khoản &amp; Phân quyền</span>
+                        </a>
+                    }
+                }
+            </nav>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <div>
+                    <h5 class="mb-0 fw-bold" style="color: var(--uit-navy);">@ViewData["Title"]</h5>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="text-end">
+                        <div class="fw-semibold" style="font-size: 13.5px;">@hoTen</div>
+                        <span class="badge bg-secondary" style="font-size: 11px;">@tenVaiTro (@maVaiTro)</span>
+                    </div>
+                    @if (CanSee("vDoiMatKhau"))
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="TaiKhoan" asp-action="DoiMatKhau">
+                            Đổi mật khẩu
+                        </a>
+                    }
+                    <form asp-controller="TaiKhoan" asp-action="DangXuat" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-uit-red btn-sm">Đăng xuất</button>
+                    </form>
+                </div>
+            </header>
+
+            <main class="content-body">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

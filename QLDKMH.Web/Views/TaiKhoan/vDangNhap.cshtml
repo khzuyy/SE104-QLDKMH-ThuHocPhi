@@ -1,0 +1,80 @@
+@model QLDKMH.Web.Models.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Đăng nhập hệ thống";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - QLDKMH &amp; Thu Học Phí (UIT)</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-card row g-0">
+            <div class="col-md-5 p-4 p-lg-5 text-white d-flex flex-column justify-content-between" style="background: var(--uit-navy);">
+                <div>
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="brand-badge" style="width: 46px; height: 46px; font-size: 16px;">UIT</div>
+                        <div>
+                            <div class="fw-bold">ĐẠI HỌC CNTT — ĐHQG TP.HCM</div>
+                            <div class="small text-white-50">Môn học: SE104.R13 — Nhóm 25</div>
+                        </div>
+                    </div>
+                    <h4 class="fw-bold mb-3">Hệ thống Quản lý Đăng ký Môn học &amp; Thu Học phí</h4>
+                    <p class="small text-white-50 mb-4">
+                        Kiến trúc 3 lớp ASP.NET Core MVC (.NET 8) kết nối trực tiếp SQL Server <code>QLDKMH_THUHP</code>, phân quyền động theo ma trận <code>PHANQUYENMANHINH</code>.
+                    </p>
+                </div>
+
+                <div class="p-3 rounded" style="background: rgba(255,255,255,0.08); font-size: 12px;">
+                    <div class="fw-bold mb-2 text-warning">Tài khoản mẫu kiểm thử (DB Seed):</div>
+                    <div class="d-flex justify-content-between mb-1"><span><code>admin</code> (Quản trị viên)</span><span><code>Admin@123</code></span></div>
+                    <div class="d-flex justify-content-between mb-1"><span><code>daotao01</code> (Giáo vụ)</span><span><code>Daotao@123</code></span></div>
+                    <div class="d-flex justify-content-between mb-1"><span><code>taivu01</code> (Tài vụ)</span><span><code>Taivu@123</code></span></div>
+                    <div class="d-flex justify-content-between"><span><code>24520501</code> (Sinh viên)</span><span><code>Sv24520501@123</code></span></div>
+                </div>
+            </div>
+
+            <div class="col-md-7 p-4 p-lg-5 bg-white">
+                <h3 class="fw-bold mb-1" style="color: var(--uit-navy);">Đăng nhập hệ thống (vDangNhap)</h3>
+                <p class="text-muted small mb-4">Vui lòng nhập tài khoản được cấp để truy cập các chức năng theo vai trò.</p>
+
+                @if (TempData["SuccessMessage"] is string msg)
+                {
+                    <div class="alert alert-success py-2 small">@msg</div>
+                }
+
+                <form asp-controller="TaiKhoan" asp-action="DangNhap" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="TenDangNhap" class="form-label fw-semibold">Tên đăng nhập / MSSV</label>
+                        <input asp-for="TenDangNhap" class="form-control form-control-lg" placeholder="VD: admin hoặc 24520501" autocomplete="username" />
+                        <span asp-validation-for="TenDangNhap" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="MatKhau" class="form-label fw-semibold">Mật khẩu</label>
+                        <input asp-for="MatKhau" class="form-control form-control-lg" placeholder="Nhập mật khẩu" autocomplete="current-password" />
+                        <span asp-validation-for="MatKhau" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-uit-red btn-lg w-100 fw-semibold">Đăng nhập</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>
