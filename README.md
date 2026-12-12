@@ -43,4 +43,5 @@ Khi khởi động lần đầu, hệ thống tự động băm PBKDF2-SHA256 ch
 | `24520501` | Sinh viên (`SINHVIEN`) | `Sv24520501@123` |
 
 ## Tài liệu báo cáo đồ án
-- Báo cáo hoàn chỉnh (Chương 1–6, Kết luận và Tài liệu tham khảo): [`docs/Nhom25_BaoCaoDoAn_HoanChinh_SE104.docx`](docs/Nhom25_BaoCaoDoAn_HoanChinh_SE104.docx)
+- Báo cáo Word (Chương 1–6, Kết luận và Tài liệu tham khảo): [`docs/Nhom25_BaoCaoDoAn_HoanChinh_SE104.docx`](docs/Nhom25_BaoCaoDoAn_HoanChinh_SE104.docx)
+- Báo cáo PDF (bản xuất nộp cuối kỳ có mục lục & bookmark): [`docs/Nhom25_BaoCaoDoAn_HoanChinh_SE104.pdf`](docs/Nhom25_BaoCaoDoAn_HoanChinh_SE104.pdf)
