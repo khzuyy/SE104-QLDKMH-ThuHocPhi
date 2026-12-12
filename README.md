@@ -41,3 +41,6 @@ Khi khởi động lần đầu, hệ thống tự động băm PBKDF2-SHA256 ch
 | `daotao01` | Nhân viên Giáo vụ (`DAOTAO`) | `Daotao@123` |
 | `taivu01` | Nhân viên Tài vụ (`TAIVU`) | `Taivu@123` |
 | `24520501` | Sinh viên (`SINHVIEN`) | `Sv24520501@123` |
+
+## Tài liệu báo cáo đồ án
+- Báo cáo hoàn chỉnh (Chương 1–6, Kết luận và Tài liệu tham khảo): [`docs/Nhom25_BaoCaoDoAn_HoanChinh_SE104.docx`](docs/Nhom25_BaoCaoDoAn_HoanChinh_SE104.docx)
