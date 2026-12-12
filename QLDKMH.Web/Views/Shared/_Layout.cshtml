@@ -19,8 +19,14 @@
         ?? Context.Items["ActiveHocKy"] as HocKyDTO
         ?? BaoCaoBUS.Instance.GetActiveHocKy();
 
+    var nameParts = hoTen.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = nameParts.Length >= 2
+        ? $"{char.ToUpperInvariant(nameParts[0][0])}{char.ToUpperInvariant(nameParts[^1][0])}"
+        : (hoTen.Length > 0 ? char.ToUpperInvariant(hoTen[0]).ToString() : "U");
+
     bool CanSee(string code) => allowedScreens.Any(s => string.Equals(s, code, StringComparison.OrdinalIgnoreCase));
     string Active(string code) => string.Equals(activeScreen, code, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+    string? AriaCurrent(string code) => string.Equals(activeScreen, code, StringComparison.OrdinalIgnoreCase) ? "page" : null;
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -36,12 +42,13 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    <a href="#mainContent" class="skip-link">Chuyển đến nội dung chính</a>
     <div id="uitSidebarBackdrop" class="uit-sidebar-backdrop"></div>
 
     <div class="app-shell">
-        <aside id="uitSidebar" class="uit-sidebar">
+        <aside id="uitSidebar" class="uit-sidebar" aria-label="Thanh điều hướng chính">
             <a class="uit-sidebar-brand" asp-controller="Home" asp-action="Index">
-                <div class="uit-brand-badge">UIT</div>
+                <div class="uit-brand-badge" aria-hidden="true">UIT</div>
                 <div>
                     <div class="uit-brand-title">Đại học CNTT — ĐHQG</div>
                     <div class="uit-brand-sub">Hệ thống ĐKMH &amp; Thu Học phí</div>
@@ -52,9 +59,9 @@
                 @if (CanSee("vTrangChu"))
                 {
                     <div class="uit-nav-group">Tổng quan</div>
-                    <a class="uit-nav-link @Active("vTrangChu")" asp-controller="Home" asp-action="Index">
+                    <a class="uit-nav-link @Active("vTrangChu")" aria-current="@AriaCurrent("vTrangChu")" asp-controller="Home" asp-action="Index">
                         <span class="uit-nav-label">
-                            <i class="bi bi-grid-1x2 uit-nav-icon"></i>
+                            <i class="bi bi-grid-1x2 uit-nav-icon" aria-hidden="true"></i>
                             <span>Bảng điều khiển</span>
                         </span>
                         <span class="uit-nav-tag">Home</span>
@@ -66,9 +73,9 @@
                     <div class="uit-nav-group">Học vụ &amp; Đào tạo</div>
                     @if (CanSee("vHoSoSinhVien"))
                     {
-                        <a class="uit-nav-link @Active("vHoSoSinhVien")" asp-controller="SinhVien" asp-action="Index">
+                        <a class="uit-nav-link @Active("vHoSoSinhVien")" aria-current="@AriaCurrent("vHoSoSinhVien")" asp-controller="SinhVien" asp-action="Index">
                             <span class="uit-nav-label">
-                                <i class="bi bi-person-vcard uit-nav-icon"></i>
+                                <i class="bi bi-person-vcard uit-nav-icon" aria-hidden="true"></i>
                                 <span>Hồ sơ sinh viên</span>
                             </span>
                             <span class="uit-nav-tag">BM1</span>
@@ -76,9 +83,9 @@
                     }
                     @if (CanSee("vDanhSachMonHoc"))
                     {
-                        <a class="uit-nav-link @Active("vDanhSachMonHoc")" asp-controller="MonHoc" asp-action="Index">
+                        <a class="uit-nav-link @Active("vDanhSachMonHoc")" aria-current="@AriaCurrent("vDanhSachMonHoc")" asp-controller="MonHoc" asp-action="Index">
                             <span class="uit-nav-label">
-                                <i class="bi bi-journal-bookmark uit-nav-icon"></i>
+                                <i class="bi bi-journal-bookmark uit-nav-icon" aria-hidden="true"></i>
                                 <span>Danh mục môn học</span>
                             </span>
                             <span class="uit-nav-tag">BM2</span>
@@ -86,9 +93,9 @@
                     }
                     @if (CanSee("vChuongTrinhHoc"))
                     {
-                        <a class="uit-nav-link @Active("vChuongTrinhHoc")" asp-controller="ChuongTrinhHoc" asp-action="Index">
+                        <a class="uit-nav-link @Active("vChuongTrinhHoc")" aria-current="@AriaCurrent("vChuongTrinhHoc")" asp-controller="ChuongTrinhHoc" asp-action="Index">
                             <span class="uit-nav-label">
-                                <i class="bi bi-diagram-3 uit-nav-icon"></i>
+                                <i class="bi bi-diagram-3 uit-nav-icon" aria-hidden="true"></i>
                                 <span>Chương trình học</span>
                             </span>
                             <span class="uit-nav-tag">BM3</span>
@@ -96,9 +103,9 @@
                     }
                     @if (CanSee("vMonHocMo"))
                     {
-                        <a class="uit-nav-link @Active("vMonHocMo")" asp-controller="MonHocMo" asp-action="Index">
+                        <a class="uit-nav-link @Active("vMonHocMo")" aria-current="@AriaCurrent("vMonHocMo")" asp-controller="MonHocMo" asp-action="Index">
                             <span class="uit-nav-label">
-                                <i class="bi bi-calendar2-check uit-nav-icon"></i>
+                                <i class="bi bi-calendar2-check uit-nav-icon" aria-hidden="true"></i>
                                 <span>Môn học mở</span>
                             </span>
                             <span class="uit-nav-tag">BM4</span>
@@ -111,9 +118,9 @@
                     <div class="uit-nav-group">Đăng ký &amp; Học phí</div>
                     @if (CanSee("vPhieuDKHP"))
                     {
-                        <a class="uit-nav-link @Active("vPhieuDKHP")" asp-controller="PhieuDKMH" asp-action="Index">
+                        <a class="uit-nav-link @Active("vPhieuDKHP")" aria-current="@AriaCurrent("vPhieuDKHP")" asp-controller="PhieuDKMH" asp-action="Index">
                             <span class="uit-nav-label">
-                                <i class="bi bi-pencil-square uit-nav-icon"></i>
+                                <i class="bi bi-pencil-square uit-nav-icon" aria-hidden="true"></i>
                                 <span>Đăng ký học phần</span>
                             </span>
                             <span class="uit-nav-tag">BM5</span>
@@ -121,9 +128,9 @@
                     }
                     @if (CanSee("vPhieuThuHocPhi"))
                     {
-                        <a class="uit-nav-link @Active("vPhieuThuHocPhi")" asp-controller="PhieuThuHP" asp-action="Index">
+                        <a class="uit-nav-link @Active("vPhieuThuHocPhi")" aria-current="@AriaCurrent("vPhieuThuHocPhi")" asp-controller="PhieuThuHP" asp-action="Index">
                             <span class="uit-nav-label">
-                                <i class="bi bi-receipt uit-nav-icon"></i>
+                                <i class="bi bi-receipt uit-nav-icon" aria-hidden="true"></i>
                                 <span>Thu học phí &amp; Biên lai</span>
                             </span>
                             <span class="uit-nav-tag">BM6</span>
@@ -136,9 +143,9 @@
                     <div class="uit-nav-group">Tra cứu &amp; Quản trị</div>
                     @if (CanSee("vTraCuu"))
                     {
-                        <a class="uit-nav-link @Active("vTraCuu")" asp-controller="TraCuu" asp-action="Index">
+                        <a class="uit-nav-link @Active("vTraCuu")" aria-current="@AriaCurrent("vTraCuu")" asp-controller="TraCuu" asp-action="Index">
                             <span class="uit-nav-label">
-                                <i class="bi bi-search uit-nav-icon"></i>
+                                <i class="bi bi-search uit-nav-icon" aria-hidden="true"></i>
                                 <span>Tra cứu dữ liệu</span>
                             </span>
                             <span class="uit-nav-tag">View</span>
@@ -146,9 +153,9 @@
                     }
                     @if (CanSee("vBaoCaoChuaDongHP"))
                     {
-                        <a class="uit-nav-link @Active("vBaoCaoChuaDongHP")" asp-controller="BaoCao" asp-action="Index">
+                        <a class="uit-nav-link @Active("vBaoCaoChuaDongHP")" aria-current="@AriaCurrent("vBaoCaoChuaDongHP")" asp-controller="BaoCao" asp-action="Index">
                             <span class="uit-nav-label">
-                                <i class="bi bi-file-earmark-bar-graph uit-nav-icon"></i>
+                                <i class="bi bi-file-earmark-bar-graph uit-nav-icon" aria-hidden="true"></i>
                                 <span>Báo cáo nợ học phí</span>
                             </span>
                             <span class="uit-nav-tag">BM7</span>
@@ -156,9 +163,9 @@
                     }
                     @if (CanSee("vQuanLyThamSo"))
                     {
-                        <a class="uit-nav-link @Active("vQuanLyThamSo")" asp-controller="ThamSo" asp-action="Index">
+                        <a class="uit-nav-link @Active("vQuanLyThamSo")" aria-current="@AriaCurrent("vQuanLyThamSo")" asp-controller="ThamSo" asp-action="Index">
                             <span class="uit-nav-label">
-                                <i class="bi bi-sliders uit-nav-icon"></i>
+                                <i class="bi bi-sliders uit-nav-icon" aria-hidden="true"></i>
                                 <span>Cấu hình tham số</span>
                             </span>
                             <span class="uit-nav-tag">UC08</span>
@@ -166,9 +173,9 @@
                     }
                     @if (CanSee("vQuanLyTaiKhoan"))
                     {
-                        <a class="uit-nav-link @Active("vQuanLyTaiKhoan")" asp-controller="TaiKhoan" asp-action="QuanLyTaiKhoan">
+                        <a class="uit-nav-link @Active("vQuanLyTaiKhoan")" aria-current="@AriaCurrent("vQuanLyTaiKhoan")" asp-controller="TaiKhoan" asp-action="QuanLyTaiKhoan">
                             <span class="uit-nav-label">
-                                <i class="bi bi-shield-lock uit-nav-icon"></i>
+                                <i class="bi bi-shield-lock uit-nav-icon" aria-hidden="true"></i>
                                 <span>Tài khoản &amp; Quyền</span>
                             </span>
                             <span class="uit-nav-tag">UC09</span>
@@ -179,9 +186,9 @@
                 @if (isAuth && CanSee("vDoiMatKhau"))
                 {
                     <div class="uit-nav-group">Tài khoản</div>
-                    <a class="uit-nav-link @Active("vDoiMatKhau")" asp-controller="TaiKhoan" asp-action="DoiMatKhau">
+                    <a class="uit-nav-link @Active("vDoiMatKhau")" aria-current="@AriaCurrent("vDoiMatKhau")" asp-controller="TaiKhoan" asp-action="DoiMatKhau">
                         <span class="uit-nav-label">
-                            <i class="bi bi-key uit-nav-icon"></i>
+                            <i class="bi bi-key uit-nav-icon" aria-hidden="true"></i>
                             <span>Đổi mật khẩu</span>
                         </span>
                         <span class="uit-nav-tag">UC00</span>
@@ -198,14 +205,14 @@
         <div class="uit-main">
             <header class="uit-topbar">
                 <div class="d-flex align-items-center gap-2">
-                    <button id="uitSidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none" aria-label="Mở menu">
-                        <i class="bi bi-list"></i>
+                    <button id="uitSidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none" aria-label="Mở menu điều hướng" aria-controls="uitSidebar" aria-expanded="false">
+                        <i class="bi bi-list" aria-hidden="true"></i>
                     </button>
-                    <div class="uit-breadcrumb">
+                    <nav class="uit-breadcrumb" aria-label="Đường dẫn hiện tại">
                         <span>@breadcrumbGroup</span>
-                        <i class="bi bi-chevron-right" style="font-size: 11px;"></i>
+                        <i class="bi bi-chevron-right" style="font-size: 11px;" aria-hidden="true"></i>
                         <span class="crumb-current">@breadcrumbTitle</span>
-                    </div>
+                    </nav>
                 </div>
 
                 <div class="uit-status-pills">
@@ -214,37 +221,65 @@
                         <span class="uit-topbar-pill">
                             @activeHocKy.TenHocKy — Năm học @activeHocKy.NamHoc
                         </span>
-                        <span class="uit-topbar-pill pill-green">
+                        <span class="uit-topbar-pill pill-green uit-tabular">
                             Hạn đóng HP: @activeHocKy.HanDongHocPhi.ToString("dd/MM/yyyy")
                         </span>
                     }
+
                     @if (isAuth)
                     {
-                        <span class="uit-topbar-pill">
-                            @tenVaiTro: @hoTen (@tenDangNhap)
-                        </span>
+                        <div class="dropdown">
+                            <button class="uit-user-btn" type="button" id="uitUserMenuBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản @hoTen">
+                                <span class="uit-avatar" aria-hidden="true">@initials</span>
+                                <span class="d-none d-sm-inline">@hoTen (@maVaiTro)</span>
+                                <i class="bi bi-chevron-down" style="font-size: 11px; color: var(--uit-muted);" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border" aria-labelledby="uitUserMenuBtn" style="min-width: 230px; border-color: var(--uit-border) !important;">
+                                <li class="px-3 py-2 border-bottom">
+                                    <div class="fw-bold small" style="color: var(--uit-navy);">@hoTen</div>
+                                    <div class="text-muted" style="font-size: 12px;">@tenVaiTro · <code>@tenDangNhap</code></div>
+                                </li>
+                                @if (CanSee("vDoiMatKhau"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item py-2 small" asp-controller="TaiKhoan" asp-action="DoiMatKhau">
+                                            <i class="bi bi-key me-2" aria-hidden="true"></i> Đổi mật khẩu
+                                        </a>
+                                    </li>
+                                }
+                                <li><hr class="dropdown-divider my-1" /></li>
+                                <li>
+                                    <form asp-controller="TaiKhoan" asp-action="DangXuat" method="post" class="m-0">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item py-2 small text-danger fw-semibold">
+                                            <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i> Đăng xuất
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
                     }
                 </div>
             </header>
 
-            <main class="uit-content">
+            <main id="mainContent" class="uit-content" tabindex="-1">
                 @RenderBody()
             </main>
         </div>
     </div>
 
     <!-- Global Toast Notification Container -->
-    <div id="uitToastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;"></div>
+    <div id="uitToastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Global Confirm Delete Modal -->
-    <div class="modal fade" id="uitConfirmDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="uitConfirmDeleteModal" tabindex="-1" aria-labelledby="uitConfirmDeleteTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-bottom">
-                    <h6 class="modal-title fw-bold text-danger">
-                        <i class="bi bi-exclamation-triangle me-1"></i> Xác nhận thao tác xóa
+                    <h6 id="uitConfirmDeleteTitle" class="modal-title fw-bold text-danger">
+                        <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> Xác nhận thao tác xóa
                     </h6>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng hộp thoại"></button>
                 </div>
                 <div class="modal-body">
                     <p id="uitConfirmDeleteMessage" class="mb-0 text-secondary">Bạn có chắc chắn muốn xóa dữ liệu này không?</p>

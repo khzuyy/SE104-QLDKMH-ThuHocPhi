@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     "use strict";
 
     // Mobile sidebar drawer toggle
@@ -9,12 +9,14 @@
     function closeSidebar() {
         if (sidebar) sidebar.classList.remove("open");
         if (backdrop) backdrop.classList.remove("show");
+        if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
     }
 
     if (toggleBtn && sidebar) {
         toggleBtn.addEventListener("click", function () {
-            sidebar.classList.toggle("open");
-            if (backdrop) backdrop.classList.toggle("show");
+            const isOpen = sidebar.classList.toggle("open");
+            if (backdrop) backdrop.classList.toggle("show", isOpen);
+            toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
         });
     }
 
@@ -22,18 +24,43 @@
         backdrop.addEventListener("click", closeSidebar);
     }
 
-    // Password visibility toggles
+    // Password visibility toggles with accessible state
     document.querySelectorAll("[data-toggle-password]").forEach(function (btn) {
         btn.addEventListener("click", function () {
             const targetId = btn.getAttribute("data-toggle-password");
             const input = targetId ? document.getElementById(targetId) : null;
             if (!input) return;
 
-            const isPassword = input.type === "password";
-            input.type = isPassword ? "text" : "password";
+            const showPlain = input.type === "password";
+            input.type = showPlain ? "text" : "password";
+            btn.setAttribute("aria-pressed", showPlain ? "true" : "false");
+            btn.setAttribute("aria-label", showPlain ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+
             const icon = btn.querySelector("i");
             if (icon) {
-                icon.className = isPassword ? "bi bi-eye-slash" : "bi bi-eye";
+                icon.className = showPlain ? "bi bi-eye-slash" : "bi bi-eye";
+            }
+        });
+    });
+
+    // Focusable Error Summary after failed server validation
+    const errorSummary = document.querySelector(".validation-summary-errors");
+    if (errorSummary) {
+        errorSummary.setAttribute("tabindex", "-1");
+        errorSummary.focus();
+    }
+
+    // Prevent double-submit on primary forms
+    document.querySelectorAll("form[data-uit-submit-lock]").forEach(function (form) {
+        form.addEventListener("submit", function () {
+            if (typeof jQuery !== "undefined" && typeof jQuery(form).valid === "function" && !jQuery(form).valid()) {
+                return;
+            }
+            const btn = form.querySelector('button[type="submit"]');
+            if (btn && !btn.disabled) {
+                btn.disabled = true;
+                const loadingText = btn.getAttribute("data-loading-text") || "Đang xử lý...";
+                btn.textContent = loadingText;
             }
         });
     });
@@ -55,7 +82,7 @@
         toastEl.innerHTML =
             '<div class="d-flex">' +
             '<div class="toast-body fw-medium"></div>' +
-            '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>' +
+            '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng thông báo"></button>' +
             "</div>";
         toastEl.querySelector(".toast-body").textContent = message;
         container.appendChild(toastEl);
@@ -67,7 +94,7 @@
         });
     };
 
-    // Global Confirm Delete modal helper for upcoming CRUD modules
+    // Global Confirm Delete modal helper with proper listener cleanup
     window.confirmUitDelete = function (message, onConfirm) {
         const modalEl = document.getElementById("uitConfirmDeleteModal");
         if (!modalEl || typeof bootstrap === "undefined") {
@@ -79,12 +106,19 @@
         if (msgEl) msgEl.textContent = message;
 
         const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-        const handler = function () {
-            okBtn.removeEventListener("click", handler);
+
+        const cleanup = function () {
+            okBtn.removeEventListener("click", onOk);
+            modalEl.removeEventListener("hidden.bs.modal", cleanup);
+        };
+        const onOk = function () {
+            cleanup();
             modal.hide();
             onConfirm();
         };
-        okBtn.addEventListener("click", handler);
+
+        okBtn.addEventListener("click", onOk);
+        modalEl.addEventListener("hidden.bs.modal", cleanup);
         modal.show();
     };
 })();

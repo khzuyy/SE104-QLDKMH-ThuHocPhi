@@ -13,12 +13,12 @@
 <div class="uit-card" style="max-width: 640px; border-color: var(--uit-red-border);">
     <div class="uit-card-header">
         <h2 class="uit-card-title" style="color: var(--uit-red);">
-            <i class="bi bi-shield-exclamation me-1"></i> 403 — Không có quyền truy cập
+            <i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i> 403 — Không có quyền truy cập
         </h2>
         <span class="uit-pill uit-pill-red">RBAC Blocked</span>
     </div>
 
-    <p class="text-secondary mb-3">
+    <p class="mb-3" style="color: var(--uit-muted);">
         Vai trò hiện tại của bạn không được cấp quyền mở màn hình
         @if (!string.IsNullOrWhiteSpace(deniedScreen))
         {

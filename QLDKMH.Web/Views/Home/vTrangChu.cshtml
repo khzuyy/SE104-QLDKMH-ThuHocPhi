@@ -16,13 +16,13 @@
         @if (CanSee("vDoiMatKhau"))
         {
             <a class="uit-btn-outline" asp-controller="TaiKhoan" asp-action="DoiMatKhau">
-                <i class="bi bi-key"></i> Đổi mật khẩu
+                <i class="bi bi-key" aria-hidden="true"></i> Đổi mật khẩu
             </a>
         }
         <form asp-controller="TaiKhoan" asp-action="DangXuat" method="post" class="m-0">
             @Html.AntiForgeryToken()
             <button type="submit" class="uit-btn-dark">
-                <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Đăng xuất
             </button>
         </form>
     </div>
@@ -34,30 +34,42 @@
     {
         <div class="col-sm-6 col-xl-3">
             <div class="uit-kpi-card">
-                <div class="uit-kpi-label">Số tín chỉ ĐK (@Model.TenHocKy)</div>
+                <div class="uit-kpi-top">
+                    <div class="uit-kpi-label">Số tín chỉ ĐK (@Model.TenHocKy)</div>
+                    <span class="uit-kpi-icon uit-kpi-icon-blue" aria-hidden="true"><i class="bi bi-journal-check"></i></span>
+                </div>
                 <div class="uit-kpi-value">@Model.SoTinChiDaDangKy TC</div>
                 <div class="uit-kpi-sub">Định mức tín chỉ: @Model.SoTCToiThieu–@Model.SoTCToiDa TC</div>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
             <div class="uit-kpi-card">
-                <div class="uit-kpi-label">Học phí phải đóng</div>
+                <div class="uit-kpi-top">
+                    <div class="uit-kpi-label">Học phí phải đóng</div>
+                    <span class="uit-kpi-icon uit-kpi-icon-purple" aria-hidden="true"><i class="bi bi-calculator"></i></span>
+                </div>
                 <div class="uit-kpi-value">@Model.TongTienPhaiDong.ToString("N0") đ</div>
                 <div class="uit-kpi-sub">Đã áp dụng tỷ lệ miễn giảm theo QĐ1</div>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
             <div class="uit-kpi-card">
-                <div class="uit-kpi-label">Số tiền đã đóng</div>
+                <div class="uit-kpi-top">
+                    <div class="uit-kpi-label">Số tiền đã đóng</div>
+                    <span class="uit-kpi-icon uit-kpi-icon-green" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
+                </div>
                 <div class="uit-kpi-value" style="color: var(--uit-green-text);">@Model.TongTienDaDong.ToString("N0") đ</div>
                 <div class="uit-kpi-sub">Tổng hợp từ biên lai PHIEUTHUHP</div>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
             <div class="uit-kpi-card">
-                <div class="uit-kpi-label">Dư nợ còn lại</div>
+                <div class="uit-kpi-top">
+                    <div class="uit-kpi-label">Dư nợ còn lại</div>
+                    <span class="uit-kpi-icon uit-kpi-icon-red" aria-hidden="true"><i class="bi bi-exclamation-circle"></i></span>
+                </div>
                 <div class="uit-kpi-value text-uit-red">@Model.TongDuNo.ToString("N0") đ</div>
-                <div class="uit-kpi-sub">Hạn chót đóng HP: @Model.HanDongHocPhi.ToString("dd/MM/yyyy")</div>
+                <div class="uit-kpi-sub uit-tabular">Hạn chót đóng HP: @Model.HanDongHocPhi.ToString("dd/MM/yyyy")</div>
             </div>
         </div>
     }
@@ -65,41 +77,53 @@
     {
         <div class="col-sm-6 col-xl-3">
             <div class="uit-kpi-card">
-                <div class="uit-kpi-label">Tổng số Sinh viên</div>
+                <div class="uit-kpi-top">
+                    <div class="uit-kpi-label">Tổng số Sinh viên</div>
+                    <span class="uit-kpi-icon uit-kpi-icon-blue" aria-hidden="true"><i class="bi bi-people"></i></span>
+                </div>
                 <div class="uit-kpi-value">@Model.TongSinhVien</div>
                 <div class="uit-kpi-sub">Đang theo học tại @Model.TongKhoa Khoa</div>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
             <div class="uit-kpi-card">
-                <div class="uit-kpi-label">Môn học mở (@Model.TenHocKy)</div>
-                <div class="uit-kpi-value">@Model.TongMonHocMo <span class="fs-6 fw-semibold text-muted">/ @Model.TongMonHoc môn</span></div>
+                <div class="uit-kpi-top">
+                    <div class="uit-kpi-label">Môn học mở (@Model.TenHocKy)</div>
+                    <span class="uit-kpi-icon uit-kpi-icon-purple" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span>
+                </div>
+                <div class="uit-kpi-value">@Model.TongMonHocMo <span class="fs-6 fw-semibold" style="color: var(--uit-muted);">/ @Model.TongMonHoc môn</span></div>
                 <div class="uit-kpi-sub">Sĩ số mặc định @Model.SiSoToiThieuMoLop–@Model.SiSoToiDaMacDinh SV/lớp</div>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
             <div class="uit-kpi-card">
-                <div class="uit-kpi-label">Tổng học phí đã thu</div>
+                <div class="uit-kpi-top">
+                    <div class="uit-kpi-label">Tổng học phí đã thu</div>
+                    <span class="uit-kpi-icon uit-kpi-icon-green" aria-hidden="true"><i class="bi bi-cash-stack"></i></span>
+                </div>
                 <div class="uit-kpi-value" style="color: var(--uit-green-text);">@Model.TongTienDaDong.ToString("N0") đ</div>
-                <div class="uit-kpi-sub">@Model.TongPhieuDK phiếu ĐKHP | ĐM @Model.SoTCToiThieu–@Model.SoTCToiDa TC</div>
+                <div class="uit-kpi-sub">@Model.TongPhieuDK phiếu ĐKHP · ĐM @Model.SoTCToiThieu–@Model.SoTCToiDa TC</div>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
             <div class="uit-kpi-card">
-                <div class="uit-kpi-label">Tổng dư nợ (@Model.SoSinhVienConNo SV)</div>
+                <div class="uit-kpi-top">
+                    <div class="uit-kpi-label">Tổng dư nợ (@Model.SoSinhVienConNo SV)</div>
+                    <span class="uit-kpi-icon uit-kpi-icon-red" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
+                </div>
                 <div class="uit-kpi-value text-uit-red">@Model.TongDuNo.ToString("N0") đ</div>
-                <div class="uit-kpi-sub">Hạn chót đóng HP: @Model.HanDongHocPhi.ToString("dd/MM/yyyy")</div>
+                <div class="uit-kpi-sub uit-tabular">Hạn chót đóng HP: @Model.HanDongHocPhi.ToString("dd/MM/yyyy")</div>
             </div>
         </div>
     }
 </div>
 
-<!-- Lower 2-Column Content -->
-<div class="row g-3">
+<!-- Balanced Lower 2-Column Content -->
+<div class="row g-3 align-items-stretch">
     <div class="col-lg-7">
-        <div class="uit-card h-100">
+        <section class="uit-card h-100" aria-labelledby="regulationsHeading">
             <div class="uit-card-header">
-                <h2 class="uit-card-title">Quy định nghiệp vụ hiện hành (THAMSO &amp; HOCKY)</h2>
+                <h2 id="regulationsHeading" class="uit-card-title">Quy định nghiệp vụ hiện hành (THAMSO &amp; HOCKY)</h2>
                 <span class="uit-pill uit-pill-green">Đang áp dụng</span>
             </div>
             <div class="table-responsive">
@@ -140,87 +164,104 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
     </div>
 
     <div class="col-lg-5">
-        <div class="uit-card h-100">
+        <section class="uit-card h-100" aria-labelledby="shortcutsHeading">
             <div class="uit-card-header">
-                <h2 class="uit-card-title">Truy cập nhanh theo phân hệ</h2>
-                <span class="uit-pill uit-pill-blue">@maVaiTro (@allowedScreens.Count màn hình)</span>
+                <h2 id="shortcutsHeading" class="uit-card-title">Truy cập nhanh theo phân hệ</h2>
+                <span class="uit-pill uit-pill-blue">@maVaiTro · @allowedScreens.Count màn hình</span>
             </div>
+
             <div class="uit-shortcut-grid">
                 @if (CanSee("vHoSoSinhVien"))
                 {
                     <a class="uit-shortcut-card" asp-controller="SinhVien" asp-action="Index">
-                        <div class="uit-shortcut-title">1. Hồ sơ Sinh viên (BM1)</div>
+                        <div class="uit-shortcut-head">
+                            <span class="uit-shortcut-title">1. Hồ sơ Sinh viên (BM1)</span>
+                            <i class="bi bi-arrow-up-right uit-shortcut-arrow" aria-hidden="true"></i>
+                        </div>
                         <div class="uit-shortcut-desc">Tiếp nhận, xét Huyện vùng xa &amp; đối tượng ưu tiên.</div>
                     </a>
                 }
+
                 @if (CanSee("vDanhSachMonHoc"))
                 {
                     <a class="uit-shortcut-card" asp-controller="MonHoc" asp-action="Index">
-                        <div class="uit-shortcut-title">2. Danh mục Môn học (BM2)</div>
-                        <div class="uit-shortcut-desc">Quản lý môn học LT/TH, số tiết và môn tiên quyết.</div>
+                        <div class="uit-shortcut-head">
+                            <span class="uit-shortcut-title">2. Học vụ &amp; Mở lớp (BM2–4)</span>
+                            <i class="bi bi-arrow-up-right uit-shortcut-arrow" aria-hidden="true"></i>
+                        </div>
+                        <div class="uit-shortcut-desc">Quản lý môn học, khung CTH và danh sách môn mở kỳ.</div>
                     </a>
                 }
-                @if (CanSee("vChuongTrinhHoc"))
-                {
-                    <a class="uit-shortcut-card" asp-controller="ChuongTrinhHoc" asp-action="Index">
-                        <div class="uit-shortcut-title">3. Chương trình học (BM3)</div>
-                        <div class="uit-shortcut-desc">Phân bổ khung đào tạo theo Ngành &amp; Học kỳ.</div>
-                    </a>
-                }
-                @if (CanSee("vMonHocMo"))
-                {
-                    <a class="uit-shortcut-card" asp-controller="MonHocMo" asp-action="Index">
-                        <div class="uit-shortcut-title">4. Môn học mở (BM4)</div>
-                        <div class="uit-shortcut-desc">Mở lớp học phần và kiểm soát sĩ số trong kỳ.</div>
-                    </a>
-                }
+
                 @if (CanSee("vPhieuDKHP"))
                 {
                     <a class="uit-shortcut-card" asp-controller="PhieuDKMH" asp-action="Index">
-                        <div class="uit-shortcut-title">Đăng ký học phần (BM5)</div>
-                        <div class="uit-shortcut-desc">Chọn môn mở, kiểm tra TC, tính HP &amp; miễn giảm.</div>
+                        <div class="uit-shortcut-head">
+                            <span class="uit-shortcut-title">Đăng ký học phần (BM5)</span>
+                            <i class="bi bi-arrow-up-right uit-shortcut-arrow" aria-hidden="true"></i>
+                        </div>
+                        <div class="uit-shortcut-desc">Chọn môn mở, kiểm tra TC, tính học phí &amp; miễn giảm.</div>
                     </a>
                 }
+
                 @if (CanSee("vPhieuThuHocPhi"))
                 {
                     <a class="uit-shortcut-card" asp-controller="PhieuThuHP" asp-action="Index">
-                        <div class="uit-shortcut-title">Thu học phí (BM6)</div>
-                        <div class="uit-shortcut-desc">Lập biên lai thu nhiều đợt &amp; trừ lùi công nợ.</div>
+                        <div class="uit-shortcut-head">
+                            <span class="uit-shortcut-title">Thu học phí (BM6)</span>
+                            <i class="bi bi-arrow-up-right uit-shortcut-arrow" aria-hidden="true"></i>
+                        </div>
+                        <div class="uit-shortcut-desc">Thu nhiều đợt, xuất biên lai &amp; trừ lùi công nợ.</div>
                     </a>
                 }
+
                 @if (CanSee("vBaoCaoChuaDongHP"))
                 {
                     <a class="uit-shortcut-card" asp-controller="BaoCao" asp-action="Index">
-                        <div class="uit-shortcut-title">Báo cáo nợ HP (BM7)</div>
+                        <div class="uit-shortcut-head">
+                            <span class="uit-shortcut-title">Báo cáo nợ HP (BM7)</span>
+                            <i class="bi bi-arrow-up-right uit-shortcut-arrow" aria-hidden="true"></i>
+                        </div>
                         <div class="uit-shortcut-desc">Thống kê sinh viên chưa đóng HP &amp; chốt snapshot.</div>
                     </a>
                 }
+
                 @if (CanSee("vTraCuu"))
                 {
                     <a class="uit-shortcut-card" asp-controller="TraCuu" asp-action="Index">
-                        <div class="uit-shortcut-title">Tra cứu đa tiêu chí</div>
+                        <div class="uit-shortcut-head">
+                            <span class="uit-shortcut-title">Tra cứu đa tiêu chí</span>
+                            <i class="bi bi-arrow-up-right uit-shortcut-arrow" aria-hidden="true"></i>
+                        </div>
                         <div class="uit-shortcut-desc">Tra cứu hồ sơ SV, CTH, phiếu ĐKHP và công nợ.</div>
                     </a>
                 }
+
                 @if (CanSee("vQuanLyThamSo"))
                 {
                     <a class="uit-shortcut-card" asp-controller="ThamSo" asp-action="Index">
-                        <div class="uit-shortcut-title">Cấu hình Tham số (UC08)</div>
-                        <div class="uit-shortcut-desc">Điều chỉnh động đơn giá, tín chỉ, tuổi &amp; sĩ số.</div>
+                        <div class="uit-shortcut-head">
+                            <span class="uit-shortcut-title">Tham số &amp; Quyền (UC08)</span>
+                            <i class="bi bi-arrow-up-right uit-shortcut-arrow" aria-hidden="true"></i>
+                        </div>
+                        <div class="uit-shortcut-desc">Điều chỉnh động tuổi, tín chỉ, đơn giá &amp; sĩ số.</div>
                     </a>
                 }
-                @if (CanSee("vQuanLyTaiKhoan"))
+                else if (CanSee("vQuanLyTaiKhoan"))
                 {
                     <a class="uit-shortcut-card" asp-controller="TaiKhoan" asp-action="QuanLyTaiKhoan">
-                        <div class="uit-shortcut-title">Tài khoản &amp; Quyền (UC09)</div>
+                        <div class="uit-shortcut-head">
+                            <span class="uit-shortcut-title">Tài khoản &amp; Quyền (UC09)</span>
+                            <i class="bi bi-arrow-up-right uit-shortcut-arrow" aria-hidden="true"></i>
+                        </div>
                         <div class="uit-shortcut-desc">Quản trị tài khoản và ma trận PHANQUYENMANHINH.</div>
                     </a>
                 }
             </div>
-        </div>
+        </section>
     </div>
 </div>
