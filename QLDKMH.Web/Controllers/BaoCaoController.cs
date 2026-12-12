@@ -1,17 +1,69 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using QLDKMH.BUS;
 using QLDKMH.Web.Filters;
+using QLDKMH.Web.Models;
 
 namespace QLDKMH.Web.Controllers;
 
-public class BaoCaoController : ModuleBaseController
+public class BaoCaoController : Controller
 {
     [RequireScreen("vBaoCaoChuaDongHP")]
-    public IActionResult Index()
-        => RenderModulePlaceholder(
-            "vBaoCaoChuaDongHP",
-            "Báo cáo Sinh viên Chưa đóng Học phí",
-            "UC07",
-            "BM7, QĐ7, QĐ7-MR (Snapshot BAOCAO & CTBAOCAO)",
-            "Thống kê danh sách sinh viên còn nợ học phí theo học kỳ, chốt sổ snapshot báo cáo và xuất Excel.",
-            "Tra cứu & Quản trị");
+    public IActionResult Index(string? maHK = null)
+    {
+        ViewData["Title"] = "Báo cáo công nợ";
+        ViewData["ActiveScreen"] = "vBaoCaoChuaDongHP";
+        ViewData["BreadcrumbGroup"] = "Tra cứu & Quản trị";
+        ViewData["BreadcrumbTitle"] = "Báo cáo công nợ";
+
+        var hocKys = MonHocMoBUS.Instance.GetAllHocKy();
+        var selectedHk = !string.IsNullOrWhiteSpace(maHK)
+            ? maHK.Trim()
+            : (hocKys.FirstOrDefault()?.MaHocKy ?? string.Empty);
+
+        var vm = new BaoCaoPageViewModel
+        {
+            SelectedMaHocKy = selectedHk,
+            HocKy = string.IsNullOrWhiteSpace(selectedHk) ? null : MonHocMoBUS.Instance.GetHocKyById(selectedHk),
+            HocKys = hocKys,
+            DanhSachNo = BaoCaoBUS.Instance.GetDanhSachSinhVienNo(selectedHk),
+            LichSuBaoCao = BaoCaoBUS.Instance.GetLichSuBaoCao(selectedHk)
+        };
+
+        return View("vBaoCaoChuaDongHP", vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [RequireScreen("vBaoCaoChuaDongHP")]
+    public IActionResult ChotSo([FromForm] string maHocKy)
+    {
+        var nguoiLap = User.FindFirstValue("HoTen") ?? User.Identity?.Name ?? "Nhân viên Tài vụ";
+        var ok = BaoCaoBUS.Instance.ChotSoBaoCao(maHocKy, nguoiLap, out var created, out var msg);
+        return Json(new
+        {
+            success = ok,
+            message = msg,
+            maBaoCao = created?.MaBaoCao
+        });
+    }
+
+    [HttpGet]
+    [RequireScreen("vBaoCaoChuaDongHP")]
+    public IActionResult ChiTietBaoCao(string maBaoCao)
+    {
+        var bc = BaoCaoBUS.Instance.GetBaoCaoById(maBaoCao);
+        if (bc == null)
+            return Json(new { success = false, message = "Không tìm thấy đợt báo cáo." });
+        return Json(new { success = true, data = bc });
+    }
+
+    [HttpGet]
+    [RequireScreen("vBaoCaoChuaDongHP")]
+    public IActionResult XuatExcel(string maHK)
+    {
+        var bytes = BaoCaoBUS.Instance.XuatCsvBaoCao(maHK);
+        var fileName = $"BaoCaoCongNo_{maHK}_{DateTime.Now:yyyyMMdd}.csv";
+        return File(bytes, "text/csv; charset=utf-8", fileName);
+    }
 }

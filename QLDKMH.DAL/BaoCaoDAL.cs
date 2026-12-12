@@ -242,4 +242,134 @@ public class BaoCaoDAL
 
         return kpi;
     }
+
+    public List<CTBaoCaoDTO> GetDanhSachSinhVienNo(string maHocKy)
+    {
+        const string sql = @"
+            SELECT v.SoPhieuDK, v.MSSV, v.HoTen, v.TenNganh,
+                   v.TongHocPhiGoc, v.TiLeGiamApDung AS TiLeGiamHocPhi,
+                   v.TongTienPhaiDong, v.SoTienDaDong, v.SoTienConLai,
+                   dt.TenDoiTuong
+            FROM dbo.v_TraCuuCongNo v
+            INNER JOIN dbo.SINHVIEN sv ON v.MSSV = sv.MSSV
+            INNER JOIN dbo.DOITUONG dt ON sv.MaDoiTuong = dt.MaDoiTuong
+            WHERE v.MaHocKy = @MaHK AND v.SoTienConLai > 0
+            ORDER BY v.SoTienConLai DESC, v.MSSV";
+
+        var dt = _db.ExecuteQuery(sql, new[] { new SqlParameter("@MaHK", SqlDbType.VarChar, 10) { Value = maHocKy } });
+        var list = new List<CTBaoCaoDTO>(dt.Rows.Count);
+        foreach (DataRow row in dt.Rows)
+            list.Add(new CTBaoCaoDTO(row));
+        return list;
+    }
+
+    public List<BaoCaoDTO> GetLichSuBaoCao(string? maHocKy = null)
+    {
+        const string sql = @"
+            SELECT bc.MaBaoCao, bc.MaHocKy, bc.NgayLapBaoCao, bc.NguoiLap, bc.TongSoSVNo, bc.TongTienNo,
+                   hk.TenHocKy, hk.NamHoc
+            FROM dbo.BAOCAO bc
+            INNER JOIN dbo.HOCKY hk ON bc.MaHocKy = hk.MaHocKy
+            WHERE (@MaHK = '' OR bc.MaHocKy = @MaHK)
+            ORDER BY bc.NgayLapBaoCao DESC";
+
+        var dt = _db.ExecuteQuery(sql, new[] { new SqlParameter("@MaHK", SqlDbType.VarChar, 10) { Value = (maHocKy ?? string.Empty).Trim() } });
+        var list = new List<BaoCaoDTO>(dt.Rows.Count);
+        foreach (DataRow row in dt.Rows)
+            list.Add(new BaoCaoDTO(row));
+        return list;
+    }
+
+    public BaoCaoDTO? GetBaoCaoById(string maBaoCao)
+    {
+        const string sql = @"
+            SELECT bc.MaBaoCao, bc.MaHocKy, bc.NgayLapBaoCao, bc.NguoiLap, bc.TongSoSVNo, bc.TongTienNo,
+                   hk.TenHocKy, hk.NamHoc
+            FROM dbo.BAOCAO bc
+            INNER JOIN dbo.HOCKY hk ON bc.MaHocKy = hk.MaHocKy
+            WHERE bc.MaBaoCao = @MaBaoCao";
+
+        var dt = _db.ExecuteQuery(sql, new[] { new SqlParameter("@MaBaoCao", SqlDbType.VarChar, 15) { Value = maBaoCao } });
+        if (dt.Rows.Count == 0) return null;
+
+        var bc = new BaoCaoDTO(dt.Rows[0]);
+        bc.ChiTiet = GetChiTietBaoCao(maBaoCao);
+        return bc;
+    }
+
+    public List<CTBaoCaoDTO> GetChiTietBaoCao(string maBaoCao)
+    {
+        const string sql = @"
+            SELECT ct.MaBaoCao, ct.MSSV, ct.TongHocPhiGoc, ct.TongTienPhaiDong, ct.SoTienDaDong, ct.SoTienConLai, ct.GhiChuXuLy,
+                   sv.HoTen, n.TenNganh, dt.TenDoiTuong, dt.TiLeGiamHocPhi
+            FROM dbo.CTBAOCAO ct
+            INNER JOIN dbo.SINHVIEN sv ON ct.MSSV = sv.MSSV
+            INNER JOIN dbo.NGANH n     ON sv.MaNganh = n.MaNganh
+            INNER JOIN dbo.DOITUONG dt ON sv.MaDoiTuong = dt.MaDoiTuong
+            WHERE ct.MaBaoCao = @MaBaoCao
+            ORDER BY ct.SoTienConLai DESC, ct.MSSV";
+
+        var dt = _db.ExecuteQuery(sql, new[] { new SqlParameter("@MaBaoCao", SqlDbType.VarChar, 15) { Value = maBaoCao } });
+        var list = new List<CTBaoCaoDTO>(dt.Rows.Count);
+        foreach (DataRow row in dt.Rows)
+            list.Add(new CTBaoCaoDTO(row));
+        return list;
+    }
+
+    public string GenerateNextMaBaoCao(string namHoc)
+    {
+        var parts = (namHoc ?? string.Empty).Split('-', StringSplitOptions.RemoveEmptyEntries);
+        var yy = (parts.Length == 2 && parts[0].Trim().Length == 4 && parts[1].Trim().Length == 4)
+            ? parts[0].Trim().Substring(2, 2) + parts[1].Trim().Substring(2, 2)
+            : DateTime.Now.ToString("yy") + DateTime.Now.AddYears(1).ToString("yy");
+
+        var prefix = $"BC{yy}_";
+        var dt = _db.ExecuteQuery(
+            "SELECT MaBaoCao FROM dbo.BAOCAO WHERE MaBaoCao LIKE @Prefix + '%'",
+            new[] { new SqlParameter("@Prefix", SqlDbType.VarChar, 15) { Value = prefix } });
+
+        var maxNum = 0;
+        foreach (DataRow row in dt.Rows)
+        {
+            var code = Convert.ToString(row["MaBaoCao"]) ?? string.Empty;
+            if (code.Length > prefix.Length && int.TryParse(code[prefix.Length..], out var n) && n > maxNum)
+                maxNum = n;
+        }
+        return $"{prefix}{(maxNum + 1):00}";
+    }
+
+    public bool ChotSoBaoCaoTransaction(BaoCaoDTO bc, List<CTBaoCaoDTO> chiTiet)
+    {
+        return _db.ExecuteTransaction((conn, trans) =>
+        {
+            using (var insBc = new SqlCommand(@"
+                INSERT INTO dbo.BAOCAO (MaBaoCao, MaHocKy, NgayLapBaoCao, NguoiLap, TongSoSVNo, TongTienNo)
+                VALUES (@MaBaoCao, @MaHocKy, GETDATE(), @NguoiLap, @TongSoSVNo, @TongTienNo)", conn, trans))
+            {
+                insBc.Parameters.Add(new SqlParameter("@MaBaoCao", SqlDbType.VarChar, 15) { Value = bc.MaBaoCao });
+                insBc.Parameters.Add(new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = bc.MaHocKy });
+                insBc.Parameters.Add(new SqlParameter("@NguoiLap", SqlDbType.NVarChar, 50) { Value = bc.NguoiLap });
+                insBc.Parameters.Add(new SqlParameter("@TongSoSVNo", SqlDbType.Int) { Value = bc.TongSoSVNo });
+                insBc.Parameters.Add(new SqlParameter("@TongTienNo", SqlDbType.Decimal) { Value = bc.TongTienNo });
+                insBc.ExecuteNonQuery();
+            }
+
+            foreach (var item in chiTiet)
+            {
+                using var insCt = new SqlCommand(@"
+                    INSERT INTO dbo.CTBAOCAO (MaBaoCao, MSSV, TongHocPhiGoc, TongTienPhaiDong, SoTienDaDong, SoTienConLai, GhiChuXuLy)
+                    VALUES (@MaBaoCao, @MSSV, @TongGoc, @TongPhaiDong, @DaDong, @ConLai, @GhiChu)", conn, trans);
+                insCt.Parameters.Add(new SqlParameter("@MaBaoCao", SqlDbType.VarChar, 15) { Value = bc.MaBaoCao });
+                insCt.Parameters.Add(new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = item.MSSV });
+                insCt.Parameters.Add(new SqlParameter("@TongGoc", SqlDbType.Decimal) { Value = item.TongHocPhiGoc });
+                insCt.Parameters.Add(new SqlParameter("@TongPhaiDong", SqlDbType.Decimal) { Value = item.TongTienPhaiDong });
+                insCt.Parameters.Add(new SqlParameter("@DaDong", SqlDbType.Decimal) { Value = item.SoTienDaDong });
+                insCt.Parameters.Add(new SqlParameter("@ConLai", SqlDbType.Decimal) { Value = item.SoTienConLai });
+                insCt.Parameters.Add(new SqlParameter("@GhiChu", SqlDbType.NVarChar, 100) { Value = (object?)item.GhiChuXuLy ?? DBNull.Value });
+                insCt.ExecuteNonQuery();
+            }
+
+            return true;
+        });
+    }
 }

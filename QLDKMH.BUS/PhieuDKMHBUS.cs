@@ -1,4 +1,5 @@
 using QLDKMH.DAL;
+using QLDKMH.DTO;
 
 namespace QLDKMH.BUS;
 
@@ -6,6 +7,185 @@ public sealed class PhieuDKMHBUS
 {
     private static readonly Lazy<PhieuDKMHBUS> _lazy = new(() => new PhieuDKMHBUS());
     public static PhieuDKMHBUS Instance => _lazy.Value;
+
     private readonly PhieuDKMHDAL _dal = new();
+    private readonly SinhVienDAL _svDAL = new();
+    private readonly MonHocMoDAL _mmDAL = new();
+    private readonly ChuongTrinhHocDAL _cthDAL = new();
+    private readonly ThamSoDAL _tsDAL = new();
+
     private PhieuDKMHBUS() { }
+
+    public PhieuDKMHDTO? GetByMSSVAndHocKy(string mssv, string maHocKy)
+        => _dal.GetByMSSVAndHocKy(mssv, maHocKy);
+
+    public void GetQuyDinhDangKy(
+        out int minTc,
+        out int maxTc,
+        out decimal donGiaLt,
+        out decimal donGiaTh,
+        out bool choPhepNgoaiCth,
+        out int soNgayHuy)
+    {
+        minTc = int.TryParse(_tsDAL.GetGiaTri("SoTCToiThieu"), out var mn) ? mn : 10;
+        maxTc = int.TryParse(_tsDAL.GetGiaTri("SoTCToiDa"), out var mx) ? mx : 24;
+        donGiaLt = decimal.TryParse(_tsDAL.GetGiaTri("DonGiaTinChiLT"), out var lt) ? lt : 27000m;
+        donGiaTh = decimal.TryParse(_tsDAL.GetGiaTri("DonGiaTinChiTH"), out var th) ? th : 37000m;
+        choPhepNgoaiCth = (_tsDAL.GetGiaTri("AD_DKMonNgoaiCTH") ?? "0") == "1";
+        soNgayHuy = int.TryParse(_tsDAL.GetGiaTri("SoNgayChoPhepHuyMon"), out var ng) ? ng : 14;
+    }
+
+    public bool LuuPhieuDKMH(
+        string mssv,
+        string maHocKy,
+        IEnumerable<string> selectedMaMonMos,
+        bool isStudentActor,
+        out PhieuDKMHDTO? savedPhieu,
+        out string message)
+    {
+        savedPhieu = null;
+        mssv = (mssv ?? string.Empty).Trim();
+        maHocKy = (maHocKy ?? string.Empty).Trim();
+
+        var sv = _svDAL.GetByMSSV(mssv);
+        if (sv == null)
+        {
+            message = "Không tìm thấy hồ sơ sinh viên.";
+            return false;
+        }
+
+        var hk = _mmDAL.GetHocKyById(maHocKy);
+        if (hk == null)
+        {
+            message = "Không tìm thấy học kỳ đã chọn.";
+            return false;
+        }
+
+        var distinctIds = (selectedMaMonMos ?? Array.Empty<string>())
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Select(x => x.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (distinctIds.Count == 0)
+        {
+            message = "Vui lòng chọn ít nhất một lớp học phần để đăng ký.";
+            return false;
+        }
+
+        GetQuyDinhDangKy(out var minTc, out var maxTc, out var donGiaLt, out var donGiaTh, out var choPhepNgoaiCth, out var soNgayHuy);
+
+        var existing = _dal.GetByMSSVAndHocKy(mssv, maHocKy);
+        var isUpdate = existing != null;
+
+        var cthSet = _cthDAL.GetMonHocIdsByNganh(sv.MaNganh);
+        var prevMonHocIds = _dal.GetPreviousRegisteredMonHocIds(mssv, maHocKy);
+
+        var selectedClasses = new List<DSMonHocMoDTO>();
+        foreach (var maMM in distinctIds)
+        {
+            var mm = _mmDAL.GetById(maMM);
+            if (mm == null || !string.Equals(mm.MaHocKy, maHocKy, StringComparison.OrdinalIgnoreCase))
+            {
+                message = $"Lớp học phần {maMM} không tồn tại trong học kỳ {maHocKy}.";
+                return false;
+            }
+            if (!choPhepNgoaiCth && !cthSet.Contains(mm.MaMonHoc))
+            {
+                message = $"Môn học {mm.MaMonHoc} ({mm.TenMonHoc}) không thuộc chương trình đào tạo của ngành {sv.TenNganh}.";
+                return false;
+            }
+            selectedClasses.Add(mm);
+        }
+
+        // Kiểm tra môn tiên quyết (đã đăng ký ở kỳ trước hoặc cùng đợt đăng ký)
+        var currentMonHocIds = selectedClasses.Select(x => x.MaMonHoc).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var mm in selectedClasses)
+        {
+            if (!string.IsNullOrWhiteSpace(mm.MaMonTienQuyet) &&
+                !prevMonHocIds.Contains(mm.MaMonTienQuyet) &&
+                !currentMonHocIds.Contains(mm.MaMonTienQuyet))
+            {
+                message = $"Môn {mm.MaMonHoc} ({mm.TenMonHoc}) yêu cầu môn tiên quyết {mm.MaMonTienQuyet}.";
+                return false;
+            }
+        }
+
+        var tongTc = selectedClasses.Sum(x => x.SoTinChi);
+        if (tongTc < minTc || tongTc > maxTc)
+        {
+            message = $"Tổng số tín chỉ đăng ký ({tongTc} TC) phải nằm trong quy định {minTc}–{maxTc} tín chỉ.";
+            return false;
+        }
+
+        if (isUpdate && existing != null)
+        {
+            var oldSet = existing.ChiTiet.Select(x => x.MaMonMo).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var hasRemoved = oldSet.Any(oldId => !distinctIds.Contains(oldId, StringComparer.OrdinalIgnoreCase));
+            if (hasRemoved && isStudentActor)
+            {
+                var daysSince = (DateTime.Today - existing.NgayLap.Date).TotalDays;
+                if (daysSince > soNgayHuy)
+                {
+                    message = $"Đã quá thời hạn cho phép hủy môn ({soNgayHuy} ngày kể từ ngày lập phiếu {existing.NgayLap:dd/MM/yyyy}).";
+                    return false;
+                }
+            }
+        }
+
+        // Tính chi tiết & đóng băng đơn giá (giữ đơn giá cũ nếu môn đã nằm trong phiếu trước đó)
+        var oldPriceMap = existing?.ChiTiet.ToDictionary(c => c.MaMonMo, c => c.DonGiaTaiThoiDiemDK, StringComparer.OrdinalIgnoreCase)
+            ?? new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+
+        var chiTietMoi = new List<CTPhieuDKMHDTO>(selectedClasses.Count);
+        decimal tongGoc = 0m;
+        foreach (var mm in selectedClasses)
+        {
+            var unitPrice = oldPriceMap.TryGetValue(mm.MaMonMo, out var frozenPrice)
+                ? frozenPrice
+                : (string.Equals(mm.MaLoaiMon, "TH", StringComparison.OrdinalIgnoreCase) ? donGiaTh : donGiaLt);
+
+            var hocPhiMon = mm.SoTinChi * unitPrice;
+            tongGoc += hocPhiMon;
+            chiTietMoi.Add(new CTPhieuDKMHDTO
+            {
+                MaMonMo = mm.MaMonMo,
+                SoTinChi = mm.SoTinChi,
+                DonGiaTaiThoiDiemDK = unitPrice,
+                HocPhiMon = hocPhiMon
+            });
+        }
+
+        var tiLeGiam = isUpdate && existing != null ? existing.TiLeGiamApDung : sv.TiLeGiamHocPhi;
+        var tongPhaiDong = Math.Round(tongGoc * (1m - tiLeGiam), 0, MidpointRounding.AwayFromZero);
+
+        if (isUpdate && existing != null && tongPhaiDong < existing.SoTienDaDong)
+        {
+            message = $"Học phí mới ({tongPhaiDong:N0} đ) nhỏ hơn số tiền đã đóng ({existing.SoTienDaDong:N0} đ). Không thể hủy bớt môn đã thanh toán.";
+            return false;
+        }
+
+        var phieu = new PhieuDKMHDTO
+        {
+            SoPhieuDK = isUpdate && existing != null ? existing.SoPhieuDK : _dal.GenerateNextSoPhieuDK(hk.NamHoc),
+            MSSV = sv.MSSV,
+            MaHocKy = hk.MaHocKy,
+            TongSoTinChi = tongTc,
+            TongHocPhiGoc = tongGoc,
+            TiLeGiamApDung = tiLeGiam,
+            TongTienPhaiDong = tongPhaiDong
+        };
+
+        if (!_dal.SaveRegistrationTransaction(phieu, chiTietMoi, isUpdate, out var txErr))
+        {
+            message = string.IsNullOrWhiteSpace(txErr) ? "Không thể lưu phiếu đăng ký học phần." : txErr;
+            return false;
+        }
+
+        savedPhieu = _dal.GetByMSSVAndHocKy(sv.MSSV, hk.MaHocKy);
+        message = isUpdate
+            ? $"Đã cập nhật phiếu đăng ký {phieu.SoPhieuDK} ({tongTc} TC, phải đóng {tongPhaiDong:N0} đ)."
+            : $"Đã lập phiếu đăng ký {phieu.SoPhieuDK} thành công ({tongTc} TC, phải đóng {tongPhaiDong:N0} đ).";
+        return true;
+    }
 }

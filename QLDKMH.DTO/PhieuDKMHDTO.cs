@@ -15,6 +15,14 @@ public class PhieuDKMHDTO
     public decimal SoTienDaDong { get; set; }
     public decimal SoTienConLai { get; set; }
 
+    // Thuộc tính JOIN hiển thị
+    public string? HoTen { get; set; }
+    public string? TenNganh { get; set; }
+    public string? TenHocKy { get; set; }
+    public string? NamHoc { get; set; }
+    public DateTime HanDongHocPhi { get; set; }
+    public List<CTPhieuDKMHDTO> ChiTiet { get; set; } = new();
+
     public PhieuDKMHDTO() { }
 
     public PhieuDKMHDTO(DataRow row)
@@ -29,6 +37,12 @@ public class PhieuDKMHDTO
         TongTienPhaiDong = DtoRowHelper.GetDecimal(row, "TongTienPhaiDong");
         SoTienDaDong = DtoRowHelper.GetDecimal(row, "SoTienDaDong");
         SoTienConLai = DtoRowHelper.GetDecimal(row, "SoTienConLai");
+
+        HoTen = DtoRowHelper.GetNullableString(row, "HoTen");
+        TenNganh = DtoRowHelper.GetNullableString(row, "TenNganh");
+        TenHocKy = DtoRowHelper.GetNullableString(row, "TenHocKy");
+        NamHoc = DtoRowHelper.GetNullableString(row, "NamHoc");
+        HanDongHocPhi = DtoRowHelper.GetDateTime(row, "HanDongHocPhi");
     }
 
     public void CapNhatSoDu(decimal soTienMoiThu)

@@ -1,0 +1,272 @@
+@model QLDKMH.Web.Models.BaoCaoPageViewModel
+@{
+    ViewData["Title"] = "Báo cáo công nợ";
+    var tongGoc = Model.DanhSachNo.Sum(x => x.TongHocPhiGoc);
+    var tongPhaiDong = Model.DanhSachNo.Sum(x => x.TongTienPhaiDong);
+    var tongConLai = Model.DanhSachNo.Sum(x => x.SoTienConLai);
+}
+
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Báo cáo sinh viên chưa đóng học phí</h1>
+        <p class="uit-page-subtitle">
+            @if (Model.HocKy != null)
+            {
+                <span>@Model.HocKy.TenHocKy · @Model.HocKy.NamHoc — Hạn đóng: @Model.HocKy.HanDongHocPhi.ToString("dd/MM/yyyy")</span>
+            }
+            else
+            {
+                <span>Thống kê công nợ học phí theo học kỳ và lưu trữ lịch sử chốt sổ</span>
+            }
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a class="uit-btn-outline" asp-controller="BaoCao" asp-action="XuatExcel" asp-route-maHK="@Model.SelectedMaHocKy">
+            <i class="bi bi-download" aria-hidden="true"></i> Xuất Excel (.csv)
+        </a>
+        <button type="button" id="chotSoBtn" class="uit-btn-primary" onclick="chotSoBaoCao()">
+            <i class="bi bi-check2-square" aria-hidden="true"></i> Chốt sổ báo cáo
+        </button>
+    </div>
+</div>
+
+<div class="uit-card mb-3 py-3">
+    <form method="get" asp-controller="BaoCao" asp-action="Index" class="uit-filter-bar mb-0">
+        <label for="bcHkSel" class="form-label mb-0">Chọn học kỳ:</label>
+        <select id="bcHkSel" name="maHK" class="form-select" style="max-width: 280px;" onchange="this.form.submit()">
+            @foreach (var hk in Model.HocKys)
+            {
+                <option value="@hk.MaHocKy" selected="@(Model.SelectedMaHocKy == hk.MaHocKy)">@hk.TenHocKy · @hk.NamHoc</option>
+            }
+        </select>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="uit-kpi-card">
+            <div class="uit-kpi-label">Sinh viên còn nợ</div>
+            <div class="uit-kpi-value">@Model.DanhSachNo.Count</div>
+            <div class="uit-kpi-sub">Số sinh viên chưa đóng đủ</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="uit-kpi-card">
+            <div class="uit-kpi-label">Tổng học phí gốc</div>
+            <div class="uit-kpi-value">@tongGoc.ToString("N0") đ</div>
+            <div class="uit-kpi-sub">Trước miễn giảm đối tượng</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="uit-kpi-card">
+            <div class="uit-kpi-label">Tổng phải đóng</div>
+            <div class="uit-kpi-value">@tongPhaiDong.ToString("N0") đ</div>
+            <div class="uit-kpi-sub">Sau khi áp dụng miễn giảm</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="uit-kpi-card">
+            <div class="uit-kpi-label">Tổng dư nợ còn lại</div>
+            <div class="uit-kpi-value text-uit-red">@tongConLai.ToString("N0") đ</div>
+            <div class="uit-kpi-sub">Cần tiếp tục thu</div>
+        </div>
+    </div>
+</div>
+
+<form id="bcTokenForm" class="d-none">@Html.AntiForgeryToken()</form>
+
+<section class="uit-card mb-4">
+    <div class="uit-card-header">
+        <h2 class="uit-card-title">Danh sách sinh viên còn nợ học phí hiện tại</h2>
+        <span class="uit-pill uit-pill-red">@Model.DanhSachNo.Count sinh viên</span>
+    </div>
+
+    @if (Model.DanhSachNo.Count == 0)
+    {
+        <div class="text-center py-4" style="color: var(--uit-muted);">
+            Tất cả sinh viên trong học kỳ này đã hoàn thành đóng học phí.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="uit-table">
+                <thead>
+                    <tr>
+                        <th>MSSV</th>
+                        <th>Sinh viên</th>
+                        <th>Đối tượng</th>
+                        <th class="text-end">Học phí gốc</th>
+                        <th class="text-end">Phải đóng</th>
+                        <th class="text-end">Đã đóng</th>
+                        <th class="text-end">Còn lại</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sv in Model.DanhSachNo)
+                    {
+                        <tr>
+                            <td class="fw-bold" style="color: var(--uit-navy);">@sv.MSSV</td>
+                            <td>
+                                <div class="fw-semibold">@sv.HoTen</div>
+                                <div style="font-size: 12px; color: var(--uit-muted);">@sv.TenNganh</div>
+                            </td>
+                            <td>
+                                <span class="uit-pill @(sv.TiLeGiamHocPhi > 0 ? "uit-pill-green" : "uit-pill-neutral")">
+                                    @sv.TenDoiTuong (-@((sv.TiLeGiamHocPhi * 100m).ToString("0"))%)
+                                </span>
+                            </td>
+                            <td class="text-end">@sv.TongHocPhiGoc.ToString("N0") đ</td>
+                            <td class="text-end">@sv.TongTienPhaiDong.ToString("N0") đ</td>
+                            <td class="text-end text-success fw-semibold">@sv.SoTienDaDong.ToString("N0") đ</td>
+                            <td class="text-end text-danger fw-bold">@sv.SoTienConLai.ToString("N0") đ</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary"
+                                   asp-controller="PhieuThuHP"
+                                   asp-action="Index"
+                                   asp-route-maHK="@Model.SelectedMaHocKy"
+                                   asp-route-mssv="@sv.MSSV">
+                                    Thu học phí
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="uit-card">
+    <div class="uit-card-header">
+        <h2 class="uit-card-title">Lịch sử các đợt chốt báo cáo (@Model.LichSuBaoCao.Count)</h2>
+    </div>
+
+    @if (Model.LichSuBaoCao.Count == 0)
+    {
+        <p class="small mb-0" style="color: var(--uit-muted);">Chưa có đợt chốt sổ báo cáo nào được lưu cho học kỳ này.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="uit-table">
+                <thead>
+                    <tr>
+                        <th>Mã báo cáo</th>
+                        <th>Ngày lập</th>
+                        <th>Người lập</th>
+                        <th class="text-center">Số SV nợ</th>
+                        <th class="text-end">Tổng dư nợ</th>
+                        <th class="text-end">Chi tiết</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var bc in Model.LichSuBaoCao)
+                    {
+                        <tr>
+                            <td class="fw-bold" style="color: var(--uit-navy);">@bc.MaBaoCao</td>
+                            <td>@bc.NgayLapBaoCao.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@bc.NguoiLap</td>
+                            <td class="text-center fw-bold">@bc.TongSoSVNo</td>
+                            <td class="text-end fw-bold text-danger">@bc.TongTienNo.ToString("N0") đ</td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="viewSnapshot('@bc.MaBaoCao')">
+                                    Xem chi tiết
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<!-- Modal Chi tiết Đợt Báo cáo -->
+<div class="modal fade" id="bcDetailModal" tabindex="-1" aria-labelledby="bcDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom">
+                <h5 id="bcDetailTitle" class="modal-title fw-bold" style="color: var(--uit-navy);">Chi tiết báo cáo công nợ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div id="bcDetailMeta" class="small mb-3" style="color: var(--uit-muted);"></div>
+                <div class="table-responsive">
+                    <table class="uit-table">
+                        <thead>
+                            <tr>
+                                <th>MSSV</th>
+                                <th>Sinh viên</th>
+                                <th class="text-end">Phải đóng</th>
+                                <th class="text-end">Đã đóng</th>
+                                <th class="text-end">Còn lại</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bcDetailBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const bcDetailModal = new bootstrap.Modal(document.getElementById("bcDetailModal"));
+
+        async function chotSoBaoCao() {
+            const btn = document.getElementById("chotSoBtn");
+            btn.disabled = true;
+            try {
+                const token = document.querySelector('#bcTokenForm input[name="__RequestVerificationToken"]').value;
+                const fd = new FormData();
+                fd.append("__RequestVerificationToken", token);
+                fd.append("maHocKy", "@Model.SelectedMaHocKy");
+
+                const resp = await fetch("@Url.Action("ChotSo", "BaoCao")", { method: "POST", body: fd });
+                const res = await resp.json();
+                if (res.success) {
+                    showUitToast(res.message, "success");
+                    setTimeout(() => location.reload(), 700);
+                } else {
+                    showUitToast(res.message || "Không thể chốt báo cáo.", "danger");
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function viewSnapshot(maBaoCao) {
+            const resp = await fetch("@Url.Action("ChiTietBaoCao", "BaoCao")?maBaoCao=" + encodeURIComponent(maBaoCao));
+            const res = await resp.json();
+            if (!res.success || !res.data) {
+                showUitToast(res.message || "Không tải được chi tiết báo cáo.", "danger");
+                return;
+            }
+            const bc = res.data;
+            document.getElementById("bcDetailTitle").textContent = `Chi tiết báo cáo ${bc.maBaoCao}`;
+            document.getElementById("bcDetailMeta").textContent =
+                `Người lập: ${bc.nguoiLap} · Ngày lập: ${new Date(bc.ngayLapBaoCao).toLocaleString("vi-VN")} · Tổng nợ: ${Math.round(bc.tongTienNo).toLocaleString("vi-VN")} đ`;
+
+            const tbody = document.getElementById("bcDetailBody");
+            if (!bc.chiTiet || bc.chiTiet.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Không có sinh viên nợ trong đợt chốt này.</td></tr>';
+            } else {
+                tbody.innerHTML = bc.chiTiet.map(ct => `
+                    <tr>
+                        <td class="fw-bold">${ct.mssv}</td>
+                        <td>${ct.hoTen || ""}</td>
+                        <td class="text-end">${Math.round(ct.tongTienPhaiDong).toLocaleString("vi-VN")} đ</td>
+                        <td class="text-end text-success">${Math.round(ct.soTienDaDong).toLocaleString("vi-VN")} đ</td>
+                        <td class="text-end text-danger fw-bold">${Math.round(ct.soTienConLai).toLocaleString("vi-VN")} đ</td>
+                        <td>${ct.ghiChuXuLy || "—"}</td>
+                    </tr>`).join("");
+            }
+            bcDetailModal.show();
+        }
+    </script>
+}

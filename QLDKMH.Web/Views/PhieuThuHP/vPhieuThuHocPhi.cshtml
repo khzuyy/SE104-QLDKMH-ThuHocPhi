@@ -1,0 +1,347 @@
+@model QLDKMH.Web.Models.PhieuThuHPPageViewModel
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Thu học phí";
+    var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    var p = Model.PhieuDangChon;
+}
+
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Thu học phí &amp; lập biên lai</h1>
+        <p class="uit-page-subtitle">Tra cứu công nợ sinh viên, ghi nhận thanh toán nhiều đợt và in biên lai</p>
+    </div>
+</div>
+
+<div class="uit-card mb-3 py-3">
+    <form method="get" asp-controller="PhieuThuHP" asp-action="Index" class="uit-filter-bar mb-0">
+        <div style="min-width: 220px;">
+            <label for="thpHk" class="visually-hidden">Học kỳ</label>
+            <select id="thpHk" name="maHK" class="form-select" onchange="this.form.submit()">
+                @foreach (var hk in Model.HocKys)
+                {
+                    <option value="@hk.MaHocKy" selected="@(Model.SelectedMaHocKy == hk.MaHocKy)">@hk.TenHocKy · @hk.NamHoc</option>
+                }
+            </select>
+        </div>
+        <div class="flex-grow-1" style="min-width: 220px;">
+            <label for="thpKw" class="visually-hidden">Tìm kiếm</label>
+            <input id="thpKw" name="kw" value="@Model.Keyword" class="form-control" placeholder="Tìm theo MSSV, họ tên sinh viên hoặc số phiếu..." />
+        </div>
+        <button type="submit" class="uit-btn-outline">
+            <i class="bi bi-search" aria-hidden="true"></i> Tìm kiếm
+        </button>
+    </form>
+</div>
+
+<div class="row g-3 align-items-start">
+    <!-- Cột trái: Danh sách phiếu ĐKHP trong kỳ -->
+    <div class="col-lg-5">
+        <section class="uit-card">
+            <div class="uit-card-header">
+                <h2 class="uit-card-title">Danh sách công nợ (@Model.DanhSachCongNo.Count)</h2>
+            </div>
+
+            @if (Model.DanhSachCongNo.Count == 0)
+            {
+                <div class="text-center py-4" style="color: var(--uit-muted);">
+                    Chưa có phiếu đăng ký nào trong học kỳ này.
+                </div>
+            }
+            else
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var item in Model.DanhSachCongNo)
+                    {
+                        var isSelected = p != null && string.Equals(item.SoPhieuDK, p.SoPhieuDK, StringComparison.OrdinalIgnoreCase);
+                        <a class="list-group-item list-group-item-action px-3 py-3 @(isSelected ? "border-start border-4" : "")"
+                           style="@(isSelected ? "background: var(--uit-red-soft); border-left-color: var(--uit-red) !important;" : "")"
+                           asp-controller="PhieuThuHP"
+                           asp-action="Index"
+                           asp-route-maHK="@Model.SelectedMaHocKy"
+                           asp-route-kw="@Model.Keyword"
+                           asp-route-soPhieuDK="@item.SoPhieuDK">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <div class="fw-bold" style="color: var(--uit-navy);">@item.HoTen</div>
+                                    <div class="small" style="color: var(--uit-muted);">@item.MSSV · @item.SoPhieuDK</div>
+                                </div>
+                                <span class="uit-pill @(item.SoTienConLai == 0 ? "uit-pill-green" : "uit-pill-red")">
+                                    @(item.SoTienConLai == 0 ? "Hoàn thành" : $"Nợ {item.SoTienConLai:N0} đ")
+                                </span>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+
+    <!-- Cột phải: Chi tiết công nợ & Lập phiếu thu -->
+    <div class="col-lg-7">
+        @if (p == null)
+        {
+            <div class="uit-card text-center py-5" style="color: var(--uit-muted);">
+                Chọn một sinh viên ở danh sách bên trái để xem công nợ và lập phiếu thu học phí.
+            </div>
+        }
+        else
+        {
+            var quaHan = DateTime.Today > p.HanDongHocPhi.Date && p.SoTienConLai > 0;
+            <section class="uit-card mb-3">
+                <div class="uit-card-header">
+                    <div>
+                        <h2 class="uit-card-title">@p.HoTen (@p.MSSV)</h2>
+                        <div class="small" style="color: var(--uit-muted);">
+                            @p.TenNganh · Phiếu @p.SoPhieuDK · @p.TongSoTinChi tín chỉ
+                        </div>
+                    </div>
+                    <span class="uit-pill @(quaHan ? "uit-pill-red" : "uit-pill-green") uit-tabular">
+                        Hạn đóng: @p.HanDongHocPhi.ToString("dd/MM/yyyy")
+                    </span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 rounded border bg-light-subtle">
+                            <div style="font-size: 12px; color: var(--uit-muted);">Học phí gốc</div>
+                            <div class="fw-bold uit-tabular">@p.TongHocPhiGoc.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 rounded border bg-light-subtle">
+                            <div style="font-size: 12px; color: var(--uit-muted);">Phải đóng (-@((p.TiLeGiamApDung * 100m).ToString("0"))%)</div>
+                            <div class="fw-bold uit-tabular">@p.TongTienPhaiDong.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 rounded border bg-light-subtle">
+                            <div style="font-size: 12px; color: var(--uit-muted);">Đã đóng</div>
+                            <div class="fw-bold text-success uit-tabular">@p.SoTienDaDong.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 rounded border bg-light-subtle">
+                            <div style="font-size: 12px; color: var(--uit-muted);">Còn lại</div>
+                            <div class="fw-bold text-danger uit-tabular">@p.SoTienConLai.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (p.SoTienConLai <= 0)
+                {
+                    <div class="alert alert-success py-2 small mb-0">
+                        <i class="bi bi-check-circle me-1" aria-hidden="true"></i> Sinh viên đã hoàn thành toàn bộ học phí cho học kỳ này.
+                    </div>
+                }
+                else
+                {
+                    if (quaHan)
+                    {
+                        <div class="uit-callout mb-3">
+                            <strong>Lưu ý quá hạn:</strong> Đã qua hạn đóng học phí (@p.HanDongHocPhi.ToString("dd/MM/yyyy")). Hệ thống sẽ yêu cầu xác nhận đặc cách trước khi xuất biên lai.
+                        </div>
+                    }
+
+                    <form id="thuHpForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="soPhieuDK" value="@p.SoPhieuDK" />
+                        <input type="hidden" id="xacNhanDacCachInput" name="xacNhanDacCach" value="false" />
+
+                        <div id="thuHpError" class="alert alert-danger py-2 small d-none mb-3" role="alert"></div>
+
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="soTienThuInput" class="form-label">Số tiền thu (đ)</label>
+                                <div class="input-group">
+                                    <input id="soTienThuInput" name="soTienThu" type="number" min="1000" max="@p.SoTienConLai.ToString("0", CultureInfo.InvariantCulture)" step="1000" class="form-control uit-tabular" value="@p.SoTienConLai.ToString("0", CultureInfo.InvariantCulture)" required />
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('soTienThuInput').value='@p.SoTienConLai.ToString("0", CultureInfo.InvariantCulture)'">
+                                        Đóng đủ
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="hinhThucSel" class="form-label">Hình thức thanh toán</label>
+                                <select id="hinhThucSel" name="hinhThucThanhToan" class="form-select">
+                                    <option value="Chuyển khoản">Chuyển khoản</option>
+                                    <option value="Tiền mặt">Tiền mặt</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" id="thuHpBtn" class="uit-btn-primary w-100">Lập phiếu thu</button>
+                            </div>
+                        </div>
+                    </form>
+                }
+            </section>
+
+            <!-- Lịch sử các đợt thu -->
+            <section class="uit-card">
+                <div class="uit-card-header">
+                    <h2 class="uit-card-title">Lịch sử biên lai đã thu (@Model.LichSuThu.Count)</h2>
+                </div>
+                @if (Model.LichSuThu.Count == 0)
+                {
+                    <p class="small mb-0" style="color: var(--uit-muted);">Chưa có đợt thu học phí nào cho phiếu này.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="uit-table">
+                            <thead>
+                                <tr>
+                                    <th>Số phiếu thu</th>
+                                    <th>Ngày thu</th>
+                                    <th>Hình thức</th>
+                                    <th>Người thu</th>
+                                    <th class="text-end">Số tiền</th>
+                                    <th class="text-end">Biên lai</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pt in Model.LichSuThu)
+                                {
+                                    <tr>
+                                        <td class="fw-bold" style="color: var(--uit-navy);">@pt.SoPhieuThu</td>
+                                        <td>@pt.NgayThu.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>@pt.HinhThucThanhToan</td>
+                                        <td>@pt.NguoiThu</td>
+                                        <td class="text-end fw-bold text-success">@pt.SoTienThu.ToString("N0") đ</td>
+                                        <td class="text-end">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick='openReceiptModal(@Html.Raw(JsonSerializer.Serialize(pt, jsonOpts)))'>
+                                                <i class="bi bi-printer" aria-hidden="true"></i> In
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+    </div>
+</div>
+
+<!-- Modal Xác nhận thu đặc cách quá hạn -->
+<div class="modal fade" id="overrideModal" tabindex="-1" aria-labelledby="overrideTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom">
+                <h6 id="overrideTitle" class="modal-title fw-bold text-danger">Xác nhận thu học phí quá hạn</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <p id="overrideMessage" class="mb-0"></p>
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy bỏ</button>
+                <button type="button" id="confirmOverrideBtn" class="uit-btn-primary">Xác nhận thu đặc cách</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal In Biên lai -->
+<div class="modal fade" id="receiptModal" tabindex="-1" aria-labelledby="receiptTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom">
+                <h5 id="receiptTitle" class="modal-title fw-bold" style="color: var(--uit-navy);">Biên lai thu học phí</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body" id="receiptPrintArea">
+                <div class="text-center border-bottom pb-3 mb-3">
+                    <div class="fw-bold" style="color: var(--uit-navy);">TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN — ĐHQG TP.HCM</div>
+                    <div class="small" style="color: var(--uit-muted);">PHIẾU THU HỌC PHÍ SINH VIÊN</div>
+                    <div id="rcptCode" class="fw-bold text-danger mt-1"></div>
+                </div>
+                <div class="d-flex flex-column gap-2 small">
+                    <div class="d-flex justify-content-between"><span class="text-muted">Sinh viên:</span><strong id="rcptSv"></strong></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted">Số phiếu đăng ký:</span><strong id="rcptDk"></strong></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted">Học kỳ:</span><strong id="rcptHk"></strong></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted">Ngày thu:</span><strong id="rcptDate"></strong></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted">Hình thức thanh toán:</span><strong id="rcptMethod"></strong></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted">Người thu:</span><strong id="rcptCashier"></strong></div>
+                    <div class="d-flex justify-content-between border-top pt-2 fs-6">
+                        <span class="fw-bold">Số tiền đã thu:</span>
+                        <strong id="rcptAmount" class="text-success uit-tabular"></strong>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="uit-btn-primary" onclick="window.print()">
+                    <i class="bi bi-printer" aria-hidden="true"></i> In biên lai
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const overrideModal = new bootstrap.Modal(document.getElementById("overrideModal"));
+        const receiptModal = new bootstrap.Modal(document.getElementById("receiptModal"));
+
+        async function submitThuHp() {
+            const form = document.getElementById("thuHpForm");
+            const errEl = document.getElementById("thuHpError");
+            const btn = document.getElementById("thuHpBtn");
+            errEl.classList.add("d-none");
+            btn.disabled = true;
+
+            try {
+                const resp = await fetch("@Url.Action("LapPhieuThu", "PhieuThuHP")", {
+                    method: "POST",
+                    body: new FormData(form)
+                });
+                const res = await resp.json();
+                if (res.success) {
+                    showUitToast(res.message, "success");
+                    setTimeout(() => location.reload(), 700);
+                } else if (res.requireOverride) {
+                    document.getElementById("overrideMessage").textContent = res.message;
+                    overrideModal.show();
+                } else {
+                    errEl.textContent = res.message || "Không thể lập phiếu thu.";
+                    errEl.classList.remove("d-none");
+                }
+            } catch {
+                errEl.textContent = "Lỗi kết nối máy chủ.";
+                errEl.classList.remove("d-none");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        const thuForm = document.getElementById("thuHpForm");
+        if (thuForm) {
+            thuForm.addEventListener("submit", function (e) {
+                e.preventDefault();
+                document.getElementById("xacNhanDacCachInput").value = "false";
+                submitThuHp();
+            });
+        }
+
+        document.getElementById("confirmOverrideBtn").addEventListener("click", function () {
+            overrideModal.hide();
+            document.getElementById("xacNhanDacCachInput").value = "true";
+            submitThuHp();
+        });
+
+        function openReceiptModal(pt) {
+            document.getElementById("rcptCode").textContent = pt.soPhieuThu;
+            document.getElementById("rcptSv").textContent = `${pt.hoTen || ""} (${pt.mssv || ""})`;
+            document.getElementById("rcptDk").textContent = pt.soPhieuDK;
+            document.getElementById("rcptHk").textContent = pt.tenHocKy || pt.maHocKy || "";
+            const d = new Date(pt.ngayThu);
+            document.getElementById("rcptDate").textContent = isNaN(d.getTime()) ? pt.ngayThu : d.toLocaleString("vi-VN");
+            document.getElementById("rcptMethod").textContent = pt.hinhThucThanhToan;
+            document.getElementById("rcptCashier").textContent = pt.nguoiThu;
+            document.getElementById("rcptAmount").textContent = Math.round(pt.soTienThu).toLocaleString("vi-VN") + " đ";
+            receiptModal.show();
+        }
+    </script>
+}

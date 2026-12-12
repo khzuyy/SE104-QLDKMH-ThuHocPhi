@@ -10,6 +10,12 @@ public class CTPhieuDKMHDTO
     public decimal DonGiaTaiThoiDiemDK { get; set; }
     public decimal HocPhiMon { get; set; }
 
+    // Thuộc tính JOIN hiển thị
+    public string? MaMonHoc { get; set; }
+    public string? TenMonHoc { get; set; }
+    public string? MaLoaiMon { get; set; }
+    public string? TenLoaiMon { get; set; }
+
     public CTPhieuDKMHDTO() { }
 
     public CTPhieuDKMHDTO(DataRow row)
@@ -19,6 +25,11 @@ public class CTPhieuDKMHDTO
         SoTinChi = DtoRowHelper.GetInt(row, "SoTinChi");
         DonGiaTaiThoiDiemDK = DtoRowHelper.GetDecimal(row, "DonGiaTaiThoiDiemDK");
         HocPhiMon = DtoRowHelper.GetDecimal(row, "HocPhiMon");
+
+        MaMonHoc = DtoRowHelper.GetNullableString(row, "MaMonHoc");
+        TenMonHoc = DtoRowHelper.GetNullableString(row, "TenMonHoc");
+        MaLoaiMon = DtoRowHelper.GetNullableString(row, "MaLoaiMon");
+        TenLoaiMon = DtoRowHelper.GetNullableString(row, "TenLoaiMon");
     }
 
     public decimal TinhThanhTien() => SoTinChi * DonGiaTaiThoiDiemDK;

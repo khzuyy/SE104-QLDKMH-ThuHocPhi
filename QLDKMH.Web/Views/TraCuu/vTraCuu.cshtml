@@ -1,0 +1,247 @@
+@model QLDKMH.Web.Models.TraCuuPageViewModel
+@{
+    ViewData["Title"] = "Tra cứu";
+    string TabActive(string tab) => Model.ActiveTab == tab ? "active" : "";
+    string PaneActive(string tab) => Model.ActiveTab == tab ? "show active" : "";
+}
+
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Tra cứu thông tin</h1>
+        <p class="uit-page-subtitle">
+            @(Model.LaSinhVien
+                ? "Tra cứu thông tin cá nhân, chương trình đào tạo, phiếu đăng ký và công nợ học phí"
+                : "Tra cứu đa tiêu chí hồ sơ sinh viên, chương trình học, phiếu đăng ký và công nợ học phí")
+        </p>
+    </div>
+</div>
+
+<div class="uit-card mb-3 py-3">
+    <form method="get" asp-controller="TraCuu" asp-action="Index" class="uit-filter-bar mb-0">
+        <input type="hidden" id="activeTabHidden" name="tab" value="@Model.ActiveTab" />
+        <div class="flex-grow-1" style="min-width: 220px;">
+            <label for="tcKw" class="visually-hidden">Từ khóa tìm kiếm</label>
+            <input id="tcKw" name="kw" value="@Model.Keyword" class="form-control" placeholder="Nhập từ khóa (MSSV, họ tên, mã môn, số phiếu...)" />
+        </div>
+        <div style="min-width: 190px;">
+            <label for="tcNganh" class="visually-hidden">Ngành học</label>
+            <select id="tcNganh" name="maNganh" class="form-select">
+                <option value="">Tất cả ngành học</option>
+                @foreach (var n in Model.Nganhs)
+                {
+                    <option value="@n.MaNganh" selected="@(Model.MaNganh == n.MaNganh)">@n.TenNganh</option>
+                }
+            </select>
+        </div>
+        <div style="min-width: 190px;">
+            <label for="tcHk" class="visually-hidden">Học kỳ</label>
+            <select id="tcHk" name="maHK" class="form-select">
+                <option value="">Tất cả học kỳ</option>
+                @foreach (var hk in Model.HocKys)
+                {
+                    <option value="@hk.MaHocKy" selected="@(Model.MaHocKy == hk.MaHocKy)">@hk.TenHocKy · @hk.NamHoc</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="uit-btn-primary">
+            <i class="bi bi-search" aria-hidden="true"></i> Tra cứu
+        </button>
+    </form>
+</div>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold @TabActive("sv")" data-bs-toggle="tab" data-bs-target="#tabSv" type="button" role="tab" onclick="setTab('sv')">
+            Hồ sơ sinh viên (@Model.KetQuaSinhVien.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold @TabActive("cth")" data-bs-toggle="tab" data-bs-target="#tabCth" type="button" role="tab" onclick="setTab('cth')">
+            Chương trình học (@Model.KetQuaCTH.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold @TabActive("dkhp")" data-bs-toggle="tab" data-bs-target="#tabDkhp" type="button" role="tab" onclick="setTab('dkhp')">
+            Phiếu đăng ký (@Model.KetQuaPhieuDK.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold @TabActive("congno")" data-bs-toggle="tab" data-bs-target="#tabCongNo" type="button" role="tab" onclick="setTab('congno')">
+            Công nợ học phí (@Model.KetQuaCongNo.Count)
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content uit-card">
+    <!-- Tab 1: Sinh viên -->
+    <div class="tab-pane fade @PaneActive("sv")" id="tabSv" role="tabpanel">
+        @if (Model.KetQuaSinhVien.Count == 0)
+        {
+            <div class="text-center py-4" style="color: var(--uit-muted);">Không có dữ liệu sinh viên phù hợp.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="uit-table">
+                    <thead>
+                        <tr>
+                            <th>MSSV</th>
+                            <th>Họ và tên</th>
+                            <th>Ngày sinh</th>
+                            <th>Quê quán</th>
+                            <th>Khoa / Ngành</th>
+                            <th>Đối tượng ưu tiên</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sv in Model.KetQuaSinhVien)
+                        {
+                            <tr>
+                                <td class="fw-bold" style="color: var(--uit-navy);">@sv.MSSV</td>
+                                <td class="fw-semibold">@sv.HoTen</td>
+                                <td>@sv.NgaySinh.ToString("dd/MM/yyyy")</td>
+                                <td>@sv.TenHuyen, @sv.TenTinh</td>
+                                <td>@sv.TenNganh (@sv.TenKhoa)</td>
+                                <td>
+                                    <span class="uit-pill @(sv.TiLeGiamHocPhi > 0 ? "uit-pill-green" : "uit-pill-neutral")">
+                                        @sv.TenDoiTuong (-@((sv.TiLeGiamHocPhi * 100m).ToString("0"))%)
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- Tab 2: Chương trình học -->
+    <div class="tab-pane fade @PaneActive("cth")" id="tabCth" role="tabpanel">
+        @if (Model.KetQuaCTH.Count == 0)
+        {
+            <div class="text-center py-4" style="color: var(--uit-muted);">Không có môn học nào trong chương trình học khớp điều kiện.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="uit-table">
+                    <thead>
+                        <tr>
+                            <th>Ngành học</th>
+                            <th class="text-center">Học kỳ</th>
+                            <th>Mã môn</th>
+                            <th>Tên môn học</th>
+                            <th>Loại</th>
+                            <th class="text-center">Tín chỉ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.KetQuaCTH)
+                        {
+                            <tr>
+                                <td>@c.TenNganh</td>
+                                <td class="text-center"><span class="uit-pill uit-pill-blue">HK @c.HocKyCT</span></td>
+                                <td class="fw-bold" style="color: var(--uit-navy);">@c.MaMonHoc</td>
+                                <td class="fw-medium">@c.TenMonHoc</td>
+                                <td>@c.TenLoaiMon</td>
+                                <td class="text-center fw-bold">@c.SoTinChi</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- Tab 3: Phiếu ĐKHP -->
+    <div class="tab-pane fade @PaneActive("dkhp")" id="tabDkhp" role="tabpanel">
+        @if (Model.KetQuaPhieuDK.Count == 0)
+        {
+            <div class="text-center py-4" style="color: var(--uit-muted);">Không tìm thấy phiếu đăng ký học phần nào.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="uit-table">
+                    <thead>
+                        <tr>
+                            <th>Số phiếu</th>
+                            <th>Sinh viên</th>
+                            <th>Học kỳ</th>
+                            <th>Ngày lập</th>
+                            <th class="text-center">Tổng TC</th>
+                            <th class="text-end">Học phí gốc</th>
+                            <th class="text-end">Phải đóng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.KetQuaPhieuDK)
+                        {
+                            <tr>
+                                <td class="fw-bold" style="color: var(--uit-navy);">@p.SoPhieuDK</td>
+                                <td>@p.HoTen (@p.MSSV)</td>
+                                <td>@p.TenHocKy · @p.NamHoc</td>
+                                <td>@p.NgayLap.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center fw-bold">@p.TongSoTinChi</td>
+                                <td class="text-end">@p.TongHocPhiGoc.ToString("N0") đ</td>
+                                <td class="text-end fw-bold">@p.TongTienPhaiDong.ToString("N0") đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- Tab 4: Công nợ học phí -->
+    <div class="tab-pane fade @PaneActive("congno")" id="tabCongNo" role="tabpanel">
+        @if (Model.KetQuaCongNo.Count == 0)
+        {
+            <div class="text-center py-4" style="color: var(--uit-muted);">Không có dữ liệu công nợ phù hợp.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="uit-table">
+                    <thead>
+                        <tr>
+                            <th>Số phiếu</th>
+                            <th>Sinh viên</th>
+                            <th>Học kỳ</th>
+                            <th class="text-end">Phải đóng</th>
+                            <th class="text-end">Đã đóng</th>
+                            <th class="text-end">Còn lại</th>
+                            <th class="text-end">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cn in Model.KetQuaCongNo)
+                        {
+                            <tr>
+                                <td class="fw-bold" style="color: var(--uit-navy);">@cn.SoPhieuDK</td>
+                                <td>@cn.HoTen (@cn.MSSV)</td>
+                                <td>@cn.TenHocKy · @cn.NamHoc</td>
+                                <td class="text-end">@cn.TongTienPhaiDong.ToString("N0") đ</td>
+                                <td class="text-end text-success fw-semibold">@cn.SoTienDaDong.ToString("N0") đ</td>
+                                <td class="text-end fw-bold @(cn.SoTienConLai > 0 ? "text-danger" : "text-success")">@cn.SoTienConLai.ToString("N0") đ</td>
+                                <td class="text-end">
+                                    <span class="uit-pill @(cn.SoTienConLai == 0 ? "uit-pill-green" : "uit-pill-red")">
+                                        @(cn.SoTienConLai == 0 ? "Đã hoàn thành" : "Còn nợ")
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function setTab(t) {
+            document.getElementById("activeTabHidden").value = t;
+        }
+    </script>
+}

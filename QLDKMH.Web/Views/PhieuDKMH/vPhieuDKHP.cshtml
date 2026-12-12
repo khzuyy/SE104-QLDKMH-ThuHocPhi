@@ -1,0 +1,341 @@
+@model QLDKMH.Web.Models.PhieuDKMHPageViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Đăng ký học phần";
+    var selectedSet = Model.PhieuHienTai?.ChiTiet
+        .Select(c => c.MaMonMo)
+        .ToHashSet(StringComparer.OrdinalIgnoreCase) ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+    var tiLeGiam = Model.PhieuHienTai != null
+        ? Model.PhieuHienTai.TiLeGiamApDung
+        : (Model.SinhVien?.TiLeGiamHocPhi ?? 0m);
+
+    var daDong = Model.PhieuHienTai?.SoTienDaDong ?? 0m;
+}
+
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Đăng ký học phần</h1>
+        <p class="uit-page-subtitle">
+            @if (Model.HocKy != null)
+            {
+                <span>@Model.HocKy.TenHocKy · @Model.HocKy.NamHoc — Định mức @Model.MinTC–@Model.MaxTC tín chỉ</span>
+            }
+            else
+            {
+                <span>Chọn các lớp học phần mở trong học kỳ</span>
+            }
+        </p>
+    </div>
+
+    <form method="get" asp-controller="PhieuDKMH" asp-action="Index" class="d-flex flex-wrap gap-2 align-items-center">
+        @if (!Model.LaSinhVien)
+        {
+            <label for="dkMssvSel" class="visually-hidden">Chọn sinh viên</label>
+            <select id="dkMssvSel" name="mssv" class="form-select" style="min-width: 240px;" onchange="this.form.submit()">
+                @foreach (var sv in Model.SinhViens)
+                {
+                    <option value="@sv.MSSV" selected="@(Model.SelectedMSSV == sv.MSSV)">@sv.MSSV — @sv.HoTen</option>
+                }
+            </select>
+        }
+        <label for="dkHkSel" class="visually-hidden">Chọn học kỳ</label>
+        <select id="dkHkSel" name="maHK" class="form-select" style="min-width: 210px;" onchange="this.form.submit()">
+            @foreach (var hk in Model.HocKys)
+            {
+                <option value="@hk.MaHocKy" selected="@(Model.SelectedMaHocKy == hk.MaHocKy)">@hk.TenHocKy · @hk.NamHoc</option>
+            }
+        </select>
+    </form>
+</div>
+
+@if (Model.SinhVien == null)
+{
+    <div class="uit-card">
+        <p class="mb-0" style="color: var(--uit-muted);">Không tìm thấy thông tin sinh viên để đăng ký học phần.</p>
+    </div>
+}
+else
+{
+    <div class="uit-card mb-3 py-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <div class="small" style="color: var(--uit-muted);">Sinh viên</div>
+                <div class="fw-bold" style="color: var(--uit-navy);">@Model.SinhVien.HoTen (@Model.SinhVien.MSSV)</div>
+            </div>
+            <div class="col-md-4">
+                <div class="small" style="color: var(--uit-muted);">Ngành đào tạo</div>
+                <div class="fw-semibold">@Model.SinhVien.TenNganh</div>
+            </div>
+            <div class="col-md-4">
+                <div class="small" style="color: var(--uit-muted);">Đối tượng ưu tiên</div>
+                <span class="uit-pill @(tiLeGiam > 0 ? "uit-pill-green" : "uit-pill-neutral")">
+                    @Model.SinhVien.TenDoiTuong (Giảm @((tiLeGiam * 100m).ToString("0"))%)
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <form id="dkhpForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="mssv" value="@Model.SinhVien.MSSV" />
+        <input type="hidden" name="maHocKy" value="@Model.SelectedMaHocKy" />
+
+        <div class="row g-3 align-items-start">
+            <div class="col-lg-8">
+                <section class="uit-card">
+                    <div class="uit-card-header">
+                        <h2 class="uit-card-title">Danh sách lớp học phần mở</h2>
+                        <span class="uit-pill uit-pill-neutral">
+                            LT: @Model.DonGiaLT.ToString("N0")đ/TC · TH: @Model.DonGiaTH.ToString("N0")đ/TC
+                        </span>
+                    </div>
+
+                    @if (Model.MonHocMos.Count == 0)
+                    {
+                        <div class="text-center py-4" style="color: var(--uit-muted);">
+                            Chưa có lớp học phần nào được mở trong học kỳ này.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="uit-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 42px;">Chọn</th>
+                                        <th>Môn học</th>
+                                        <th>Loại</th>
+                                        <th class="text-center">TC</th>
+                                        <th class="text-end">Học phí gốc</th>
+                                        <th class="text-center">Còn trống</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var mm in Model.MonHocMos)
+                                    {
+                                        var isChecked = selectedSet.Contains(mm.MaMonMo);
+                                        var frozenItem = Model.PhieuHienTai?.ChiTiet.FirstOrDefault(c => string.Equals(c.MaMonMo, mm.MaMonMo, StringComparison.OrdinalIgnoreCase));
+                                        var donGia = frozenItem != null
+                                            ? frozenItem.DonGiaTaiThoiDiemDK
+                                            : (string.Equals(mm.MaLoaiMon, "TH", StringComparison.OrdinalIgnoreCase) ? Model.DonGiaTH : Model.DonGiaLT);
+                                        var thanhTien = mm.SoTinChi * donGia;
+                                        var conTrong = mm.SoLuongToiDa - mm.SoLuongDaDangKy;
+                                        var blockedOutsideCth = !Model.ChoPhepNgoaiCTH && !mm.ThuocChuongTrinhHoc && !isChecked;
+                                        var disabled = (!isChecked && (!mm.TrangThaiMo || conTrong <= 0)) || blockedOutsideCth;
+
+                                        <tr>
+                                            <td>
+                                                <input class="form-check-input dkhp-cb"
+                                                       type="checkbox"
+                                                       name="maMonMos"
+                                                       value="@mm.MaMonMo"
+                                                       data-tc="@mm.SoTinChi"
+                                                       data-tien="@thanhTien.ToString(CultureInfo.InvariantCulture)"
+                                                       data-name="@mm.MaMonHoc — @mm.TenMonHoc"
+                                                       aria-label="Chọn môn @mm.TenMonHoc"
+                                                       @(isChecked ? "checked" : null)
+                                                       @(disabled ? "disabled" : null) />
+                                            </td>
+                                            <td>
+                                                <div class="fw-semibold" style="color: var(--uit-navy);">@mm.MaMonHoc — @mm.TenMonHoc</div>
+                                                <div class="d-flex flex-wrap gap-1 mt-1" style="font-size: 12px; color: var(--uit-muted);">
+                                                    <span>Lớp: @mm.MaMonMo</span>
+                                                    @if (!mm.ThuocChuongTrinhHoc)
+                                                    {
+                                                        <span class="uit-pill uit-pill-red">Ngoài CTH</span>
+                                                    }
+                                                    @if (!string.IsNullOrWhiteSpace(mm.MaMonTienQuyet))
+                                                    {
+                                                        <span class="uit-pill uit-pill-neutral">Tiên quyết: @mm.MaMonTienQuyet</span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td><span class="uit-pill @(mm.MaLoaiMon == "LT" ? "uit-pill-blue" : "uit-pill-green")">@mm.TenLoaiMon</span></td>
+                                            <td class="text-center fw-bold">@mm.SoTinChi</td>
+                                            <td class="text-end fw-semibold">@thanhTien.ToString("N0") đ</td>
+                                            <td class="text-center">
+                                                @if (!mm.TrangThaiMo)
+                                                {
+                                                    <span class="uit-pill uit-pill-neutral">Đã đóng</span>
+                                                }
+                                                else if (conTrong <= 0)
+                                                {
+                                                    <span class="uit-pill uit-pill-red">Đầy (@mm.SoLuongDaDangKy/@mm.SoLuongToiDa)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="uit-pill uit-pill-green">@conTrong / @mm.SoLuongToiDa</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </section>
+            </div>
+
+            <div class="col-lg-4">
+                <section class="uit-card" style="position: sticky; top: 76px;">
+                    <div class="uit-card-header">
+                        <h2 class="uit-card-title">Phiếu đăng ký học phần</h2>
+                        @if (Model.PhieuHienTai != null)
+                        {
+                            <span class="uit-pill uit-pill-blue">@Model.PhieuHienTai.SoPhieuDK</span>
+                        }
+                        else
+                        {
+                            <span class="uit-pill uit-pill-neutral">Chưa lưu</span>
+                        }
+                    </div>
+
+                    <div id="dkhpError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span style="color: var(--uit-muted);">Tổng tín chỉ đã chọn</span>
+                            <span id="tcSummaryText" class="fw-bold uit-tabular">0 / @Model.MaxTC TC</span>
+                        </div>
+                        <div class="progress" style="height: 8px; background: #E2E8F0;">
+                            <div id="tcProgressBar" class="progress-bar" style="width: 0%;"></div>
+                        </div>
+                        <div id="tcHintText" class="small mt-1" style="color: var(--uit-muted);">
+                            Yêu cầu tối thiểu @Model.MinTC, tối đa @Model.MaxTC tín chỉ.
+                        </div>
+                    </div>
+
+                    <div class="border-top border-bottom py-3 mb-3 d-flex flex-column gap-2 small">
+                        <div class="d-flex justify-content-between">
+                            <span style="color: var(--uit-muted);">Số môn đã chọn</span>
+                            <strong id="countSelectedText" class="uit-tabular">0 môn</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span style="color: var(--uit-muted);">Tổng học phí gốc</span>
+                            <strong id="hocPhiGocText" class="uit-tabular">0 đ</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span style="color: var(--uit-muted);">Miễn giảm (@((tiLeGiam * 100m).ToString("0"))%)</span>
+                            <strong id="mienGiamText" class="text-success uit-tabular">-0 đ</strong>
+                        </div>
+                        <div class="d-flex justify-content-between fs-6 pt-1 border-top">
+                            <span class="fw-bold" style="color: var(--uit-navy);">Phải đóng</span>
+                            <strong id="phaiDongText" class="uit-tabular" style="color: var(--uit-red);">0 đ</strong>
+                        </div>
+                        @if (daDong > 0)
+                        {
+                            <div class="d-flex justify-content-between">
+                                <span style="color: var(--uit-muted);">Đã thanh toán</span>
+                                <strong class="text-success uit-tabular">@daDong.ToString("N0") đ</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span style="color: var(--uit-muted);">Còn lại</span>
+                                <strong id="conLaiText" class="uit-tabular text-danger">0 đ</strong>
+                            </div>
+                        }
+                    </div>
+
+                    <button type="submit" id="saveDkhpBtn" class="uit-btn-primary w-100 py-2">
+                        @(Model.PhieuHienTai != null ? "Cập nhật phiếu đăng ký" : "Xác nhận đăng ký học phần")
+                    </button>
+                </section>
+            </div>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const MIN_TC = @Model.MinTC;
+            const MAX_TC = @Model.MaxTC;
+            const DISCOUNT_RATE = @tiLeGiam.ToString(CultureInfo.InvariantCulture);
+            const ALREADY_PAID = @daDong.ToString(CultureInfo.InvariantCulture);
+
+            function fmtVnd(val) {
+                return Math.round(val).toLocaleString("vi-VN") + " đ";
+            }
+
+            function recalc() {
+                const checked = Array.from(document.querySelectorAll(".dkhp-cb:checked"));
+                let tc = 0;
+                let goc = 0;
+                checked.forEach(cb => {
+                    tc += parseInt(cb.getAttribute("data-tc") || "0", 10);
+                    goc += parseFloat(cb.getAttribute("data-tien") || "0");
+                });
+
+                const giam = Math.round(goc * DISCOUNT_RATE);
+                const phaiDong = Math.round(goc - giam);
+                const conLai = Math.max(0, phaiDong - ALREADY_PAID);
+
+                const countEl = document.getElementById("countSelectedText");
+                if (countEl) countEl.textContent = checked.length + " môn";
+                const gocEl = document.getElementById("hocPhiGocText");
+                if (gocEl) gocEl.textContent = fmtVnd(goc);
+                const giamEl = document.getElementById("mienGiamText");
+                if (giamEl) giamEl.textContent = "-" + fmtVnd(giam);
+                const pdEl = document.getElementById("phaiDongText");
+                if (pdEl) pdEl.textContent = fmtVnd(phaiDong);
+                const clEl = document.getElementById("conLaiText");
+                if (clEl) clEl.textContent = fmtVnd(conLai);
+
+                const tcText = document.getElementById("tcSummaryText");
+                const bar = document.getElementById("tcProgressBar");
+                const hint = document.getElementById("tcHintText");
+                if (tcText && bar && hint) {
+                    tcText.textContent = `${tc} / ${MAX_TC} TC`;
+                    const pct = Math.min(100, Math.round((tc * 100) / MAX_TC));
+                    bar.style.width = pct + "%";
+
+                    if (tc < MIN_TC || tc > MAX_TC) {
+                        bar.style.background = "var(--uit-red)";
+                        hint.textContent = tc < MIN_TC
+                            ? `Cần tối thiểu ${MIN_TC} tín chỉ (hiện thiếu ${MIN_TC - tc} TC).`
+                            : `Vượt quá giới hạn tối đa ${MAX_TC} tín chỉ.`;
+                        hint.style.color = "var(--uit-red)";
+                    } else {
+                        bar.style.background = "var(--uit-green-text)";
+                        hint.textContent = `Hợp lệ (${MIN_TC}–${MAX_TC} tín chỉ).`;
+                        hint.style.color = "var(--uit-green-text)";
+                    }
+                }
+            }
+
+            document.querySelectorAll(".dkhp-cb").forEach(cb => cb.addEventListener("change", recalc));
+            recalc();
+
+            const form = document.getElementById("dkhpForm");
+            if (form) {
+                form.addEventListener("submit", async function (e) {
+                    e.preventDefault();
+                    const errEl = document.getElementById("dkhpError");
+                    errEl.classList.add("d-none");
+                    const btn = document.getElementById("saveDkhpBtn");
+                    btn.disabled = true;
+
+                    try {
+                        const resp = await fetch("@Url.Action("LuuPhieu", "PhieuDKMH")", {
+                            method: "POST",
+                            body: new FormData(form)
+                        });
+                        const res = await resp.json();
+                        if (res.success) {
+                            showUitToast(res.message, "success");
+                            setTimeout(() => location.reload(), 700);
+                        } else {
+                            errEl.textContent = res.message || "Không thể lưu phiếu đăng ký.";
+                            errEl.classList.remove("d-none");
+                        }
+                    } catch {
+                        errEl.textContent = "Lỗi kết nối máy chủ.";
+                        errEl.classList.remove("d-none");
+                    } finally {
+                        btn.disabled = false;
+                    }
+                });
+            }
+        })();
+    </script>
+}

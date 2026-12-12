@@ -1,17 +1,44 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using QLDKMH.BUS;
 using QLDKMH.Web.Filters;
+using QLDKMH.Web.Models;
 
 namespace QLDKMH.Web.Controllers;
 
-public class TraCuuController : ModuleBaseController
+public class TraCuuController : Controller
 {
     [RequireScreen("vTraCuu")]
-    public IActionResult Index()
-        => RenderModulePlaceholder(
-            "vTraCuu",
-            "Tra cứu Đa tiêu chí",
-            "UC01–UC06",
-            "v_TraCuuSinhVien, v_TraCuuCongNo, CTH, Lịch sử thu",
-            "Tra cứu thông tin sinh viên, chương trình học, phiếu ĐKHP và tình trạng công nợ học phí theo phân quyền.",
-            "Tra cứu & Quản trị");
+    public IActionResult Index(string? tab = null, string? kw = null, string? maNganh = null, string? maHK = null)
+    {
+        ViewData["Title"] = "Tra cứu";
+        ViewData["ActiveScreen"] = "vTraCuu";
+        ViewData["BreadcrumbGroup"] = "Tra cứu & Quản trị";
+        ViewData["BreadcrumbTitle"] = "Tra cứu";
+
+        var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+        var isSv = string.Equals(role, "SINHVIEN", StringComparison.OrdinalIgnoreCase);
+        var onlyMssv = isSv ? (User.FindFirstValue("MSSV") ?? User.Identity?.Name ?? string.Empty) : null;
+
+        var activeTab = !string.IsNullOrWhiteSpace(tab)
+            ? tab.Trim().ToLowerInvariant()
+            : (isSv ? "congno" : "sv");
+
+        var vm = new TraCuuPageViewModel
+        {
+            LaSinhVien = isSv,
+            ActiveTab = activeTab,
+            Keyword = kw ?? string.Empty,
+            MaNganh = maNganh ?? string.Empty,
+            MaHocKy = maHK ?? string.Empty,
+            Nganhs = SinhVienBUS.Instance.GetAllNganh(),
+            HocKys = MonHocMoBUS.Instance.GetAllHocKy(),
+            KetQuaSinhVien = TraCuuBUS.Instance.TraCuuSinhVien(kw, maNganh, onlyMssv),
+            KetQuaCTH = TraCuuBUS.Instance.TraCuuChuongTrinhHoc(kw, maNganh),
+            KetQuaPhieuDK = TraCuuBUS.Instance.TraCuuPhieuDKHP(kw, maHK, onlyMssv),
+            KetQuaCongNo = TraCuuBUS.Instance.TraCuuCongNo(kw, maHK, onlyMssv)
+        };
+
+        return View("vTraCuu", vm);
+    }
 }

@@ -22,8 +22,11 @@ Quy tắc thang máy: `QLDKMH.Web` chỉ tham chiếu `QLDKMH.BUS` và `QLDKMH.D
    Mở `http://localhost:5006` trên trình duyệt.
 
 ## Trạng thái các phân hệ
-- **Đã hoàn thiện:** Xác thực & phân quyền (`UC00`), Trang chủ tổng quan dữ liệu thật theo vai trò, **Đợt 1:** Hồ sơ sinh viên (`UC01`), Danh mục môn học (`UC02`), Cài đặt quy định & tham số (`UC08`), Quản lý tài khoản & phân quyền (`UC09`).
-- **Đang triển khai tiếp:** Đợt 2 (`UC03` Chương trình học, `UC04` Môn học mở), Đợt 3 (`UC05` Đăng ký học phần, `UC06` Thu học phí, `UC07` Báo cáo công nợ, Tra cứu đa tiêu chí).
+- **Đã hoàn thiện 100% (10/10 Use Cases — 13/13 màn hình):**
+  - Xác thực, Đổi mật khẩu & Phân quyền (`UC00`), Trang chủ tổng quan dữ liệu thật theo vai trò
+  - **Đợt 1:** Hồ sơ sinh viên (`UC01`), Danh mục môn học (`UC02`), Cài đặt quy định & tham số (`UC08`), Quản lý tài khoản & phân quyền (`UC09`)
+  - **Đợt 2:** Chương trình học (`UC03`), Môn học mở & Học kỳ (`UC04`)
+  - **Đợt 3:** Đăng ký học phần (`UC05`), Thu học phí & In biên lai (`UC06`), Báo cáo công nợ & Xuất CSV (`UC07`), Tra cứu đa tiêu chí (`TraCuu`)
 
 ## Tài khoản kiểm thử mặc định
 Khi khởi động lần đầu, hệ thống tự động băm PBKDF2-SHA256 cho 4 tài khoản mẫu:

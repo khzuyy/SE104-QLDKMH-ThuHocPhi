@@ -11,6 +11,11 @@ public class BaoCaoDTO
     public int TongSoSVNo { get; set; }
     public decimal TongTienNo { get; set; }
 
+    // Thuộc tính JOIN hiển thị
+    public string? TenHocKy { get; set; }
+    public string? NamHoc { get; set; }
+    public List<CTBaoCaoDTO> ChiTiet { get; set; } = new();
+
     public BaoCaoDTO() { }
 
     public BaoCaoDTO(DataRow row)
@@ -21,5 +26,8 @@ public class BaoCaoDTO
         NguoiLap = DtoRowHelper.GetString(row, "NguoiLap");
         TongSoSVNo = DtoRowHelper.GetInt(row, "TongSoSVNo");
         TongTienNo = DtoRowHelper.GetDecimal(row, "TongTienNo");
+
+        TenHocKy = DtoRowHelper.GetNullableString(row, "TenHocKy");
+        NamHoc = DtoRowHelper.GetNullableString(row, "NamHoc");
     }
 }

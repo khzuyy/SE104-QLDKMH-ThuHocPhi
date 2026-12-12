@@ -11,6 +11,12 @@ public class PhieuThuHPDTO
     public string NguoiThu { get; set; } = string.Empty;
     public string HinhThucThanhToan { get; set; } = "Tiền mặt";
 
+    // Thuộc tính JOIN hiển thị
+    public string? MSSV { get; set; }
+    public string? HoTen { get; set; }
+    public string? MaHocKy { get; set; }
+    public string? TenHocKy { get; set; }
+
     public PhieuThuHPDTO() { }
 
     public PhieuThuHPDTO(DataRow row)
@@ -21,5 +27,10 @@ public class PhieuThuHPDTO
         SoTienThu = DtoRowHelper.GetDecimal(row, "SoTienThu");
         NguoiThu = DtoRowHelper.GetString(row, "NguoiThu");
         HinhThucThanhToan = DtoRowHelper.GetString(row, "HinhThucThanhToan", "Tiền mặt");
+
+        MSSV = DtoRowHelper.GetNullableString(row, "MSSV");
+        HoTen = DtoRowHelper.GetNullableString(row, "HoTen");
+        MaHocKy = DtoRowHelper.GetNullableString(row, "MaHocKy");
+        TenHocKy = DtoRowHelper.GetNullableString(row, "TenHocKy");
     }
 }

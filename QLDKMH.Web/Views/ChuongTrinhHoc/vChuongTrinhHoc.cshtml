@@ -1,0 +1,298 @@
+@model QLDKMH.Web.Models.ChuongTrinhHocPageViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Chương trình học";
+    var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    var tongTinChi = Model.DanhSach.Sum(x => x.SoTinChi);
+}
+
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Chương trình học</h1>
+        <p class="uit-page-subtitle">
+            Phân bổ môn học theo ngành đào tạo và học kỳ dự kiến (@Model.DanhSach.Count môn · @tongTinChi tín chỉ)
+        </p>
+    </div>
+    <button type="button" class="uit-btn-primary" onclick="openAddCthModal()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm môn vào chương trình
+    </button>
+</div>
+
+<div class="uit-card">
+    <form method="get" asp-controller="ChuongTrinhHoc" asp-action="Index" class="uit-filter-bar">
+        <div style="min-width: 185px;">
+            <label for="cthKhoa" class="visually-hidden">Khoa</label>
+            <select id="cthKhoa" name="maKhoa" class="form-select">
+                <option value="">Tất cả khoa</option>
+                @foreach (var k in Model.Khoas)
+                {
+                    <option value="@k.MaKhoa" selected="@(Model.MaKhoa == k.MaKhoa)">@k.TenKhoa</option>
+                }
+            </select>
+        </div>
+        <div style="min-width: 200px;">
+            <label for="cthNganh" class="visually-hidden">Ngành</label>
+            <select id="cthNganh" name="maNganh" class="form-select">
+                <option value="">Tất cả ngành học</option>
+                @foreach (var n in Model.Nganhs)
+                {
+                    <option value="@n.MaNganh" selected="@(Model.MaNganh == n.MaNganh)">@n.TenNganh</option>
+                }
+            </select>
+        </div>
+        <div style="min-width: 145px;">
+            <label for="cthHocKy" class="visually-hidden">Học kỳ</label>
+            <select id="cthHocKy" name="hocKy" class="form-select">
+                <option value="">Tất cả học kỳ</option>
+                @for (byte i = 1; i <= 8; i++)
+                {
+                    <option value="@i" selected="@(Model.HocKyCT == i)">Học kỳ @i</option>
+                }
+            </select>
+        </div>
+        <div class="flex-grow-1" style="min-width: 180px;">
+            <label for="cthKw" class="visually-hidden">Tìm kiếm</label>
+            <input id="cthKw" name="kw" value="@Model.Keyword" class="form-control" placeholder="Tìm theo mã hoặc tên môn học..." />
+        </div>
+        <button type="submit" class="uit-btn-outline">
+            <i class="bi bi-search" aria-hidden="true"></i> Lọc
+        </button>
+        @if (!string.IsNullOrWhiteSpace(Model.MaKhoa) || !string.IsNullOrWhiteSpace(Model.MaNganh) || Model.HocKyCT.HasValue || !string.IsNullOrWhiteSpace(Model.Keyword))
+        {
+            <a asp-controller="ChuongTrinhHoc" asp-action="Index" class="uit-btn-outline">Đặt lại</a>
+        }
+    </form>
+
+    @if (Model.DanhSach.Count == 0)
+    {
+        <div class="text-center py-5" style="color: var(--uit-muted);">
+            Chưa có môn học nào trong phạm vi lọc hiện tại.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="uit-table">
+                <thead>
+                    <tr>
+                        <th>Ngành học</th>
+                        <th class="text-center">Học kỳ</th>
+                        <th>Mã môn</th>
+                        <th>Tên môn học</th>
+                        <th>Loại</th>
+                        <th class="text-center">Tín chỉ</th>
+                        <th>Ghi chú</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.DanhSach)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold" style="color: var(--uit-navy);">@item.TenNganh</div>
+                                <div style="font-size: 12px; color: var(--uit-muted);">@item.TenKhoa</div>
+                            </td>
+                            <td class="text-center">
+                                <span class="uit-pill uit-pill-blue">HK @item.HocKyCT</span>
+                            </td>
+                            <td class="fw-bold" style="color: var(--uit-navy);">@item.MaMonHoc</td>
+                            <td class="fw-medium">@item.TenMonHoc</td>
+                            <td>
+                                <span class="uit-pill @(item.MaLoaiMon == "LT" ? "uit-pill-neutral" : "uit-pill-green")">@item.TenLoaiMon</span>
+                            </td>
+                            <td class="text-center fw-bold">@item.SoTinChi</td>
+                            <td style="color: var(--uit-muted);">@(string.IsNullOrWhiteSpace(item.GhiChu) ? "—" : item.GhiChu)</td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick='openEditCthModal(@Html.Raw(JsonSerializer.Serialize(item, jsonOpts)))'>
+                                    <i class="bi bi-pencil" aria-hidden="true"></i> Sửa
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCth(@item.MaCTHoc, '@item.MaMonHoc', '@item.TenNganh?.Replace("'", "\\'")')">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Xóa
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Modal Thêm Môn vào Chương trình học -->
+<div class="modal fade" id="cthAddModal" tabindex="-1" aria-labelledby="cthAddTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form id="cthAddForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-bottom">
+                    <h5 id="cthAddTitle" class="modal-title fw-bold" style="color: var(--uit-navy);">Thêm môn vào chương trình học</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="cthAddError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label for="cthAddKhoa" class="form-label">Khoa</label>
+                        <select id="cthAddKhoa" class="form-select">
+                            @foreach (var k in Model.Khoas)
+                            {
+                                <option value="@k.MaKhoa">@k.TenKhoa</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cthAddNganh" class="form-label">Ngành đào tạo</label>
+                        <select id="cthAddNganh" name="MaNganh" class="form-select" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cthAddMon" class="form-label">Môn học</label>
+                        <select id="cthAddMon" name="MaMonHoc" class="form-select" required>
+                            @foreach (var m in Model.MonHocs)
+                            {
+                                <option value="@m.MaMonHoc">@m.MaMonHoc — @m.TenMonHoc (@m.SoTinChi TC)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label for="cthAddHk" class="form-label">Học kỳ dự kiến</label>
+                            <select id="cthAddHk" name="HocKyCT" class="form-select" required>
+                                @for (byte i = 1; i <= 8; i++)
+                                {
+                                    <option value="@i">Học kỳ @i</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <label for="cthAddNote" class="form-label">Ghi chú</label>
+                            <input id="cthAddNote" name="GhiChu" class="form-control" maxlength="200" value="Bắt buộc" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" id="cthAddBtn" class="uit-btn-primary">Thêm vào chương trình</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sửa Học kỳ / Ghi chú -->
+<div class="modal fade" id="cthEditModal" tabindex="-1" aria-labelledby="cthEditTitle" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form id="cthEditForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="cthEditId" name="maCTHoc" />
+                <div class="modal-header border-bottom">
+                    <h6 id="cthEditTitle" class="modal-title fw-bold" style="color: var(--uit-navy);">Cập nhật môn học</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="cthEditError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+                    <div class="small mb-3" style="color: var(--uit-muted);" id="cthEditInfo"></div>
+                    <div class="mb-3">
+                        <label for="cthEditHk" class="form-label">Học kỳ dự kiến</label>
+                        <select id="cthEditHk" name="hocKyCT" class="form-select">
+                            @for (byte i = 1; i <= 8; i++)
+                            {
+                                <option value="@i">Học kỳ @i</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label for="cthEditNote" class="form-label">Ghi chú</label>
+                        <input id="cthEditNote" name="ghiChu" class="form-control" maxlength="200" />
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="uit-btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const CTH_NGANHS = @Html.Raw(JsonSerializer.Serialize(Model.Nganhs, jsonOpts));
+        const cthAddModal = new bootstrap.Modal(document.getElementById("cthAddModal"));
+        const cthEditModal = new bootstrap.Modal(document.getElementById("cthEditModal"));
+
+        function fillNganhByKhoa(maKhoa) {
+            const sel = document.getElementById("cthAddNganh");
+            const filtered = CTH_NGANHS.filter(n => n.maKhoa === maKhoa);
+            sel.innerHTML = filtered.map(n => `<option value="${n.maNganh}">${n.tenNganh}</option>`).join("");
+        }
+
+        document.getElementById("cthAddKhoa").addEventListener("change", e => fillNganhByKhoa(e.target.value));
+
+        function openAddCthModal() {
+            document.getElementById("cthAddError").classList.add("d-none");
+            fillNganhByKhoa(document.getElementById("cthAddKhoa").value);
+            cthAddModal.show();
+        }
+
+        function openEditCthModal(item) {
+            document.getElementById("cthEditError").classList.add("d-none");
+            document.getElementById("cthEditId").value = item.maCTHoc;
+            document.getElementById("cthEditInfo").textContent = `${item.maMonHoc} — ${item.tenMonHoc} (${item.tenNganh})`;
+            document.getElementById("cthEditHk").value = item.hocKyCT;
+            document.getElementById("cthEditNote").value = item.ghiChu || "";
+            cthEditModal.show();
+        }
+
+        document.getElementById("cthAddForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const err = document.getElementById("cthAddError");
+            err.classList.add("d-none");
+            const resp = await fetch("@Url.Action("ThemMon", "ChuongTrinhHoc")", { method: "POST", body: new FormData(this) });
+            const res = await resp.json();
+            if (res.success) {
+                cthAddModal.hide();
+                showUitToast(res.message, "success");
+                setTimeout(() => location.reload(), 650);
+            } else {
+                err.textContent = res.message || "Không thể thêm môn.";
+                err.classList.remove("d-none");
+            }
+        });
+
+        document.getElementById("cthEditForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const err = document.getElementById("cthEditError");
+            err.classList.add("d-none");
+            const resp = await fetch("@Url.Action("CapNhat", "ChuongTrinhHoc")", { method: "POST", body: new FormData(this) });
+            const res = await resp.json();
+            if (res.success) {
+                cthEditModal.hide();
+                showUitToast(res.message, "success");
+                setTimeout(() => location.reload(), 650);
+            } else {
+                err.textContent = res.message || "Không thể cập nhật.";
+                err.classList.remove("d-none");
+            }
+        });
+
+        function deleteCth(id, maMon, tenNganh) {
+            confirmUitDelete(`Xóa môn ${maMon} khỏi chương trình học ngành ${tenNganh}?`, async function () {
+                const token = document.querySelector('#cthAddForm input[name="__RequestVerificationToken"]').value;
+                const fd = new FormData();
+                fd.append("__RequestVerificationToken", token);
+                fd.append("maCTHoc", id);
+
+                const resp = await fetch("@Url.Action("XoaMon", "ChuongTrinhHoc")", { method: "POST", body: fd });
+                const res = await resp.json();
+                if (res.success) {
+                    showUitToast(res.message, "success");
+                    setTimeout(() => location.reload(), 600);
+                } else {
+                    showUitToast(res.message || "Không thể xóa.", "danger");
+                }
+            });
+        }
+    </script>
+}

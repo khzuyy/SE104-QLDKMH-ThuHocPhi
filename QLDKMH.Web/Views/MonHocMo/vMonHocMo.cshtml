@@ -1,0 +1,353 @@
+@model QLDKMH.Web.Models.MonHocMoPageViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Môn học mở";
+    var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    var currentHk = Model.HocKys.FirstOrDefault(x => x.MaHocKy == Model.MaHocKy);
+}
+
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Danh sách môn học mở</h1>
+        <p class="uit-page-subtitle">
+            @if (currentHk != null)
+            {
+                <span>@currentHk.TenHocKy · @currentHk.NamHoc — Đang mở @Model.DanhSach.Count lớp học phần</span>
+            }
+            else
+            {
+                <span>Quản lý học kỳ và mở lớp học phần theo kế hoạch đào tạo</span>
+            }
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="uit-btn-outline" onclick="openHkModal()">
+            <i class="bi bi-calendar-plus" aria-hidden="true"></i> Tạo học kỳ mới
+        </button>
+        <button type="button" class="uit-btn-primary" onclick="openMoLopModal()">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Mở môn học phần
+        </button>
+    </div>
+</div>
+
+<div class="uit-card">
+    <form method="get" asp-controller="MonHocMo" asp-action="Index" class="uit-filter-bar">
+        <div style="min-width: 240px;">
+            <label for="mmFilterHk" class="visually-hidden">Chọn học kỳ</label>
+            <select id="mmFilterHk" name="maHK" class="form-select" onchange="this.form.submit()">
+                @foreach (var hk in Model.HocKys)
+                {
+                    <option value="@hk.MaHocKy" selected="@(Model.MaHocKy == hk.MaHocKy)">
+                        @hk.TenHocKy — @hk.NamHoc @(hk.LaHocKyChinh ? "" : "(Kỳ phụ/Hè)")
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="flex-grow-1" style="min-width: 200px;">
+            <label for="mmKw" class="visually-hidden">Tìm kiếm lớp mở</label>
+            <input id="mmKw" name="kw" value="@Model.Keyword" class="form-control" placeholder="Tìm theo mã lớp, mã môn hoặc tên môn..." />
+        </div>
+        <button type="submit" class="uit-btn-outline">
+            <i class="bi bi-search" aria-hidden="true"></i> Lọc
+        </button>
+    </form>
+
+    @if (Model.DanhSach.Count == 0)
+    {
+        <div class="text-center py-5" style="color: var(--uit-muted);">
+            Chưa có lớp học phần nào được mở trong học kỳ này.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="uit-table">
+                <thead>
+                    <tr>
+                        <th>Mã lớp mở</th>
+                        <th>Môn học</th>
+                        <th>Loại</th>
+                        <th class="text-center">Tín chỉ</th>
+                        <th style="min-width: 190px;">Sĩ số đăng ký</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var mm in Model.DanhSach)
+                    {
+                        var pct = mm.SoLuongToiDa > 0 ? (int)Math.Min(100, Math.Round(mm.SoLuongDaDangKy * 100.0 / mm.SoLuongToiDa)) : 0;
+                        <tr>
+                            <td class="fw-bold" style="color: var(--uit-navy);">@mm.MaMonMo</td>
+                            <td>
+                                <div class="fw-semibold">@mm.MaMonHoc — @mm.TenMonHoc</div>
+                                <div style="font-size: 12px; color: var(--uit-muted);">@mm.SoTiet tiết</div>
+                            </td>
+                            <td><span class="uit-pill @(mm.MaLoaiMon == "LT" ? "uit-pill-blue" : "uit-pill-green")">@mm.TenLoaiMon</span></td>
+                            <td class="text-center fw-bold">@mm.SoTinChi</td>
+                            <td>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold uit-tabular">@mm.SoLuongDaDangKy / @mm.SoLuongToiDa SV</span>
+                                    <span style="color: var(--uit-muted);">@pct%</span>
+                                </div>
+                                <div class="progress" style="height: 6px; background: #E2E8F0;">
+                                    <div class="progress-bar" style="width: @pct%; background: @(pct >= 90 ? "var(--uit-red)" : "var(--uit-blue-text)");"></div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="uit-pill @(mm.TrangThaiMo ? "uit-pill-green" : "uit-pill-neutral")">
+                                    @(mm.TrangThaiMo ? "Đang mở" : "Đã đóng")
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick='openEditLopModal(@Html.Raw(JsonSerializer.Serialize(mm, jsonOpts)))'>
+                                    <i class="bi bi-pencil" aria-hidden="true"></i> Điều chỉnh
+                                </button>
+                                @if (mm.SoLuongDaDangKy == 0)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteLop('@mm.MaMonMo', '@mm.TenMonHoc?.Replace("'", "\\'")')">
+                                        <i class="bi bi-trash" aria-hidden="true"></i> Xóa
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Modal Mở Môn học phần -->
+<div class="modal fade" id="moLopModal" tabindex="-1" aria-labelledby="moLopTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form id="moLopForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-bottom">
+                    <h5 id="moLopTitle" class="modal-title fw-bold" style="color: var(--uit-navy);">Mở lớp học phần mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="moLopError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label for="mlHk" class="form-label">Học kỳ</label>
+                        <select id="mlHk" name="MaHocKy" class="form-select" required>
+                            @foreach (var hk in Model.HocKys)
+                            {
+                                <option value="@hk.MaHocKy" selected="@(Model.MaHocKy == hk.MaHocKy)">@hk.TenHocKy — @hk.NamHoc</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="mlMon" class="form-label">Môn học</label>
+                        <select id="mlMon" name="MaMonHoc" class="form-select" required>
+                            @foreach (var m in Model.MonHocs)
+                            {
+                                <option value="@m.MaMonHoc">@m.MaMonHoc — @m.TenMonHoc (@m.SoTinChi TC)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="mlSiSo" class="form-label">Sĩ số tối đa (@Model.MinSiSo–@Model.MaxSiSo sinh viên)</label>
+                        <input id="mlSiSo" name="SoLuongToiDa" type="number" min="@Model.MinSiSo" max="@Model.MaxSiSo" class="form-control uit-tabular" value="@Model.MaxSiSo" required />
+                    </div>
+
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="mlTrangThai" name="TrangThaiMo" value="true" checked />
+                        <label class="form-check-label small fw-semibold" for="mlTrangThai">Mở cho phép sinh viên đăng ký ngay</label>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="uit-btn-primary">Mở lớp học phần</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sửa Lớp mở -->
+<div class="modal fade" id="editLopModal" tabindex="-1" aria-labelledby="editLopTitle" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form id="editLopForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="elMaMonMo" name="maMonMo" />
+                <div class="modal-header border-bottom">
+                    <h6 id="editLopTitle" class="modal-title fw-bold" style="color: var(--uit-navy);">Điều chỉnh lớp học phần</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="editLopError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+                    <div id="elInfo" class="small mb-3" style="color: var(--uit-muted);"></div>
+                    <div class="mb-3">
+                        <label for="elSiSo" class="form-label">Sĩ số tối đa (@Model.MinSiSo–@Model.MaxSiSo)</label>
+                        <input id="elSiSo" name="soLuongToiDa" type="number" class="form-control uit-tabular" required />
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="elTrangThai" name="trangThaiMo" value="true" />
+                        <label class="form-check-label small fw-semibold" for="elTrangThai">Đang mở đăng ký</label>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="uit-btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tạo Học kỳ mới -->
+<div class="modal fade" id="hkModal" tabindex="-1" aria-labelledby="hkModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form id="hkForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-bottom">
+                    <h5 id="hkModalTitle" class="modal-title fw-bold" style="color: var(--uit-navy);">Tạo học kỳ mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="hkError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label for="hkMa" class="form-label">Mã học kỳ</label>
+                            <input id="hkMa" name="MaHocKy" class="form-control" maxlength="10" required placeholder="VD: HK2_2627" />
+                        </div>
+                        <div class="col-md-7">
+                            <label for="hkTen" class="form-label">Tên học kỳ</label>
+                            <input id="hkTen" name="TenHocKy" class="form-control" maxlength="50" required placeholder="VD: Học kỳ II" />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="hkNam" class="form-label">Năm học</label>
+                            <input id="hkNam" name="NamHoc" class="form-control" maxlength="20" required value="2026-2027" />
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check form-switch pb-2">
+                                <input class="form-check-input" type="checkbox" id="hkChinh" name="LaHocKyChinh" value="true" checked />
+                                <label class="form-check-label small fw-semibold" for="hkChinh">Học kỳ chính</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="hkBatDau" class="form-label">Ngày bắt đầu</label>
+                            <input id="hkBatDau" name="NgayBatDau" type="date" class="form-control" required value="2027-02-01" />
+                        </div>
+                        <div class="col-md-4">
+                            <label for="hkKetThuc" class="form-label">Ngày kết thúc</label>
+                            <input id="hkKetThuc" name="NgayKetThuc" type="date" class="form-control" required value="2027-06-15" />
+                        </div>
+                        <div class="col-md-4">
+                            <label for="hkHan" class="form-label">Hạn đóng học phí</label>
+                            <input id="hkHan" name="HanDongHocPhi" type="date" class="form-control" required value="2027-03-31" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="uit-btn-primary">Tạo học kỳ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const moLopModal = new bootstrap.Modal(document.getElementById("moLopModal"));
+        const editLopModal = new bootstrap.Modal(document.getElementById("editLopModal"));
+        const hkModal = new bootstrap.Modal(document.getElementById("hkModal"));
+
+        function openMoLopModal() {
+            document.getElementById("moLopError").classList.add("d-none");
+            moLopModal.show();
+        }
+        function openHkModal() {
+            document.getElementById("hkError").classList.add("d-none");
+            hkModal.show();
+        }
+        function openEditLopModal(mm) {
+            document.getElementById("editLopError").classList.add("d-none");
+            document.getElementById("elMaMonMo").value = mm.maMonMo;
+            document.getElementById("elInfo").textContent = `${mm.maMonMo} — ${mm.tenMonHoc} (Đã ĐK: ${mm.soLuongDaDangKy})`;
+            document.getElementById("elSiSo").value = mm.soLuongToiDa;
+            document.getElementById("elTrangThai").checked = !!mm.trangThaiMo;
+            editLopModal.show();
+        }
+
+        document.getElementById("moLopForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const err = document.getElementById("moLopError");
+            err.classList.add("d-none");
+            const fd = new FormData(this);
+            if (!document.getElementById("mlTrangThai").checked) fd.set("TrangThaiMo", "false");
+            const resp = await fetch("@Url.Action("MoLop", "MonHocMo")", { method: "POST", body: fd });
+            const res = await resp.json();
+            if (res.success) {
+                moLopModal.hide();
+                showUitToast(res.message, "success");
+                setTimeout(() => location.reload(), 650);
+            } else {
+                err.textContent = res.message || "Không thể mở lớp.";
+                err.classList.remove("d-none");
+            }
+        });
+
+        document.getElementById("editLopForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const err = document.getElementById("editLopError");
+            err.classList.add("d-none");
+            const fd = new FormData(this);
+            if (!document.getElementById("elTrangThai").checked) fd.set("trangThaiMo", "false");
+            const resp = await fetch("@Url.Action("CapNhatLop", "MonHocMo")", { method: "POST", body: fd });
+            const res = await resp.json();
+            if (res.success) {
+                editLopModal.hide();
+                showUitToast(res.message, "success");
+                setTimeout(() => location.reload(), 650);
+            } else {
+                err.textContent = res.message || "Không thể cập nhật lớp.";
+                err.classList.remove("d-none");
+            }
+        });
+
+        document.getElementById("hkForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const err = document.getElementById("hkError");
+            err.classList.add("d-none");
+            const fd = new FormData(this);
+            if (!document.getElementById("hkChinh").checked) fd.set("LaHocKyChinh", "false");
+            const resp = await fetch("@Url.Action("TaoHocKy", "MonHocMo")", { method: "POST", body: fd });
+            const res = await resp.json();
+            if (res.success) {
+                hkModal.hide();
+                showUitToast(res.message, "success");
+                setTimeout(() => location.href = "@Url.Action("Index", "MonHocMo")?maHK=" + encodeURIComponent(document.getElementById("hkMa").value), 650);
+            } else {
+                err.textContent = res.message || "Không thể tạo học kỳ.";
+                err.classList.remove("d-none");
+            }
+        });
+
+        function deleteLop(maMonMo, tenMon) {
+            confirmUitDelete(`Xóa lớp học phần ${maMonMo} (${tenMon}) khỏi danh sách mở?`, async function () {
+                const token = document.querySelector('#moLopForm input[name="__RequestVerificationToken"]').value;
+                const fd = new FormData();
+                fd.append("__RequestVerificationToken", token);
+                fd.append("maMonMo", maMonMo);
+                const resp = await fetch("@Url.Action("XoaLop", "MonHocMo")", { method: "POST", body: fd });
+                const res = await resp.json();
+                if (res.success) {
+                    showUitToast(res.message, "success");
+                    setTimeout(() => location.reload(), 600);
+                } else {
+                    showUitToast(res.message || "Không thể xóa lớp.", "danger");
+                }
+            });
+        }
+    </script>
+}

@@ -12,6 +12,13 @@ public class CTBaoCaoDTO
     public decimal SoTienConLai { get; set; }
     public string? GhiChuXuLy { get; set; }
 
+    // Thuộc tính JOIN hiển thị
+    public string? HoTen { get; set; }
+    public string? TenNganh { get; set; }
+    public string? TenDoiTuong { get; set; }
+    public decimal TiLeGiamHocPhi { get; set; }
+    public string? SoPhieuDK { get; set; }
+
     public CTBaoCaoDTO() { }
 
     public CTBaoCaoDTO(DataRow row)
@@ -23,5 +30,11 @@ public class CTBaoCaoDTO
         SoTienDaDong = DtoRowHelper.GetDecimal(row, "SoTienDaDong");
         SoTienConLai = DtoRowHelper.GetDecimal(row, "SoTienConLai");
         GhiChuXuLy = DtoRowHelper.GetNullableString(row, "GhiChuXuLy");
+
+        HoTen = DtoRowHelper.GetNullableString(row, "HoTen");
+        TenNganh = DtoRowHelper.GetNullableString(row, "TenNganh");
+        TenDoiTuong = DtoRowHelper.GetNullableString(row, "TenDoiTuong");
+        TiLeGiamHocPhi = DtoRowHelper.GetDecimal(row, "TiLeGiamHocPhi");
+        SoPhieuDK = DtoRowHelper.GetNullableString(row, "SoPhieuDK");
     }
 }
