@@ -1,35 +1,25 @@
 @{
-    ViewData["Title"] = "Từ chối truy cập (403)";
-    var deniedScreen = ViewData["DeniedScreen"] as string;
+    ViewData["Title"] = "Không có quyền truy cập";
 }
 
 <div class="uit-page-header">
     <div>
-        <h1 class="uit-page-title">Từ chối truy cập (HTTP 403)</h1>
-        <p class="uit-page-subtitle">Kiểm soát phân quyền theo ma trận PHANQUYENMANHINH</p>
+        <h1 class="uit-page-title">Không có quyền truy cập</h1>
+        <p class="uit-page-subtitle">Tài khoản hiện tại không được phân quyền sử dụng chức năng này</p>
     </div>
 </div>
 
-<div class="uit-card" style="max-width: 640px; border-color: var(--uit-red-border);">
+<div class="uit-card" style="max-width: 580px; border-color: var(--uit-red-border);">
     <div class="uit-card-header">
         <h2 class="uit-card-title" style="color: var(--uit-red);">
-            <i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i> 403 — Không có quyền truy cập
+            <i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i> Truy cập bị từ chối
         </h2>
-        <span class="uit-pill uit-pill-red">RBAC Blocked</span>
+        <span class="uit-pill uit-pill-red">403</span>
     </div>
 
     <p class="mb-3" style="color: var(--uit-muted);">
-        Vai trò hiện tại của bạn không được cấp quyền mở màn hình
-        @if (!string.IsNullOrWhiteSpace(deniedScreen))
-        {
-            <code>@deniedScreen</code>
-        }
-        trong bảng <code>PHANQUYENMANHINH</code>.
+        Bạn không có quyền truy cập trang này theo vai trò hiện tại. Nếu cần hỗ trợ cấp quyền, vui lòng liên hệ Quản trị viên hệ thống.
     </p>
-
-    <div class="uit-callout mb-4">
-        Nếu bạn cần truy cập chức năng này phục vụ công tác học vụ hoặc tài chính, vui lòng liên hệ Quản trị viên hệ thống (<code>ADMIN</code>) để được cấp quyền.
-    </div>
 
     <div class="d-flex gap-2">
         <a asp-controller="Home" asp-action="Index" class="uit-btn-primary">Về Trang chủ</a>

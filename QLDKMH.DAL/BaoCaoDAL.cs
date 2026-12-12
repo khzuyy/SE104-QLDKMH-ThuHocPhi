@@ -69,6 +69,58 @@ public class BaoCaoDAL
                 kpi.TongDuNo = Convert.ToDecimal(r["TongConLai"]);
                 kpi.SoSinhVienConNo = kpi.TongDuNo > 0 ? 1 : 0;
             }
+
+            const string sqlMonSv = @"
+                SELECT mh.MaMonHoc, mh.TenMonHoc, lm.TenLoaiMon,
+                       ct.SoTinChi, ct.DonGiaTaiThoiDiemDK, ct.HocPhiMon
+                FROM dbo.CTPHIEUDKMH ct
+                INNER JOIN dbo.PHIEUDKMH p ON ct.SoPhieuDK = p.SoPhieuDK
+                INNER JOIN dbo.DSMONHOCMO mm ON ct.MaMonMo = mm.MaMonMo
+                INNER JOIN dbo.MONHOC mh ON mm.MaMonHoc = mh.MaMonHoc
+                INNER JOIN dbo.LOAIMON lm ON mh.MaLoaiMon = lm.MaLoaiMon
+                WHERE p.MSSV = @MSSV AND p.MaHocKy = @MaHK
+                ORDER BY mh.MaMonHoc";
+
+            var dtMon = _db.ExecuteQuery(sqlMonSv, new[]
+            {
+                new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = mssv! },
+                new SqlParameter("@MaHK", SqlDbType.VarChar, 10) { Value = kpi.HocKyHienTai }
+            });
+            foreach (DataRow row in dtMon.Rows)
+            {
+                kpi.MonDaDangKy.Add(new DashboardMonDaDKItem
+                {
+                    MaMonHoc = Convert.ToString(row["MaMonHoc"]) ?? string.Empty,
+                    TenMonHoc = Convert.ToString(row["TenMonHoc"]) ?? string.Empty,
+                    TenLoaiMon = Convert.ToString(row["TenLoaiMon"]) ?? string.Empty,
+                    SoTinChi = Convert.ToInt32(row["SoTinChi"]),
+                    DonGia = Convert.ToDecimal(row["DonGiaTaiThoiDiemDK"]),
+                    HocPhiMon = Convert.ToDecimal(row["HocPhiMon"])
+                });
+            }
+
+            const string sqlBienLai = @"
+                SELECT pt.SoPhieuThu, pt.NgayThu, pt.SoTienThu, pt.HinhThucThanhToan
+                FROM dbo.PHIEUTHUHP pt
+                INNER JOIN dbo.PHIEUDKMH p ON pt.SoPhieuDK = p.SoPhieuDK
+                WHERE p.MSSV = @MSSV AND p.MaHocKy = @MaHK
+                ORDER BY pt.NgayThu DESC";
+
+            var dtBl = _db.ExecuteQuery(sqlBienLai, new[]
+            {
+                new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = mssv! },
+                new SqlParameter("@MaHK", SqlDbType.VarChar, 10) { Value = kpi.HocKyHienTai }
+            });
+            foreach (DataRow row in dtBl.Rows)
+            {
+                kpi.LichSuBienLai.Add(new DashboardBienLaiItem
+                {
+                    SoPhieuThu = Convert.ToString(row["SoPhieuThu"]) ?? string.Empty,
+                    NgayThu = Convert.ToDateTime(row["NgayThu"]),
+                    SoTienThu = Convert.ToDecimal(row["SoTienThu"]),
+                    HinhThucThanhToan = Convert.ToString(row["HinhThucThanhToan"]) ?? string.Empty
+                });
+            }
         }
         else
         {
@@ -94,6 +146,54 @@ public class BaoCaoDAL
                 kpi.TongTienDaDong = Convert.ToDecimal(r["TongDaDong"]);
                 kpi.TongDuNo = Convert.ToDecimal(r["TongConLai"]);
                 kpi.SoSinhVienConNo = r["SoSVNo"] == DBNull.Value ? 0 : Convert.ToInt32(r["SoSVNo"]);
+            }
+
+            const string sqlCongNo = @"
+                SELECT TOP 8 MSSV, HoTen, TenNganh, TongSoTinChi, TongTienPhaiDong, SoTienDaDong, SoTienConLai
+                FROM dbo.v_TraCuuCongNo
+                WHERE MaHocKy = @MaHK
+                ORDER BY SoTienConLai DESC, NgayLap DESC";
+
+            var dtCn = _db.ExecuteQuery(sqlCongNo, new[]
+            {
+                new SqlParameter("@MaHK", SqlDbType.VarChar, 10) { Value = kpi.HocKyHienTai }
+            });
+            foreach (DataRow row in dtCn.Rows)
+            {
+                kpi.DanhSachCongNo.Add(new DashboardCongNoItem
+                {
+                    MSSV = Convert.ToString(row["MSSV"]) ?? string.Empty,
+                    HoTen = Convert.ToString(row["HoTen"]) ?? string.Empty,
+                    TenNganh = Convert.ToString(row["TenNganh"]) ?? string.Empty,
+                    TongSoTinChi = Convert.ToInt32(row["TongSoTinChi"]),
+                    TongTienPhaiDong = Convert.ToDecimal(row["TongTienPhaiDong"]),
+                    SoTienDaDong = Convert.ToDecimal(row["SoTienDaDong"]),
+                    SoTienConLai = Convert.ToDecimal(row["SoTienConLai"])
+                });
+            }
+
+            const string sqlLopMo = @"
+                SELECT TOP 6 mm.MaMonMo, mm.MaMonHoc, mh.TenMonHoc, mm.SoLuongDaDangKy, mm.SoLuongToiDa, mm.TrangThaiMo
+                FROM dbo.DSMONHOCMO mm
+                INNER JOIN dbo.MONHOC mh ON mm.MaMonHoc = mh.MaMonHoc
+                WHERE mm.MaHocKy = @MaHK
+                ORDER BY mm.SoLuongDaDangKy DESC, mm.MaMonHoc";
+
+            var dtLm = _db.ExecuteQuery(sqlLopMo, new[]
+            {
+                new SqlParameter("@MaHK", SqlDbType.VarChar, 10) { Value = kpi.HocKyHienTai }
+            });
+            foreach (DataRow row in dtLm.Rows)
+            {
+                kpi.DanhSachLopMo.Add(new DashboardLopMoItem
+                {
+                    MaMonMo = Convert.ToString(row["MaMonMo"]) ?? string.Empty,
+                    MaMonHoc = Convert.ToString(row["MaMonHoc"]) ?? string.Empty,
+                    TenMonHoc = Convert.ToString(row["TenMonHoc"]) ?? string.Empty,
+                    SoLuongDaDangKy = Convert.ToInt32(row["SoLuongDaDangKy"]),
+                    SoLuongToiDa = Convert.ToInt32(row["SoLuongToiDa"]),
+                    TrangThaiMo = Convert.ToBoolean(row["TrangThaiMo"])
+                });
             }
         }
 

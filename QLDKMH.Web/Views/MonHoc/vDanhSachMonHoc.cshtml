@@ -1,0 +1,290 @@
+@model QLDKMH.Web.Models.MonHocPageViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Danh mục môn học";
+    var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+}
+
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Danh mục môn học</h1>
+        <p class="uit-page-subtitle">Quản lý môn học lý thuyết, thực hành và điều kiện môn tiên quyết (@Model.DanhSach.Count môn)</p>
+    </div>
+    <button type="button" class="uit-btn-primary" onclick="openCreateMhModal()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm môn học
+    </button>
+</div>
+
+<div class="uit-card">
+    <form method="get" asp-controller="MonHoc" asp-action="Index" class="uit-filter-bar">
+        <div class="flex-grow-1" style="min-width: 220px;">
+            <label for="mhKwInput" class="visually-hidden">Tìm theo mã hoặc tên môn</label>
+            <input id="mhKwInput" name="kw" value="@Model.Keyword" class="form-control" placeholder="Tìm theo mã môn hoặc tên môn học..." />
+        </div>
+        <div style="min-width: 200px;">
+            <label for="mhFilterLoai" class="visually-hidden">Lọc theo loại môn</label>
+            <select id="mhFilterLoai" name="maLoaiMon" class="form-select">
+                <option value="">Tất cả loại môn</option>
+                @foreach (var lm in Model.LoaiMons)
+                {
+                    <option value="@lm.MaLoaiMon" selected="@(Model.MaLoaiMon == lm.MaLoaiMon)">@lm.TenLoaiMon (@lm.SoTietTrenMotTC tiết/TC)</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="uit-btn-outline">
+            <i class="bi bi-search" aria-hidden="true"></i> Lọc
+        </button>
+        @if (!string.IsNullOrWhiteSpace(Model.Keyword) || !string.IsNullOrWhiteSpace(Model.MaLoaiMon))
+        {
+            <a asp-controller="MonHoc" asp-action="Index" class="uit-btn-outline">Đặt lại</a>
+        }
+    </form>
+
+    @if (Model.DanhSach.Count == 0)
+    {
+        <div class="text-center py-5" style="color: var(--uit-muted);">
+            Không tìm thấy môn học nào phù hợp.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="uit-table">
+                <thead>
+                    <tr>
+                        <th>Mã môn</th>
+                        <th>Tên môn học</th>
+                        <th>Loại môn</th>
+                        <th class="text-center">Số tiết</th>
+                        <th class="text-center">Số tín chỉ</th>
+                        <th>Môn tiên quyết</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var mh in Model.DanhSach)
+                    {
+                        <tr>
+                            <td class="fw-bold" style="color: var(--uit-navy);">@mh.MaMonHoc</td>
+                            <td class="fw-medium">@mh.TenMonHoc</td>
+                            <td>
+                                <span class="uit-pill @(mh.MaLoaiMon == "LT" ? "uit-pill-blue" : "uit-pill-green")">
+                                    @mh.TenLoaiMon
+                                </span>
+                            </td>
+                            <td class="text-center">@mh.SoTiet</td>
+                            <td class="text-center fw-bold">@mh.SoTinChi</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(mh.MaMonTienQuyet))
+                                {
+                                    <span class="uit-pill uit-pill-neutral">@mh.MaMonTienQuyet · @mh.TenMonTienQuyet</span>
+                                }
+                                else
+                                {
+                                    <span style="color: var(--uit-muted);">Không có</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick='openEditMhModal(@Html.Raw(JsonSerializer.Serialize(mh, jsonOpts)))'>
+                                    <i class="bi bi-pencil" aria-hidden="true"></i> Sửa
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteMonHoc('@mh.MaMonHoc', '@mh.TenMonHoc.Replace("'", "\\'")')">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Xóa
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Modal Thêm / Sửa Môn học -->
+<div class="modal fade" id="mhModal" tabindex="-1" aria-labelledby="mhModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form id="mhForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="mhIsEdit" name="isEdit" value="false" />
+                <div class="modal-header border-bottom">
+                    <h5 id="mhModalTitle" class="modal-title fw-bold" style="color: var(--uit-navy);">Thêm môn học mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="mhFormError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label for="mhMa" class="form-label">Mã môn học</label>
+                            <input id="mhMa" name="MaMonHoc" class="form-control text-uppercase" maxlength="10" required placeholder="VD: SE100" />
+                        </div>
+                        <div class="col-md-7">
+                            <label for="mhLoai" class="form-label">Loại môn</label>
+                            <select id="mhLoai" name="MaLoaiMon" class="form-select" required>
+                                @foreach (var lm in Model.LoaiMons)
+                                {
+                                    <option value="@lm.MaLoaiMon" data-dinhmuc="@lm.SoTietTrenMotTC">@lm.TenLoaiMon (@lm.SoTietTrenMotTC tiết/TC)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="mhTen" class="form-label">Tên môn học</label>
+                            <input id="mhTen" name="TenMonHoc" class="form-control" maxlength="100" required placeholder="Nhập tên môn học" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="mhSoTiet" class="form-label">Số tiết</label>
+                            <input id="mhSoTiet" name="SoTiet" type="number" min="1" class="form-control" required value="45" />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="mhSoTcPreview" class="form-label">Số tín chỉ (tự động tính)</label>
+                            <input id="mhSoTcPreview" type="text" class="form-control bg-light fw-bold" readonly value="3 tín chỉ" />
+                        </div>
+                        <div class="col-12">
+                            <div id="mhTcHint" class="small" style="color: var(--uit-muted);"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="mhTienQuyet" class="form-label">Môn tiên quyết (tùy chọn)</label>
+                            <select id="mhTienQuyet" name="MaMonTienQuyet" class="form-select">
+                                <option value="">Không có môn tiên quyết</option>
+                                @foreach (var m in Model.TatCaMonHoc)
+                                {
+                                    <option value="@m.MaMonHoc">@m.MaMonHoc — @m.TenMonHoc</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" id="mhSaveBtn" class="uit-btn-primary">Lưu môn học</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const mhModal = new bootstrap.Modal(document.getElementById("mhModal"));
+
+        function updateTinChiPreview() {
+            const loaiSel = document.getElementById("mhLoai");
+            const opt = loaiSel.options[loaiSel.selectedIndex];
+            const dinhMuc = parseInt(opt?.getAttribute("data-dinhmuc") || "15", 10);
+            const soTiet = parseInt(document.getElementById("mhSoTiet").value || "0", 10);
+            const preview = document.getElementById("mhSoTcPreview");
+            const hint = document.getElementById("mhTcHint");
+
+            if (soTiet <= 0) {
+                preview.value = "—";
+                hint.textContent = "Số tiết phải lớn hơn 0.";
+                hint.style.color = "var(--uit-red)";
+                return;
+            }
+            if (soTiet % dinhMuc !== 0) {
+                preview.value = "Không hợp lệ";
+                hint.textContent = `Số tiết (${soTiet}) phải chia hết cho định mức ${dinhMuc} tiết/tín chỉ.`;
+                hint.style.color = "var(--uit-red)";
+                return;
+            }
+            const tc = soTiet / dinhMuc;
+            preview.value = `${tc} tín chỉ`;
+            hint.textContent = `Hợp lệ (${soTiet} tiết / ${dinhMuc} = ${tc} tín chỉ).`;
+            hint.style.color = "var(--uit-green-text)";
+        }
+
+        document.getElementById("mhLoai").addEventListener("change", updateTinChiPreview);
+        document.getElementById("mhSoTiet").addEventListener("input", updateTinChiPreview);
+
+        function toggleSelfInTienQuyet(currentMa) {
+            const sel = document.getElementById("mhTienQuyet");
+            Array.from(sel.options).forEach(opt => {
+                opt.disabled = currentMa && opt.value.toUpperCase() === currentMa.toUpperCase();
+            });
+        }
+
+        function openCreateMhModal() {
+            document.getElementById("mhFormError").classList.add("d-none");
+            document.getElementById("mhModalTitle").textContent = "Thêm môn học mới";
+            document.getElementById("mhIsEdit").value = "false";
+            const maEl = document.getElementById("mhMa");
+            maEl.readOnly = false;
+            maEl.classList.remove("bg-light");
+            maEl.value = "";
+            document.getElementById("mhTen").value = "";
+            document.getElementById("mhLoai").value = "LT";
+            document.getElementById("mhSoTiet").value = 45;
+            document.getElementById("mhTienQuyet").value = "";
+            toggleSelfInTienQuyet("");
+            updateTinChiPreview();
+            mhModal.show();
+        }
+
+        function openEditMhModal(mh) {
+            document.getElementById("mhFormError").classList.add("d-none");
+            document.getElementById("mhModalTitle").textContent = "Cập nhật môn học";
+            document.getElementById("mhIsEdit").value = "true";
+            const maEl = document.getElementById("mhMa");
+            maEl.value = mh.maMonHoc;
+            maEl.readOnly = true;
+            maEl.classList.add("bg-light");
+            document.getElementById("mhTen").value = mh.tenMonHoc;
+            document.getElementById("mhLoai").value = mh.maLoaiMon;
+            document.getElementById("mhSoTiet").value = mh.soTiet;
+            document.getElementById("mhTienQuyet").value = mh.maMonTienQuyet || "";
+            toggleSelfInTienQuyet(mh.maMonHoc);
+            updateTinChiPreview();
+            mhModal.show();
+        }
+
+        document.getElementById("mhForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const errEl = document.getElementById("mhFormError");
+            errEl.classList.add("d-none");
+            const btn = document.getElementById("mhSaveBtn");
+            btn.disabled = true;
+            try {
+                const resp = await fetch("@Url.Action("LuuMonHoc", "MonHoc")", {
+                    method: "POST",
+                    body: new FormData(this)
+                });
+                const res = await resp.json();
+                if (res.success) {
+                    mhModal.hide();
+                    showUitToast(res.message, "success");
+                    setTimeout(() => location.reload(), 650);
+                } else {
+                    errEl.textContent = res.message || "Không thể lưu môn học.";
+                    errEl.classList.remove("d-none");
+                }
+            } catch {
+                errEl.textContent = "Lỗi kết nối máy chủ.";
+                errEl.classList.remove("d-none");
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        function deleteMonHoc(ma, ten) {
+            confirmUitDelete(`Bạn có chắc chắn muốn xóa môn học ${ma} — ${ten}?`, async function () {
+                const token = document.querySelector('#mhForm input[name="__RequestVerificationToken"]').value;
+                const fd = new FormData();
+                fd.append("__RequestVerificationToken", token);
+                fd.append("maMonHoc", ma);
+
+                const resp = await fetch("@Url.Action("XoaMonHoc", "MonHoc")", { method: "POST", body: fd });
+                const res = await resp.json();
+                if (res.success) {
+                    showUitToast(res.message, "success");
+                    setTimeout(() => location.reload(), 600);
+                } else {
+                    showUitToast(res.message || "Không thể xóa môn học.", "danger");
+                }
+            });
+        }
+    </script>
+}

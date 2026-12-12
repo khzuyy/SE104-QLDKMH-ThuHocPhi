@@ -1,4 +1,7 @@
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Extensions.WebEncoders;
 using QLDKMH.BUS;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +11,12 @@ var connStr = builder.Configuration.GetConnectionString("DefaultConnection")
 
 AppConfigBUS.ConfigureDatabase(connStr);
 TaiKhoanBUS.Instance.EnsureDemoPasswordsSeeded();
+
+// Xuất trực tiếp ký tự Unicode tiếng Việt UTF-8 thay vì HTML entity &#x...
+builder.Services.Configure<WebEncoderOptions>(options =>
+{
+    options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All);
+});
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession(options =>
@@ -20,6 +29,7 @@ builder.Services.AddSession(options =>
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
+        options.Cookie.Name = "QLDKMH_UIT_Auth_v2";
         options.LoginPath = "/TaiKhoan/DangNhap";
         options.AccessDeniedPath = "/TaiKhoan/TuChoiTruyCap";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);

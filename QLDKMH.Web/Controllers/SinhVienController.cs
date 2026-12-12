@@ -1,17 +1,62 @@
 using Microsoft.AspNetCore.Mvc;
+using QLDKMH.BUS;
+using QLDKMH.DTO;
 using QLDKMH.Web.Filters;
+using QLDKMH.Web.Models;
 
 namespace QLDKMH.Web.Controllers;
 
-public class SinhVienController : ModuleBaseController
+public class SinhVienController : Controller
 {
     [RequireScreen("vHoSoSinhVien")]
-    public IActionResult Index()
-        => RenderModulePlaceholder(
-            "vHoSoSinhVien",
-            "Quản lý Hồ sơ Sinh viên",
-            "UC01",
-            "BM1, QĐ1, QĐ1-MR (Tuổi 18–25, Huyện VSVX & Đối tượng ưu tiên)",
-            "Tiếp nhận, cập nhật và quản lý hồ sơ sinh viên kèm tự động chọn mức miễn giảm học phí cao nhất.",
-            "Học vụ & Đào tạo");
+    public IActionResult Index(string? kw = null, string? maNganh = null, string? maDoiTuong = null)
+    {
+        ViewData["Title"] = "Hồ sơ sinh viên";
+        ViewData["ActiveScreen"] = "vHoSoSinhVien";
+        ViewData["BreadcrumbGroup"] = "Học vụ & Đào tạo";
+        ViewData["BreadcrumbTitle"] = "Hồ sơ sinh viên";
+
+        SinhVienBUS.Instance.GetGioiHanTuoi(out var minTuoi, out var maxTuoi);
+
+        var vm = new SinhVienPageViewModel
+        {
+            Keyword = kw ?? string.Empty,
+            MaNganh = maNganh ?? string.Empty,
+            MaDoiTuong = maDoiTuong ?? string.Empty,
+            MinTuoi = minTuoi,
+            MaxTuoi = maxTuoi,
+            DanhSach = SinhVienBUS.Instance.GetList(kw, maNganh, maDoiTuong),
+            Tinhs = SinhVienBUS.Instance.GetAllTinh(),
+            Huyens = SinhVienBUS.Instance.GetAllHuyen(),
+            Khoas = SinhVienBUS.Instance.GetAllKhoa(),
+            Nganhs = SinhVienBUS.Instance.GetAllNganh(),
+            DoiTuongs = SinhVienBUS.Instance.GetAllDoiTuong()
+        };
+
+        return View("vHoSoSinhVien", vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [RequireScreen("vHoSoSinhVien")]
+    public IActionResult LuuHoSo([FromForm] SinhVienDTO model, [FromForm] bool isEdit = false)
+    {
+        if (model == null)
+            return Json(new { success = false, message = "Dữ liệu gửi lên không hợp lệ." });
+
+        var ok = isEdit
+            ? SinhVienBUS.Instance.CapNhatSinhVien(model, out var msg)
+            : SinhVienBUS.Instance.ThemSinhVien(model, out msg);
+
+        return Json(new { success = ok, message = msg });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [RequireScreen("vHoSoSinhVien")]
+    public IActionResult XoaHoSo([FromForm] string mssv)
+    {
+        var ok = SinhVienBUS.Instance.XoaSinhVien(mssv, out var msg);
+        return Json(new { success = ok, message = msg });
+    }
 }

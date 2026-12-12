@@ -1,23 +1,23 @@
 @model QLDKMH.Web.Models.ChangePasswordViewModel
 @using System.Security.Claims
 @{
-    ViewData["Title"] = "Đổi mật khẩu tài khoản (UC00)";
+    ViewData["Title"] = "Đổi mật khẩu";
     var username = User.Identity?.Name ?? string.Empty;
     var hoTen = User.FindFirstValue("HoTen") ?? username;
-    var maVaiTro = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+    var tenVaiTro = User.FindFirstValue("TenVaiTro") ?? User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
 }
 
 <div class="uit-page-header">
     <div>
-        <h1 class="uit-page-title">Đổi mật khẩu tài khoản (UC00)</h1>
-        <p class="uit-page-subtitle">Cập nhật mật khẩu cá nhân định kỳ — áp dụng kiểm tra độ mạnh mật khẩu</p>
+        <h1 class="uit-page-title">Đổi mật khẩu</h1>
+        <p class="uit-page-subtitle">Cập nhật mật khẩu tài khoản định kỳ để bảo vệ thông tin cá nhân</p>
     </div>
 </div>
 
-<div class="uit-card" style="max-width: 600px;">
+<div class="uit-card" style="max-width: 580px;">
     <div class="uit-card-header">
-        <h2 class="uit-card-title">Thông tin đổi mật khẩu</h2>
-        <span class="uit-pill uit-pill-blue">Tài khoản: @username</span>
+        <h2 class="uit-card-title">Thông tin mật khẩu</h2>
+        <span class="uit-pill uit-pill-blue">@username</span>
     </div>
 
     <form asp-controller="TaiKhoan" asp-action="DoiMatKhau" method="post" data-uit-submit-lock="true">
@@ -25,8 +25,8 @@
         <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
 
         <div class="mb-3">
-            <label class="form-label" for="readonlyUsername">Tên đăng nhập</label>
-            <input id="readonlyUsername" type="text" class="form-control bg-light" value="@username (@hoTen — @maVaiTro)" readonly />
+            <label class="form-label" for="readonlyUsername">Tài khoản</label>
+            <input id="readonlyUsername" type="text" class="form-control bg-light" value="@hoTen (@username — @tenVaiTro)" readonly />
         </div>
 
         <div class="mb-3">
@@ -41,7 +41,7 @@
         </div>
 
         <div class="mb-3">
-            <label asp-for="MatKhauMoi" class="form-label">Mật khẩu mới (tối thiểu 8 ký tự)</label>
+            <label asp-for="MatKhauMoi" class="form-label">Mật khẩu mới</label>
             <div class="input-group">
                 <input asp-for="MatKhauMoi" id="newPassInput" class="form-control" autocomplete="new-password" aria-describedby="pwStrengthText newPassErr" />
                 <button class="btn btn-outline-secondary" type="button" data-toggle-password="newPassInput" aria-label="Hiện mật khẩu" aria-pressed="false" style="border-color: var(--uit-border);">
@@ -51,7 +51,7 @@
             <div class="uit-pw-meter" aria-hidden="true">
                 <div id="pwStrengthBar" class="uit-pw-meter-bar"></div>
             </div>
-            <div id="pwStrengthText" class="small mt-1" style="color: var(--uit-muted);">Độ dài tối thiểu: 8 ký tự.</div>
+            <div id="pwStrengthText" class="small mt-1" style="color: var(--uit-muted);">Tối thiểu 8 ký tự.</div>
             <span asp-validation-for="MatKhauMoi" id="newPassErr" class="text-danger small d-block mt-1"></span>
         </div>
 
@@ -67,7 +67,7 @@
         </div>
 
         <div class="uit-callout mb-4">
-            Sau khi lưu thành công, hệ thống kết thúc phiên làm việc hiện tại và chuyển về màn hình Đăng nhập (vDangNhap).
+            Sau khi lưu mật khẩu mới, bạn sẽ cần đăng nhập lại để tiếp tục sử dụng hệ thống.
         </div>
 
         <div class="d-flex justify-content-end gap-2">
@@ -96,7 +96,7 @@
 
                 if (v.length === 0) {
                     bar.style.width = "0%";
-                    label.textContent = "Độ dài tối thiểu: 8 ký tự.";
+                    label.textContent = "Tối thiểu 8 ký tự.";
                     label.style.color = "var(--uit-muted)";
                     return;
                 }
@@ -108,12 +108,12 @@
                 } else if (score <= 2) {
                     bar.style.width = "60%";
                     bar.style.backgroundColor = "#D97706";
-                    label.textContent = "Đạt yêu cầu (Trung bình — nên thêm chữ hoa, số hoặc ký tự đặc biệt).";
+                    label.textContent = "Đạt yêu cầu (nên kết hợp thêm chữ hoa, số hoặc ký tự đặc biệt).";
                     label.style.color = "#B45309";
                 } else {
                     bar.style.width = "100%";
                     bar.style.backgroundColor = "#047857";
-                    label.textContent = "Mật khẩu mạnh (Đạt chuẩn bảo mật).";
+                    label.textContent = "Mật khẩu mạnh.";
                     label.style.color = "#047857";
                 }
             });

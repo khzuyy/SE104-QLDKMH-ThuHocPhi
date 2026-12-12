@@ -1,0 +1,373 @@
+@model QLDKMH.Web.Models.TaiKhoanPageViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    var currentUsername = User.Identity?.Name ?? string.Empty;
+}
+
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Quản lý tài khoản &amp; phân quyền</h1>
+        <p class="uit-page-subtitle">Cấp tài khoản người dùng, khóa/mở khóa truy cập và phân quyền theo vai trò</p>
+    </div>
+    <button type="button" class="uit-btn-primary" onclick="openCreateTkModal()">
+        <i class="bi bi-person-plus" aria-hidden="true"></i> Tạo tài khoản
+    </button>
+</div>
+
+<ul class="nav nav-tabs mb-3" id="tkTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-semibold" id="accounts-tab" data-bs-toggle="tab" data-bs-target="#accountsPane" type="button" role="tab">
+            Danh sách tài khoản (@Model.DanhSachTaiKhoan.Count)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" id="roles-tab" data-bs-toggle="tab" data-bs-target="#rolesPane" type="button" role="tab">
+            Phân quyền theo vai trò
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- TAB 1: Danh sách tài khoản -->
+    <div class="tab-pane fade show active" id="accountsPane" role="tabpanel" aria-labelledby="accounts-tab">
+        <div class="uit-card">
+            <form method="get" asp-controller="TaiKhoan" asp-action="QuanLyTaiKhoan" class="uit-filter-bar">
+                <div class="flex-grow-1" style="min-width: 220px;">
+                    <label for="tkKw" class="visually-hidden">Tìm kiếm tài khoản</label>
+                    <input id="tkKw" name="kw" value="@Model.Keyword" class="form-control" placeholder="Tìm theo tên đăng nhập, họ tên hoặc MSSV..." />
+                </div>
+                <div style="min-width: 200px;">
+                    <label for="tkRoleFilter" class="visually-hidden">Lọc theo vai trò</label>
+                    <select id="tkRoleFilter" name="maVaiTro" class="form-select">
+                        <option value="">Tất cả vai trò</option>
+                        @foreach (var r in Model.VaiTros)
+                        {
+                            <option value="@r.MaVaiTro" selected="@(Model.MaVaiTro == r.MaVaiTro)">@r.TenVaiTro</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="uit-btn-outline">
+                    <i class="bi bi-search" aria-hidden="true"></i> Lọc
+                </button>
+            </form>
+
+            <div class="table-responsive">
+                <table class="uit-table">
+                    <thead>
+                        <tr>
+                            <th>Tên đăng nhập</th>
+                            <th>Họ và tên</th>
+                            <th>Vai trò</th>
+                            <th>MSSV liên kết</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var tk in Model.DanhSachTaiKhoan)
+                        {
+                            var isSelf = string.Equals(tk.TenDangNhap, currentUsername, StringComparison.OrdinalIgnoreCase);
+                            <tr>
+                                <td class="fw-bold" style="color: var(--uit-navy);">@tk.TenDangNhap</td>
+                                <td class="fw-medium">@tk.HoTen</td>
+                                <td><span class="uit-pill uit-pill-blue">@(tk.TenVaiTro ?? tk.MaVaiTro)</span></td>
+                                <td>@(string.IsNullOrWhiteSpace(tk.MSSV) ? "—" : tk.MSSV)</td>
+                                <td>
+                                    <span class="uit-pill @(tk.TrangThai ? "uit-pill-green" : "uit-pill-red")">
+                                        @(tk.TrangThai ? "Hoạt động" : "Đã khóa")
+                                    </span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick="openResetPwModal('@tk.TenDangNhap')">
+                                        <i class="bi bi-key" aria-hidden="true"></i> Đặt mật khẩu
+                                    </button>
+                                    @if (!isSelf)
+                                    {
+                                        <button type="button" class="btn btn-sm @(tk.TrangThai ? "btn-outline-danger" : "btn-outline-success")"
+                                                onclick="toggleLockAccount('@tk.TenDangNhap', @(!tk.TrangThai ? "true" : "false"))">
+                                            <i class="bi @(tk.TrangThai ? "bi-lock" : "bi-unlock")" aria-hidden="true"></i>
+                                            @(tk.TrangThai ? "Khóa" : "Mở khóa")
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: Phân quyền theo vai trò -->
+    <div class="tab-pane fade" id="rolesPane" role="tabpanel" aria-labelledby="roles-tab">
+        <div class="row g-3">
+            <div class="col-lg-4">
+                <div class="uit-card h-100">
+                    <h2 class="uit-card-title mb-3">Chọn vai trò</h2>
+                    <div class="list-group">
+                        @foreach (var r in Model.VaiTros)
+                        {
+                            <button type="button" class="list-group-item list-group-item-action role-select-btn @(r.MaVaiTro == "DAOTAO" ? "active" : "")"
+                                    data-role="@r.MaVaiTro" onclick="selectRoleForMatrix('@r.MaVaiTro', this)">
+                                <div class="fw-bold">@r.TenVaiTro</div>
+                                <div class="small opacity-75">@r.MoTaQuyen</div>
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="uit-card h-100">
+                    <form id="matrixForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="matrixRoleInput" name="maVaiTro" value="DAOTAO" />
+
+                        <div class="uit-card-header">
+                            <div>
+                                <h2 id="matrixTitle" class="uit-card-title">Quyền truy cập của vai trò: DAOTAO</h2>
+                                <div class="small" style="color: var(--uit-muted);">Trang chủ và Đổi mật khẩu luôn được bật mặc định cho mọi tài khoản.</div>
+                            </div>
+                            <button type="submit" id="saveMatrixBtn" class="uit-btn-primary">Lưu phân quyền</button>
+                        </div>
+
+                        <div class="row g-2">
+                            @foreach (var scr in Model.ManHinhKhaDung)
+                            {
+                                var isCore = scr.MaManHinh == "vTrangChu" || scr.MaManHinh == "vDoiMatKhau";
+                                <div class="col-md-6">
+                                    <label class="d-flex align-items-center gap-2 p-2 rounded border bg-light-subtle" style="cursor: pointer; border-color: var(--uit-border) !important;">
+                                        <input type="checkbox" class="form-check-input m-0 matrix-cb" name="dsManHinh" value="@scr.MaManHinh" @(isCore ? "data-core=true" : null) />
+                                        <div>
+                                            <div class="small fw-semibold" style="color: var(--uit-navy);">@scr.TenHienThi</div>
+                                            <div style="font-size: 11.5px; color: var(--uit-muted);">@scr.Nhom</div>
+                                        </div>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tạo tài khoản mới -->
+<div class="modal fade" id="tkModal" tabindex="-1" aria-labelledby="tkModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form id="tkForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-bottom">
+                    <h5 id="tkModalTitle" class="modal-title fw-bold" style="color: var(--uit-navy);">Tạo tài khoản mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="tkFormError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label for="tkRole" class="form-label">Vai trò</label>
+                        <select id="tkRole" name="MaVaiTro" class="form-select" required>
+                            @foreach (var r in Model.VaiTros)
+                            {
+                                <option value="@r.MaVaiTro">@r.TenVaiTro</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div id="tkSvGroup" class="mb-3 d-none">
+                        <label for="tkMssvSelect" class="form-label">Chọn sinh viên chưa có tài khoản</label>
+                        <select id="tkMssvSelect" name="MSSV" class="form-select">
+                            <option value="">-- Chọn sinh viên --</option>
+                            @foreach (var sv in Model.SinhVienChuaCoTK)
+                            {
+                                <option value="@sv.MSSV" data-hoten="@sv.HoTen">@sv.MSSV — @sv.HoTen</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tkUsername" class="form-label">Tên đăng nhập</label>
+                        <input id="tkUsername" name="TenDangNhap" class="form-control" maxlength="50" required placeholder="VD: giaovu02 hoặc MSSV" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tkHoTen" class="form-label">Họ và tên</label>
+                        <input id="tkHoTen" name="HoTen" class="form-control" maxlength="100" required placeholder="Nhập họ tên người dùng" />
+                    </div>
+
+                    <div class="mb-1">
+                        <label for="tkPassword" class="form-label">Mật khẩu khởi tạo (tối thiểu 8 ký tự)</label>
+                        <input id="tkPassword" name="matKhau" type="password" class="form-control" minlength="8" required />
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" id="tkSaveBtn" class="uit-btn-primary">Tạo tài khoản</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Đặt lại mật khẩu -->
+<div class="modal fade" id="resetPwModal" tabindex="-1" aria-labelledby="resetPwTitle" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form id="resetPwForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="resetPwUser" name="tenDangNhap" />
+                <div class="modal-header border-bottom">
+                    <h6 id="resetPwTitle" class="modal-title fw-bold" style="color: var(--uit-navy);">Đặt lại mật khẩu</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="resetPwErr" class="alert alert-danger py-2 small d-none" role="alert"></div>
+                    <div class="small mb-2" style="color: var(--uit-muted);">Tài khoản: <strong id="resetPwLabel"></strong></div>
+                    <label for="resetPwInput" class="form-label">Mật khẩu mới</label>
+                    <input id="resetPwInput" name="matKhauMoi" type="password" class="form-control" minlength="8" required placeholder="Tối thiểu 8 ký tự" />
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="uit-btn-primary">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const ROLE_MATRIX = @Html.Raw(JsonSerializer.Serialize(Model.MaTranQuyen, jsonOpts));
+        const tkModal = new bootstrap.Modal(document.getElementById("tkModal"));
+        const resetPwModal = new bootstrap.Modal(document.getElementById("resetPwModal"));
+
+        function selectRoleForMatrix(role, btn) {
+            document.querySelectorAll(".role-select-btn").forEach(b => b.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+            document.getElementById("matrixRoleInput").value = role;
+            document.getElementById("matrixTitle").textContent = "Quyền truy cập của vai trò: " + role;
+
+            const allowed = ROLE_MATRIX[role] || [];
+            document.querySelectorAll(".matrix-cb").forEach(cb => {
+                const isCore = cb.getAttribute("data-core") === "true";
+                const isAdminSelf = role === "ADMIN" && cb.value === "vQuanLyTaiKhoan";
+                cb.checked = isCore || isAdminSelf || allowed.includes(cb.value);
+                cb.disabled = isCore || isAdminSelf;
+            });
+        }
+        selectRoleForMatrix("DAOTAO", document.querySelector('.role-select-btn[data-role="DAOTAO"]'));
+
+        document.getElementById("matrixForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const fd = new FormData(this);
+            // Đảm bảo các checkbox disabled (core) vẫn được gửi lên
+            document.querySelectorAll(".matrix-cb:disabled:checked").forEach(cb => fd.append("dsManHinh", cb.value));
+            const btn = document.getElementById("saveMatrixBtn");
+            btn.disabled = true;
+            try {
+                const resp = await fetch("@Url.Action("LuuPhanQuyen", "TaiKhoan")", { method: "POST", body: fd });
+                const res = await resp.json();
+                if (res.success) {
+                    const role = document.getElementById("matrixRoleInput").value;
+                    ROLE_MATRIX[role] = fd.getAll("dsManHinh");
+                    showUitToast(res.message, "success");
+                } else {
+                    showUitToast(res.message || "Không thể lưu phân quyền.", "danger");
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        function updateRoleFields() {
+            const isSv = document.getElementById("tkRole").value === "SINHVIEN";
+            document.getElementById("tkSvGroup").classList.toggle("d-none", !isSv);
+            document.getElementById("tkMssvSelect").required = isSv;
+            if (!isSv) document.getElementById("tkMssvSelect").value = "";
+        }
+
+        document.getElementById("tkRole").addEventListener("change", updateRoleFields);
+        document.getElementById("tkMssvSelect").addEventListener("change", function () {
+            const opt = this.options[this.selectedIndex];
+            const mssv = this.value;
+            const hoTen = opt?.getAttribute("data-hoten") || "";
+            if (mssv) {
+                document.getElementById("tkUsername").value = mssv;
+                document.getElementById("tkHoTen").value = hoTen;
+            }
+        });
+
+        function openCreateTkModal() {
+            document.getElementById("tkFormError").classList.add("d-none");
+            document.getElementById("tkForm").reset();
+            updateRoleFields();
+            tkModal.show();
+        }
+
+        document.getElementById("tkForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const errEl = document.getElementById("tkFormError");
+            errEl.classList.add("d-none");
+            const btn = document.getElementById("tkSaveBtn");
+            btn.disabled = true;
+            try {
+                const resp = await fetch("@Url.Action("ThemTaiKhoan", "TaiKhoan")", { method: "POST", body: new FormData(this) });
+                const res = await resp.json();
+                if (res.success) {
+                    tkModal.hide();
+                    showUitToast(res.message, "success");
+                    setTimeout(() => location.reload(), 650);
+                } else {
+                    errEl.textContent = res.message || "Không thể tạo tài khoản.";
+                    errEl.classList.remove("d-none");
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        async function toggleLockAccount(username, enable) {
+            const token = document.querySelector('#tkForm input[name="__RequestVerificationToken"]').value;
+            const fd = new FormData();
+            fd.append("__RequestVerificationToken", token);
+            fd.append("tenDangNhap", username);
+            fd.append("trangThai", enable ? "true" : "false");
+
+            const resp = await fetch("@Url.Action("KhoaMo", "TaiKhoan")", { method: "POST", body: fd });
+            const res = await resp.json();
+            if (res.success) {
+                showUitToast(res.message, "success");
+                setTimeout(() => location.reload(), 600);
+            } else {
+                showUitToast(res.message || "Không thể cập nhật trạng thái.", "danger");
+            }
+        }
+
+        function openResetPwModal(username) {
+            document.getElementById("resetPwErr").classList.add("d-none");
+            document.getElementById("resetPwUser").value = username;
+            document.getElementById("resetPwLabel").textContent = username;
+            document.getElementById("resetPwInput").value = "";
+            resetPwModal.show();
+        }
+
+        document.getElementById("resetPwForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const errEl = document.getElementById("resetPwErr");
+            errEl.classList.add("d-none");
+            const resp = await fetch("@Url.Action("DatLaiMatKhau", "TaiKhoan")", { method: "POST", body: new FormData(this) });
+            const res = await resp.json();
+            if (res.success) {
+                resetPwModal.hide();
+                showUitToast(res.message, "success");
+            } else {
+                errEl.textContent = res.message || "Không thể đặt lại mật khẩu.";
+                errEl.classList.remove("d-none");
+            }
+        });
+    </script>
+}

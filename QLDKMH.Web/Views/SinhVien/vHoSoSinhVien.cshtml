@@ -1,0 +1,375 @@
+@model QLDKMH.Web.Models.SinhVienPageViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Hồ sơ sinh viên";
+    var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+}
+
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Hồ sơ sinh viên</h1>
+        <p class="uit-page-subtitle">Quản lý thông tin lý lịch, quê quán và chế độ miễn giảm học phí (@Model.DanhSach.Count sinh viên)</p>
+    </div>
+    <button type="button" class="uit-btn-primary" onclick="openCreateSvModal()">
+        <i class="bi bi-person-plus" aria-hidden="true"></i> Thêm sinh viên
+    </button>
+</div>
+
+<div class="uit-card">
+    <form method="get" asp-controller="SinhVien" asp-action="Index" class="uit-filter-bar">
+        <div class="flex-grow-1" style="min-width: 220px;">
+            <label for="kwInput" class="visually-hidden">Tìm theo MSSV hoặc họ tên</label>
+            <input id="kwInput" name="kw" value="@Model.Keyword" class="form-control" placeholder="Tìm theo MSSV hoặc họ tên..." />
+        </div>
+        <div style="min-width: 200px;">
+            <label for="filterNganh" class="visually-hidden">Lọc theo ngành</label>
+            <select id="filterNganh" name="maNganh" class="form-select">
+                <option value="">Tất cả ngành học</option>
+                @foreach (var n in Model.Nganhs)
+                {
+                    <option value="@n.MaNganh" selected="@(Model.MaNganh == n.MaNganh)">@n.TenNganh</option>
+                }
+            </select>
+        </div>
+        <div style="min-width: 200px;">
+            <label for="filterDoiTuong" class="visually-hidden">Lọc theo đối tượng</label>
+            <select id="filterDoiTuong" name="maDoiTuong" class="form-select">
+                <option value="">Tất cả đối tượng</option>
+                @foreach (var dt in Model.DoiTuongs)
+                {
+                    <option value="@dt.MaDoiTuong" selected="@(Model.MaDoiTuong == dt.MaDoiTuong)">@dt.TenDoiTuong (@((dt.TiLeGiamHocPhi * 100m).ToString("0"))%)</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="uit-btn-outline">
+            <i class="bi bi-search" aria-hidden="true"></i> Lọc
+        </button>
+        @if (!string.IsNullOrWhiteSpace(Model.Keyword) || !string.IsNullOrWhiteSpace(Model.MaNganh) || !string.IsNullOrWhiteSpace(Model.MaDoiTuong))
+        {
+            <a asp-controller="SinhVien" asp-action="Index" class="uit-btn-outline">Đặt lại</a>
+        }
+    </form>
+
+    @if (Model.DanhSach.Count == 0)
+    {
+        <div class="text-center py-5" style="color: var(--uit-muted);">
+            Không tìm thấy sinh viên nào phù hợp với điều kiện lọc.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="uit-table">
+                <thead>
+                    <tr>
+                        <th>MSSV</th>
+                        <th>Họ và tên</th>
+                        <th>Ngày sinh</th>
+                        <th>Giới tính</th>
+                        <th>Quê quán</th>
+                        <th>Ngành học</th>
+                        <th>Đối tượng ưu tiên</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sv in Model.DanhSach)
+                    {
+                        var giamPct = (sv.TiLeGiamHocPhi * 100m).ToString("0");
+                        <tr>
+                            <td class="fw-bold" style="color: var(--uit-navy);">@sv.MSSV</td>
+                            <td>
+                                <div class="fw-semibold">@sv.HoTen</div>
+                                @if (!string.IsNullOrWhiteSpace(sv.DiaChi))
+                                {
+                                    <div style="font-size: 12px; color: var(--uit-muted);">@sv.DiaChi</div>
+                                }
+                            </td>
+                            <td>@sv.NgaySinh.ToString("dd/MM/yyyy")</td>
+                            <td>@sv.GioiTinh</td>
+                            <td>
+                                <div>@sv.TenHuyen, @sv.TenTinh</div>
+                                @if (sv.VungSauVungXa)
+                                {
+                                    <span class="uit-pill uit-pill-blue mt-1">Vùng sâu / vùng xa</span>
+                                }
+                            </td>
+                            <td>
+                                <div>@sv.TenNganh</div>
+                                <div style="font-size: 12px; color: var(--uit-muted);">@sv.TenKhoa</div>
+                            </td>
+                            <td>
+                                <span class="uit-pill @(sv.TiLeGiamHocPhi > 0 ? "uit-pill-green" : "uit-pill-neutral")">
+                                    @sv.TenDoiTuong (-@giamPct%)
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick='openEditSvModal(@Html.Raw(JsonSerializer.Serialize(sv, jsonOpts)))'>
+                                    <i class="bi bi-pencil" aria-hidden="true"></i> Sửa
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteSinhVien('@sv.MSSV', '@sv.HoTen.Replace("'", "\\'")')">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Xóa
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Modal Thêm / Cập nhật Sinh viên -->
+<div class="modal fade" id="svModal" tabindex="-1" aria-labelledby="svModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form id="svForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="svIsEdit" name="isEdit" value="false" />
+                <div class="modal-header border-bottom">
+                    <h5 id="svModalTitle" class="modal-title fw-bold" style="color: var(--uit-navy);">Thêm sinh viên mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="svFormError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="svMssv" class="form-label">Mã số sinh viên</label>
+                            <input id="svMssv" name="MSSV" class="form-control" maxlength="10" required placeholder="VD: 24520999" />
+                        </div>
+                        <div class="col-md-5">
+                            <label for="svHoTen" class="form-label">Họ và tên</label>
+                            <input id="svHoTen" name="HoTen" class="form-control" maxlength="100" required placeholder="Nhập họ tên đầy đủ" />
+                        </div>
+                        <div class="col-md-3">
+                            <label for="svGioiTinh" class="form-label">Giới tính</label>
+                            <select id="svGioiTinh" name="GioiTinh" class="form-select">
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="svNgaySinh" class="form-label">Ngày sinh</label>
+                            <input id="svNgaySinh" name="NgaySinh" type="date" class="form-control" required />
+                            <div id="svAgeHint" class="small mt-1" style="color: var(--uit-muted);">Quy định tuổi: @Model.MinTuoi–@Model.MaxTuoi tuổi.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="svTinh" class="form-label">Tỉnh / Thành phố</label>
+                            <select id="svTinh" class="form-select">
+                                @foreach (var t in Model.Tinhs)
+                                {
+                                    <option value="@t.MaTinh">@t.TenTinh</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="svHuyen" class="form-label">Quận / Huyện</label>
+                            <select id="svHuyen" name="MaHuyen" class="form-select" required></select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="svKhoa" class="form-label">Khoa</label>
+                            <select id="svKhoa" class="form-select">
+                                @foreach (var k in Model.Khoas)
+                                {
+                                    <option value="@k.MaKhoa">@k.TenKhoa</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="svNganh" class="form-label">Ngành học</label>
+                            <select id="svNganh" name="MaNganh" class="form-select" required></select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="svDoiTuong" class="form-label">Đối tượng ưu tiên</label>
+                            <select id="svDoiTuong" name="MaDoiTuong" class="form-select" required>
+                                @foreach (var dt in Model.DoiTuongs)
+                                {
+                                    <option value="@dt.MaDoiTuong" data-rate="@dt.TiLeGiamHocPhi">@dt.TenDoiTuong (@((dt.TiLeGiamHocPhi * 100m).ToString("0"))%)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="svDiaChi" class="form-label">Địa chỉ liên hệ</label>
+                            <input id="svDiaChi" name="DiaChi" class="form-control" maxlength="200" placeholder="Số nhà, đường, phường/xã..." />
+                        </div>
+
+                        <div class="col-12">
+                            <div id="svPriorityNote" class="uit-callout d-none"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" id="svSaveBtn" class="uit-btn-primary">Lưu hồ sơ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const ALL_HUYENS = @Html.Raw(JsonSerializer.Serialize(Model.Huyens, jsonOpts));
+        const ALL_NGANHS = @Html.Raw(JsonSerializer.Serialize(Model.Nganhs, jsonOpts));
+        const MIN_AGE = @Model.MinTuoi;
+        const MAX_AGE = @Model.MaxTuoi;
+
+        const svModalEl = document.getElementById("svModal");
+        const svModal = new bootstrap.Modal(svModalEl);
+
+        function populateHuyen(maTinh, selectedMaHuyen) {
+            const sel = document.getElementById("svHuyen");
+            const filtered = ALL_HUYENS.filter(h => h.maTinh === maTinh);
+            sel.innerHTML = filtered.map(h => {
+                const tag = h.vungSauVungXa ? " (Vùng sâu/xa)" : "";
+                return `<option value="${h.maHuyen}" data-vsvx="${h.vungSauVungXa}">${h.tenHuyen}${tag}</option>`;
+            }).join("");
+            if (selectedMaHuyen) sel.value = selectedMaHuyen;
+            updatePriorityNote();
+        }
+
+        function populateNganh(maKhoa, selectedMaNganh) {
+            const sel = document.getElementById("svNganh");
+            const filtered = ALL_NGANHS.filter(n => n.maKhoa === maKhoa);
+            sel.innerHTML = filtered.map(n => `<option value="${n.maNganh}">${n.tenNganh}</option>`).join("");
+            if (selectedMaNganh) sel.value = selectedMaNganh;
+        }
+
+        function updatePriorityNote() {
+            const hSel = document.getElementById("svHuyen");
+            const dtSel = document.getElementById("svDoiTuong");
+            const note = document.getElementById("svPriorityNote");
+            const optH = hSel.options[hSel.selectedIndex];
+            const optDt = dtSel.options[dtSel.selectedIndex];
+            const isVsvx = optH && optH.getAttribute("data-vsvx") === "true";
+            const rate = optDt ? parseFloat(optDt.getAttribute("data-rate") || "0") : 0;
+
+            if (isVsvx && rate < 0.30) {
+                note.textContent = "Huyện quê quán thuộc diện Vùng sâu/vùng xa — khi lưu, hệ thống sẽ tự động áp dụng mức miễn giảm 30%.";
+                note.classList.remove("d-none");
+            } else {
+                note.classList.add("d-none");
+            }
+        }
+
+        function updateAgeHint() {
+            const val = document.getElementById("svNgaySinh").value;
+            const hint = document.getElementById("svAgeHint");
+            if (!val) {
+                hint.textContent = `Quy định tuổi: ${MIN_AGE}–${MAX_AGE} tuổi.`;
+                hint.style.color = "var(--uit-muted)";
+                return;
+            }
+            const dob = new Date(val);
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const m = today.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+
+            if (age >= MIN_AGE && age <= MAX_AGE) {
+                hint.textContent = `${age} tuổi — Hợp lệ (${MIN_AGE}–${MAX_AGE} tuổi).`;
+                hint.style.color = "var(--uit-green-text)";
+            } else {
+                hint.textContent = `${age} tuổi — Ngoài quy định (${MIN_AGE}–${MAX_AGE} tuổi).`;
+                hint.style.color = "var(--uit-red)";
+            }
+        }
+
+        document.getElementById("svTinh").addEventListener("change", e => populateHuyen(e.target.value));
+        document.getElementById("svKhoa").addEventListener("change", e => populateNganh(e.target.value));
+        document.getElementById("svHuyen").addEventListener("change", updatePriorityNote);
+        document.getElementById("svDoiTuong").addEventListener("change", updatePriorityNote);
+        document.getElementById("svNgaySinh").addEventListener("input", updateAgeHint);
+
+        function openCreateSvModal() {
+            document.getElementById("svFormError").classList.add("d-none");
+            document.getElementById("svModalTitle").textContent = "Thêm sinh viên mới";
+            document.getElementById("svIsEdit").value = "false";
+            const mssvEl = document.getElementById("svMssv");
+            mssvEl.readOnly = false;
+            mssvEl.classList.remove("bg-light");
+            mssvEl.value = "";
+            document.getElementById("svHoTen").value = "";
+            document.getElementById("svGioiTinh").value = "Nam";
+            document.getElementById("svNgaySinh").value = "2006-05-15";
+            document.getElementById("svDiaChi").value = "";
+            document.getElementById("svDoiTuong").value = "KUT";
+            populateHuyen(document.getElementById("svTinh").value);
+            populateNganh(document.getElementById("svKhoa").value);
+            updateAgeHint();
+            svModal.show();
+        }
+
+        function openEditSvModal(sv) {
+            document.getElementById("svFormError").classList.add("d-none");
+            document.getElementById("svModalTitle").textContent = "Cập nhật hồ sơ sinh viên";
+            document.getElementById("svIsEdit").value = "true";
+            const mssvEl = document.getElementById("svMssv");
+            mssvEl.value = sv.mssv;
+            mssvEl.readOnly = true;
+            mssvEl.classList.add("bg-light");
+            document.getElementById("svHoTen").value = sv.hoTen;
+            document.getElementById("svGioiTinh").value = sv.gioiTinh;
+            document.getElementById("svNgaySinh").value = (sv.ngaySinh || "").substring(0, 10);
+            document.getElementById("svDiaChi").value = sv.diaChi || "";
+            if (sv.maTinh) document.getElementById("svTinh").value = sv.maTinh;
+            populateHuyen(document.getElementById("svTinh").value, sv.maHuyen);
+            if (sv.maKhoa) document.getElementById("svKhoa").value = sv.maKhoa;
+            populateNganh(document.getElementById("svKhoa").value, sv.maNganh);
+            document.getElementById("svDoiTuong").value = sv.maDoiTuong;
+            updatePriorityNote();
+            updateAgeHint();
+            svModal.show();
+        }
+
+        document.getElementById("svForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const errEl = document.getElementById("svFormError");
+            errEl.classList.add("d-none");
+            const btn = document.getElementById("svSaveBtn");
+            btn.disabled = true;
+            try {
+                const resp = await fetch("@Url.Action("LuuHoSo", "SinhVien")", {
+                    method: "POST",
+                    body: new FormData(this)
+                });
+                const res = await resp.json();
+                if (res.success) {
+                    svModal.hide();
+                    showUitToast(res.message, "success");
+                    setTimeout(() => location.reload(), 650);
+                } else {
+                    errEl.textContent = res.message || "Không thể lưu hồ sơ.";
+                    errEl.classList.remove("d-none");
+                }
+            } catch {
+                errEl.textContent = "Lỗi kết nối máy chủ.";
+                errEl.classList.remove("d-none");
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        function deleteSinhVien(mssv, hoTen) {
+            confirmUitDelete(`Bạn có chắc chắn muốn xóa hồ sơ sinh viên ${hoTen} (${mssv})?`, async function () {
+                const token = document.querySelector('#svForm input[name="__RequestVerificationToken"]').value;
+                const fd = new FormData();
+                fd.append("__RequestVerificationToken", token);
+                fd.append("mssv", mssv);
+
+                const resp = await fetch("@Url.Action("XoaHoSo", "SinhVien")", { method: "POST", body: fd });
+                const res = await resp.json();
+                if (res.success) {
+                    showUitToast(res.message, "success");
+                    setTimeout(() => location.reload(), 600);
+                } else {
+                    showUitToast(res.message || "Không thể xóa sinh viên.", "danger");
+                }
+            });
+        }
+    </script>
+}

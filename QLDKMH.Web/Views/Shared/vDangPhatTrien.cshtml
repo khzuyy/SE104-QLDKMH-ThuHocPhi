@@ -2,31 +2,22 @@
 
 <div class="uit-page-header">
     <div>
-        <h1 class="uit-page-title">@Model.TenChucNang (@Model.MaManHinh)</h1>
+        <h1 class="uit-page-title">@Model.TenChucNang</h1>
         <p class="uit-page-subtitle">@Model.MoTa</p>
     </div>
     <a asp-controller="Home" asp-action="Index" class="uit-btn-outline">
-        <i class="bi bi-arrow-left" aria-hidden="true"></i> Về Bảng điều khiển
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Về Trang chủ
     </a>
 </div>
 
-<div class="uit-card" style="max-width: 780px;">
+<div class="uit-card" style="max-width: 680px;">
     <div class="uit-card-header">
-        <h2 class="uit-card-title">Trạng thái triển khai phân hệ</h2>
-        <div class="d-flex flex-wrap gap-2">
-            <span class="uit-pill uit-pill-blue">@Model.MaUseCase</span>
-            <span class="uit-pill uit-pill-neutral">@Model.MaManHinh</span>
-            <span class="uit-pill uit-pill-green">RBAC &amp; 3-Tier Ready</span>
-        </div>
+        <h2 class="uit-card-title">Chức năng đang được hoàn thiện</h2>
+        <span class="uit-pill uit-pill-blue">Đang phát triển</span>
     </div>
 
-    <div class="uit-callout mb-4">
-        <strong>Biểu mẫu &amp; Quy định áp dụng:</strong> @Model.BieuMauQuyDinh
-    </div>
-
-    <p class="small mb-4" style="color: var(--uit-muted);">
-        Tầng giao diện chung, xác thực phiên và bộ lọc phân quyền <code>[RequireScreen("@Model.MaManHinh")]</code> đã hoạt động ổn định.
-        Chức năng chi tiết của màn hình này sẽ được hiện thực đầy đủ ở các đợt phát triển tiếp theo theo đúng đặc tả Chương 3.
+    <p class="mb-4" style="color: var(--uit-muted);">
+        Phân hệ <strong>@Model.TenChucNang</strong> đã sẵn sàng kết nối và phân quyền trên hệ thống. Giao diện thao tác chi tiết đang được hoàn thiện ở đợt tiếp theo.
     </p>
 
     <div class="d-flex gap-2">

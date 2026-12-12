@@ -1,0 +1,258 @@
+@model QLDKMH.Web.Models.ThamSoPageViewModel
+@{
+    ViewData["Title"] = "Cài đặt quy định";
+    var dkNgoai = Model.GetVal("AD_DKMonNgoaiCTH", "0") == "1";
+}
+
+<div class="uit-page-header">
+    <div>
+        <h1 class="uit-page-title">Cài đặt quy định &amp; tham số</h1>
+        <p class="uit-page-subtitle">Điều chỉnh các quy định học vụ, đơn giá tín chỉ, đối tượng ưu tiên và thời hạn thu học phí</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="uit-btn-outline" onclick="resetDefaults()">
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Khôi phục mặc định
+        </button>
+        <button type="submit" form="thamSoForm" id="saveThamSoBtn" class="uit-btn-primary">
+            <i class="bi bi-check2" aria-hidden="true"></i> Lưu cấu hình
+        </button>
+    </div>
+</div>
+
+<form id="thamSoForm">
+    @Html.AntiForgeryToken()
+
+    <div id="tsErrorBox" class="alert alert-danger py-2 small d-none mb-3" role="alert"></div>
+
+    <div class="row g-3">
+        <!-- Nhóm 1: Tuyển sinh & Lớp học -->
+        <div class="col-lg-6">
+            <section class="uit-card h-100">
+                <div class="uit-card-header">
+                    <h2 class="uit-card-title">Tuyển sinh &amp; Tổ chức lớp</h2>
+                    <span class="uit-pill uit-pill-blue">Học vụ</span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label for="ts_TuoiToiThieu" class="form-label">Tuổi nhập học tối thiểu</label>
+                        <div class="input-group">
+                            <input id="ts_TuoiToiThieu" name="ts_TuoiToiThieu" type="number" min="1" class="form-control uit-tabular" value="@Model.GetVal("TuoiToiThieu", "18")" required />
+                            <span class="input-group-text small">Tuổi</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="ts_TuoiToiDa" class="form-label">Tuổi nhập học tối đa</label>
+                        <div class="input-group">
+                            <input id="ts_TuoiToiDa" name="ts_TuoiToiDa" type="number" min="1" class="form-control uit-tabular" value="@Model.GetVal("TuoiToiDa", "25")" required />
+                            <span class="input-group-text small">Tuổi</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="ts_SiSoToiThieuMoLop" class="form-label">Sĩ số tối thiểu mở lớp</label>
+                        <div class="input-group">
+                            <input id="ts_SiSoToiThieuMoLop" name="ts_SiSoToiThieuMoLop" type="number" min="1" class="form-control uit-tabular" value="@Model.GetVal("SiSoToiThieuMoLop", "15")" required />
+                            <span class="input-group-text small">SV</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="ts_SiSoToiDaMacDinh" class="form-label">Sĩ số tối đa mặc định</label>
+                        <div class="input-group">
+                            <input id="ts_SiSoToiDaMacDinh" name="ts_SiSoToiDaMacDinh" type="number" min="1" class="form-control uit-tabular" value="@Model.GetVal("SiSoToiDaMacDinh", "80")" required />
+                            <span class="input-group-text small">SV</span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label for="ts_SoHocKyToiDaTrongNam" class="form-label">Số học kỳ tối đa trong năm học</label>
+                        <input id="ts_SoHocKyToiDaTrongNam" name="ts_SoHocKyToiDaTrongNam" type="number" min="1" max="4" class="form-control uit-tabular" value="@Model.GetVal("SoHocKyToiDaTrongNam", "3")" required />
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Nhóm 2: Đăng ký học phần & Đơn giá -->
+        <div class="col-lg-6">
+            <section class="uit-card h-100">
+                <div class="uit-card-header">
+                    <h2 class="uit-card-title">Đăng ký học phần &amp; Đơn giá</h2>
+                    <span class="uit-pill uit-pill-green">Tài chính</span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label for="ts_SoTCToiThieu" class="form-label">Số tín chỉ tối thiểu / kỳ</label>
+                        <div class="input-group">
+                            <input id="ts_SoTCToiThieu" name="ts_SoTCToiThieu" type="number" min="1" class="form-control uit-tabular" value="@Model.GetVal("SoTCToiThieu", "10")" required />
+                            <span class="input-group-text small">TC</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="ts_SoTCToiDa" class="form-label">Số tín chỉ tối đa / kỳ</label>
+                        <div class="input-group">
+                            <input id="ts_SoTCToiDa" name="ts_SoTCToiDa" type="number" min="1" class="form-control uit-tabular" value="@Model.GetVal("SoTCToiDa", "24")" required />
+                            <span class="input-group-text small">TC</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="ts_DonGiaTinChiLT" class="form-label">Đơn giá 1 tín chỉ Lý thuyết</label>
+                        <div class="input-group">
+                            <input id="ts_DonGiaTinChiLT" name="ts_DonGiaTinChiLT" type="number" min="1000" step="1000" class="form-control uit-tabular" value="@Model.GetVal("DonGiaTinChiLT", "27000")" required />
+                            <span class="input-group-text small">đ</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="ts_DonGiaTinChiTH" class="form-label">Đơn giá 1 tín chỉ Thực hành</label>
+                        <div class="input-group">
+                            <input id="ts_DonGiaTinChiTH" name="ts_DonGiaTinChiTH" type="number" min="1000" step="1000" class="form-control uit-tabular" value="@Model.GetVal("DonGiaTinChiTH", "37000")" required />
+                            <span class="input-group-text small">đ</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="ts_SoNgayChoPhepHuyMon" class="form-label">Thời hạn cho phép hủy môn</label>
+                        <div class="input-group">
+                            <input id="ts_SoNgayChoPhepHuyMon" name="ts_SoNgayChoPhepHuyMon" type="number" min="0" class="form-control uit-tabular" value="@Model.GetVal("SoNgayChoPhepHuyMon", "14")" required />
+                            <span class="input-group-text small">Ngày</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 d-flex align-items-end">
+                        <div class="form-check form-switch pb-2">
+                            <input class="form-check-input" type="checkbox" id="ts_AD_DKMonNgoaiCTH" name="ts_AD_DKMonNgoaiCTH" value="1" @(dkNgoai ? "checked" : null) />
+                            <label class="form-check-label small fw-semibold" for="ts_AD_DKMonNgoaiCTH">
+                                Cho phép đăng ký ngoài CTH
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Nhóm 3: Định mức tiết/TC & Đối tượng ưu tiên -->
+        <div class="col-lg-6">
+            <section class="uit-card h-100">
+                <div class="uit-card-header">
+                    <h2 class="uit-card-title">Định mức tiết học &amp; Miễn giảm</h2>
+                </div>
+
+                <div class="mb-3">
+                    <div class="small fw-bold mb-2" style="color: var(--uit-muted);">Định mức số tiết trên 1 tín chỉ</div>
+                    <div class="row g-2">
+                        @foreach (var lm in Model.LoaiMons)
+                        {
+                            <div class="col-sm-6">
+                                <label for="lm_@lm.MaLoaiMon" class="form-label">@lm.TenLoaiMon (@lm.MaLoaiMon)</label>
+                                <div class="input-group">
+                                    <input id="lm_@lm.MaLoaiMon" name="lm_@lm.MaLoaiMon" type="number" min="1" class="form-control uit-tabular" value="@lm.SoTietTrenMotTC" required />
+                                    <span class="input-group-text small">tiết/TC</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div>
+                    <div class="small fw-bold mb-2" style="color: var(--uit-muted);">Tỷ lệ miễn giảm học phí theo đối tượng</div>
+                    <div class="row g-2">
+                        @foreach (var dt in Model.DoiTuongs)
+                        {
+                            var pctVal = (dt.TiLeGiamHocPhi * 100m).ToString("0");
+                            <div class="col-sm-6">
+                                <label for="dt_@dt.MaDoiTuong" class="form-label">@dt.TenDoiTuong</label>
+                                <div class="input-group">
+                                    <input id="dt_@dt.MaDoiTuong" name="dt_@dt.MaDoiTuong" type="number" min="0" max="100" class="form-control uit-tabular" value="@pctVal" required />
+                                    <span class="input-group-text small">%</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Nhóm 4: Hạn đóng học phí theo học kỳ -->
+        <div class="col-lg-6">
+            <section class="uit-card h-100">
+                <div class="uit-card-header">
+                    <h2 class="uit-card-title">Hạn đóng học phí theo học kỳ</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="uit-table">
+                        <thead>
+                            <tr>
+                                <th>Học kỳ</th>
+                                <th>Thời gian học</th>
+                                <th>Hạn chót đóng học phí</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var hk in Model.HocKys)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold" style="color: var(--uit-navy);">@hk.TenHocKy</div>
+                                        <div style="font-size: 12px; color: var(--uit-muted);">@hk.NamHoc</div>
+                                    </td>
+                                    <td class="small">
+                                        @hk.NgayBatDau.ToString("dd/MM/yyyy") – @hk.NgayKetThuc.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td>
+                                        <label for="hk_@hk.MaHocKy" class="visually-hidden">Hạn đóng học phí @hk.TenHocKy</label>
+                                        <input id="hk_@hk.MaHocKy" name="hk_@hk.MaHocKy" type="date" class="form-control form-control-sm uit-tabular" value="@hk.HanDongHocPhi.ToString("yyyy-MM-dd")" required />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        document.getElementById("thamSoForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const errBox = document.getElementById("tsErrorBox");
+            errBox.classList.add("d-none");
+            const btn = document.getElementById("saveThamSoBtn");
+            btn.disabled = true;
+
+            try {
+                const resp = await fetch("@Url.Action("LuuThamSo", "ThamSo")", {
+                    method: "POST",
+                    body: new FormData(this)
+                });
+                const res = await resp.json();
+                if (res.success) {
+                    showUitToast(res.message, "success");
+                    setTimeout(() => location.reload(), 650);
+                } else {
+                    errBox.textContent = res.message || "Không thể lưu cấu hình.";
+                    errBox.classList.remove("d-none");
+                }
+            } catch {
+                errBox.textContent = "Lỗi kết nối máy chủ.";
+                errBox.classList.remove("d-none");
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        function resetDefaults() {
+            confirmUitDelete("Bạn có chắc chắn muốn khôi phục toàn bộ quy định về giá trị mặc định ban đầu?", async function () {
+                const token = document.querySelector('#thamSoForm input[name="__RequestVerificationToken"]').value;
+                const fd = new FormData();
+                fd.append("__RequestVerificationToken", token);
+
+                const resp = await fetch("@Url.Action("KhoiPhucMacDinh", "ThamSo")", { method: "POST", body: fd });
+                const res = await resp.json();
+                if (res.success) {
+                    showUitToast(res.message, "success");
+                    setTimeout(() => location.reload(), 650);
+                } else {
+                    showUitToast(res.message || "Không thể khôi phục.", "danger");
+                }
+            });
+        }
+    </script>
+}

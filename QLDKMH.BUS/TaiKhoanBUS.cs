@@ -14,6 +14,7 @@ public sealed class TaiKhoanBUS
     private const int KeySize = 32;
 
     private readonly TaiKhoanDAL _taiKhoanDAL = new();
+    private readonly SinhVienDAL _sinhVienDAL = new();
 
     private TaiKhoanBUS() { }
 
@@ -158,6 +159,130 @@ public sealed class TaiKhoanBUS
 
     public List<PhanQuyenDTO> GetAllVaiTro() => _taiKhoanDAL.GetAllVaiTro();
 
-    public bool CapNhatPhanQuyenManHinh(string maVaiTro, IEnumerable<string> danhSachMaManHinh)
-        => _taiKhoanDAL.SavePhanQuyen(maVaiTro, danhSachMaManHinh);
+    public List<SinhVienDTO> GetSinhVienChuaCoTaiKhoan() => _taiKhoanDAL.GetSinhVienChuaCoTaiKhoan();
+
+    public bool ThemTaiKhoan(TaiKhoanDTO tk, string rawPassword, out string message)
+    {
+        tk.TenDangNhap = (tk.TenDangNhap ?? string.Empty).Trim();
+        tk.HoTen = (tk.HoTen ?? string.Empty).Trim();
+        tk.MaVaiTro = (tk.MaVaiTro ?? string.Empty).Trim().ToUpperInvariant();
+        tk.MSSV = string.IsNullOrWhiteSpace(tk.MSSV) ? null : tk.MSSV.Trim();
+
+        if (string.IsNullOrWhiteSpace(tk.TenDangNhap) || tk.TenDangNhap.Length > 50)
+        {
+            message = "Tên đăng nhập không được để trống và tối đa 50 ký tự.";
+            return false;
+        }
+        if (string.IsNullOrWhiteSpace(rawPassword) || rawPassword.Length < 8)
+        {
+            message = "Mật khẩu khởi tạo phải có ít nhất 8 ký tự.";
+            return false;
+        }
+        if (_taiKhoanDAL.GetByUsername(tk.TenDangNhap) != null)
+        {
+            message = $"Tên đăng nhập '{tk.TenDangNhap}' đã tồn tại.";
+            return false;
+        }
+
+        if (tk.MaVaiTro == "SINHVIEN")
+        {
+            if (string.IsNullOrWhiteSpace(tk.MSSV))
+            {
+                message = "Tài khoản vai trò Sinh viên bắt buộc liên kết với một MSSV.";
+                return false;
+            }
+            var sv = _sinhVienDAL.GetByMSSV(tk.MSSV);
+            if (sv == null)
+            {
+                message = $"Không tìm thấy hồ sơ sinh viên có MSSV '{tk.MSSV}'.";
+                return false;
+            }
+            if (_taiKhoanDAL.ExistsByMSSV(tk.MSSV))
+            {
+                message = $"Sinh viên {tk.MSSV} đã được cấp tài khoản trước đó.";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(tk.HoTen))
+                tk.HoTen = sv.HoTen;
+        }
+        else
+        {
+            tk.MSSV = null;
+            if (string.IsNullOrWhiteSpace(tk.HoTen))
+            {
+                message = "Họ tên người dùng không được để trống.";
+                return false;
+            }
+        }
+
+        tk.MatKhau = HashPassword(rawPassword);
+        var ok = _taiKhoanDAL.Insert(tk);
+        message = ok ? $"Đã tạo tài khoản '{tk.TenDangNhap}' ({tk.MaVaiTro})." : "Không thể tạo tài khoản.";
+        return ok;
+    }
+
+    public bool KhoaMoTaiKhoan(string targetUser, string currentUser, bool trangThai, out string message)
+    {
+        targetUser = (targetUser ?? string.Empty).Trim();
+        if (string.Equals(targetUser, currentUser, StringComparison.OrdinalIgnoreCase) && !trangThai)
+        {
+            message = "Không thể tự khóa tài khoản đang đăng nhập.";
+            return false;
+        }
+
+        if (_taiKhoanDAL.GetByUsername(targetUser) == null)
+        {
+            message = "Không tìm thấy tài khoản.";
+            return false;
+        }
+
+        var ok = _taiKhoanDAL.UpdateTrangThai(targetUser, trangThai);
+        message = ok
+            ? (trangThai ? $"Đã mở khóa tài khoản '{targetUser}'." : $"Đã khóa tài khoản '{targetUser}'.")
+            : "Không thể cập nhật trạng thái tài khoản.";
+        return ok;
+    }
+
+    public bool DatLaiMatKhau(string targetUser, string newPassword, out string message)
+    {
+        targetUser = (targetUser ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 8)
+        {
+            message = "Mật khẩu mới phải có ít nhất 8 ký tự.";
+            return false;
+        }
+        if (_taiKhoanDAL.GetByUsername(targetUser) == null)
+        {
+            message = "Không tìm thấy tài khoản.";
+            return false;
+        }
+
+        var ok = _taiKhoanDAL.UpdatePassword(targetUser, HashPassword(newPassword));
+        message = ok ? $"Đã đặt lại mật khẩu cho tài khoản '{targetUser}'." : "Không thể đặt lại mật khẩu.";
+        return ok;
+    }
+
+    public bool CapNhatPhanQuyenManHinh(string maVaiTro, IEnumerable<string> danhSachMaManHinh, out string message)
+    {
+        maVaiTro = (maVaiTro ?? string.Empty).Trim().ToUpperInvariant();
+        if (string.IsNullOrWhiteSpace(maVaiTro))
+        {
+            message = "Vai trò không hợp lệ.";
+            return false;
+        }
+
+        var normalized = new HashSet<string>(danhSachMaManHinh ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase)
+        {
+            "vDangNhap",
+            "vDoiMatKhau",
+            "vTrangChu"
+        };
+
+        if (maVaiTro == "ADMIN")
+            normalized.Add("vQuanLyTaiKhoan");
+
+        var ok = _taiKhoanDAL.SavePhanQuyen(maVaiTro, normalized);
+        message = ok ? $"Đã lưu cấu hình phân quyền cho vai trò {maVaiTro}." : "Không thể lưu phân quyền.";
+        return ok;
+    }
 }

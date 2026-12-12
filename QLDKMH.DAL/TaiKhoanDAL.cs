@@ -35,6 +35,29 @@ public class TaiKhoanDAL
         return list;
     }
 
+    public bool ExistsByMSSV(string mssv)
+    {
+        var cnt = Convert.ToInt32(_db.ExecuteScalar(
+            "SELECT COUNT(*) FROM dbo.TAIKHOAN WHERE MSSV = @MSSV",
+            new[] { new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = mssv } }) ?? 0);
+        return cnt > 0;
+    }
+
+    public List<SinhVienDTO> GetSinhVienChuaCoTaiKhoan()
+    {
+        const string sql = @"
+            SELECT sv.MSSV, sv.HoTen, sv.NgaySinh, sv.GioiTinh, sv.DiaChi, sv.MaHuyen, sv.MaDoiTuong, sv.MaNganh
+            FROM dbo.SINHVIEN sv
+            WHERE NOT EXISTS (SELECT 1 FROM dbo.TAIKHOAN tk WHERE tk.MSSV = sv.MSSV)
+            ORDER BY sv.MSSV";
+
+        var dt = _db.ExecuteQuery(sql);
+        var list = new List<SinhVienDTO>(dt.Rows.Count);
+        foreach (DataRow row in dt.Rows)
+            list.Add(new SinhVienDTO(row));
+        return list;
+    }
+
     public bool UpdatePassword(string tenDangNhap, string newHashedPassword)
     {
         const string sql = @"UPDATE dbo.TAIKHOAN SET MatKhau = @MatKhau WHERE TenDangNhap = @TenDangNhap";

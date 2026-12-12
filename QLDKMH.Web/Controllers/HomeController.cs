@@ -13,16 +13,15 @@ public class HomeController : Controller
     [RequireScreen("vTrangChu")]
     public IActionResult Index()
     {
-        ViewData["Title"] = "Bảng điều khiển Tổng quan Học vụ";
-        ViewData["ActiveScreen"] = "vTrangChu";
-        ViewData["BreadcrumbGroup"] = "Tổng quan";
-        ViewData["BreadcrumbTitle"] = "Bảng điều khiển";
-
         var maVaiTro = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
-        var mssv = string.Equals(maVaiTro, "SINHVIEN", StringComparison.OrdinalIgnoreCase)
-            ? User.FindFirstValue("MSSV")
-            : null;
+        var isSv = string.Equals(maVaiTro, "SINHVIEN", StringComparison.OrdinalIgnoreCase);
 
+        ViewData["Title"] = isSv ? "Tổng quan học tập" : "Tổng quan học vụ";
+        ViewData["ActiveScreen"] = "vTrangChu";
+        ViewData["BreadcrumbGroup"] = "Trang chủ";
+        ViewData["BreadcrumbTitle"] = "Tổng quan";
+
+        var mssv = isSv ? User.FindFirstValue("MSSV") : null;
         var kpi = BaoCaoBUS.Instance.GetDashboardKpi(mssv);
         return View("vTrangChu", kpi);
     }
