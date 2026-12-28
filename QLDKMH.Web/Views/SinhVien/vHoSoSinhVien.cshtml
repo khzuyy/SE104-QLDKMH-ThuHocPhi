@@ -287,7 +287,7 @@
             const isVsvx = !!optH && optH.getAttribute("data-vsvx") === "true";
             const boxes = [...document.querySelectorAll(".sv-dt")];
             // In a remote district the object is ticked and locked; elsewhere it shows what was declared.
-            boxes.filter(b => b.dataset.vungsau).forEach(b => { b.checked = isVsvx || b.dataset.khai === "1"; b.disabled = isVsvx; });
+            boxes.filter(b => b.dataset.vungsau).forEach(b => { b.checked = isVsvx; b.disabled = true; });
             const top = boxes.filter(b => b.checked).sort((a, b) => a.dataset.uutien - b.dataset.uutien)[0];
             const note = document.getElementById("svPriorityNote");
             note.textContent = top ? `Đối tượng được áp dụng khi lưu: ${top.dataset.ten}.` : "";

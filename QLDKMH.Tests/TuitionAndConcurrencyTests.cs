@@ -146,14 +146,19 @@ public class TuitionAndConcurrencyTests
             // Without overdue override -> requireOverride = true (HK1_2627 deadline is 2026-10-30 < 2026-12-12)
             var noOverrideOk = PhieuThuHPBUS.Instance.LapPhieuThu(
                 phieu.SoPhieuDK, 100000m, "Chuyển khoản", "Tài vụ", xacNhanDacCach: false,
-                out var requireOverride, out _, out _);
+                out var requireOverride, out _, out _, laAdmin: true);
             Assert.False(noOverrideOk);
             Assert.True(requireOverride);
+
+            // Late payment by a non-admin is refused even with a reason
+            Assert.False(PhieuThuHPBUS.Instance.LapPhieuThu(
+                phieu.SoPhieuDK, 200000m, "Chuyển khoản", "Tài vụ", xacNhanDacCach: true,
+                out _, out _, out _, lyDoDacCach: "Gia hạn theo đơn"));
 
             // With override -> succeeds and decrements SoTienConLai atomically
             var pay1 = PhieuThuHPBUS.Instance.LapPhieuThu(
                 phieu.SoPhieuDK, 200000m, "Chuyển khoản", "Tài vụ", xacNhanDacCach: true,
-                out _, out var receipt1, out var msg1, lyDoDacCach: "Gia hạn theo đơn");
+                out _, out var receipt1, out var msg1, lyDoDacCach: "Gia hạn theo đơn", laAdmin: true);
             Assert.True(pay1, msg1);
             Assert.NotNull(receipt1);
 

@@ -52,6 +52,11 @@ public class AcademicBusTests
             loaded = SinhVienBUS.Instance.GetByMSSV("TSV99008")!;
             Assert.Equal("KUT", loaded.MaDoiTuong);
             Assert.Equal(new[] { "KUT" }, loaded.DsDoiTuong);
+
+            // A district-based object cannot be declared by hand outside a remote district
+            sv.DsDoiTuong = new List<string> { "VSVX" };
+            Assert.True(SinhVienBUS.Instance.CapNhatSinhVien(sv, out msg), msg);
+            Assert.Equal("KUT", SinhVienBUS.Instance.GetByMSSV("TSV99008")!.MaDoiTuong);
         }
         finally
         {

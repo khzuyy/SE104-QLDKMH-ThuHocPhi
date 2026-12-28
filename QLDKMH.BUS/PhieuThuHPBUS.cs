@@ -30,7 +30,8 @@ public sealed class PhieuThuHPBUS
         out bool requireOverride,
         out PhieuThuHPDTO? createdReceipt,
         out string message,
-        string? lyDoDacCach = null)
+        string? lyDoDacCach = null,
+        bool laAdmin = false)
     {
         requireOverride = false;
         createdReceipt = null;
@@ -70,6 +71,12 @@ public sealed class PhieuThuHPBUS
         lyDoDacCach = (lyDoDacCach ?? string.Empty).Trim();
         if (lyDoDacCach.Length > 200) lyDoDacCach = lyDoDacCach[..200];
 
+        // QD6-MR: only an administrator may approve a late payment.
+        if (quaHan && !laAdmin)
+        {
+            message = $"Đã quá hạn đóng học phí của {phieu.TenHocKy} ({phieu.HanDongHocPhi:dd/MM/yyyy}). Chỉ Quản trị viên được thu đặc cách.";
+            return false;
+        }
         if (quaHan && (!xacNhanDacCach || lyDoDacCach.Length == 0))
         {
             requireOverride = true;

@@ -84,6 +84,12 @@ BEGIN
 END
 GO
 
+-- District-based objects are never declared by hand: older rows of them become derived.
+IF COL_LENGTH(N'dbo.SINHVIEN_DOITUONG', N'TuDong') IS NOT NULL AND COL_LENGTH(N'dbo.DOITUONG', N'TheoHuyenVungSau') IS NOT NULL
+    EXEC(N'UPDATE sd SET TuDong = 1 FROM dbo.SINHVIEN_DOITUONG sd
+           INNER JOIN dbo.DOITUONG d ON d.MaDoiTuong = sd.MaDoiTuong WHERE d.TheoHuyenVungSau = 1 AND sd.TuDong = 0');
+GO
+
 IF OBJECT_ID(N'dbo.CTBAOCAO') IS NOT NULL AND COL_LENGTH(N'dbo.CTBAOCAO', N'HoTen') IS NULL
 BEGIN
     ALTER TABLE dbo.CTBAOCAO ADD HoTen NVARCHAR(100) NULL, TenNganh NVARCHAR(100) NULL, TenDoiTuong NVARCHAR(100) NULL;

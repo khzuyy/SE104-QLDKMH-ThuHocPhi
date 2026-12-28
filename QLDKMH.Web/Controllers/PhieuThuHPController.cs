@@ -70,7 +70,8 @@ public class PhieuThuHPController : Controller
             out var requireOverride,
             out var receipt,
             out var msg,
-            lyDoDacCach);
+            lyDoDacCach,
+            User.IsInRole("ADMIN"));
 
         return Json(new
         {

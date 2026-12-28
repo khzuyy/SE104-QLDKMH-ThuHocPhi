@@ -67,6 +67,12 @@ public sealed class DanhMucBUS
             return false;
         }
 
+        if (laSua && dm.Bang == "DOITUONG" && (bool)values[Cot(dm, "TheoHuyenVungSau")] && _svDAL.CoKhaiBao((string)values[0]))
+        {
+            message = "Đối tượng đang được khai cho sinh viên nên không thể chuyển sang gán theo huyện.";
+            return false;
+        }
+
         try
         {
             var ok = laSua ? _dal.Update(dm, values) : _dal.Insert(dm, values);

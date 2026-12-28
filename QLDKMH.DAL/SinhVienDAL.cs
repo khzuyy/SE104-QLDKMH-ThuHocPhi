@@ -169,12 +169,7 @@ public class SinhVienDAL
                     return false;
             }
 
-            using (var del = new SqlCommand(@"
-                DELETE sd FROM dbo.SINHVIEN_DOITUONG sd
-                WHERE sd.MSSV = @MSSV AND NOT (sd.TuDong = 0
-                    AND EXISTS (SELECT 1 FROM dbo.DOITUONG d WHERE d.MaDoiTuong = sd.MaDoiTuong AND d.TheoHuyenVungSau = 1)
-                    AND EXISTS (SELECT 1 FROM dbo.SINHVIEN sv INNER JOIN dbo.HUYEN h ON h.MaHuyen = sv.MaHuyen
-                                WHERE sv.MSSV = sd.MSSV AND h.VungSauVungXa = 1))", conn, trans))
+            using (var del = new SqlCommand("DELETE FROM dbo.SINHVIEN_DOITUONG WHERE MSSV = @MSSV", conn, trans))
             {
                 del.Parameters.Add(new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = sv.MSSV });
                 del.ExecuteNonQuery();
@@ -234,6 +229,11 @@ public class SinhVienDAL
         foreach (DataRow r in dt.Rows) list.Add(new NganhDTO(r));
         return list;
     }
+
+    public bool CoKhaiBao(string maDoiTuong)
+        => Convert.ToInt32(_db.ExecuteScalar(
+            "SELECT COUNT(*) FROM dbo.SINHVIEN_DOITUONG WHERE MaDoiTuong = @Ma AND TuDong = 0",
+            new[] { new SqlParameter("@Ma", SqlDbType.VarChar, 10) { Value = maDoiTuong } })) > 0;
 
     public List<DoiTuongDTO> GetAllDoiTuong()
     {

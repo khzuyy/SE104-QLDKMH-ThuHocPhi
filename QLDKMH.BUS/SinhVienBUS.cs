@@ -98,6 +98,8 @@ public sealed class SinhVienBUS
             return false;
         }
         // Placeholder for the NOT NULL column; the DAL applies the highest priority object after saving.
+        // District-based objects follow the student's district only; they cannot be declared by hand.
+        sv.DsDoiTuong.RemoveAll(x => danhMuc.Any(d => d.TheoHuyenVungSau && string.Equals(d.MaDoiTuong, x, StringComparison.OrdinalIgnoreCase)));
         sv.MaDoiTuong = sv.DsDoiTuong.FirstOrDefault() ?? danhMuc[^1].MaDoiTuong;
 
         return true;
