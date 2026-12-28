@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.WebEncoders;
 using QLDKMH.BUS;
@@ -34,6 +36,16 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.AccessDeniedPath = "/TaiKhoan/TuChoiTruyCap";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+        // A locked, deleted or re-assigned account loses its session on the very next request.
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var user = context.Principal!;
+            if (!TaiKhoanBUS.Instance.PhienConHieuLuc(user.Identity?.Name, user.FindFirstValue(ClaimTypes.Role)))
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 
 var app = builder.Build();

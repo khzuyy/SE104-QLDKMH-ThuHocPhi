@@ -114,6 +114,12 @@ public sealed class TaiKhoanBUS
         return tk;
     }
 
+    public bool PhienConHieuLuc(string? tenDangNhap, string? maVaiTro)
+    {
+        var tk = string.IsNullOrWhiteSpace(tenDangNhap) ? null : _taiKhoanDAL.GetByUsername(tenDangNhap);
+        return tk is { TrangThai: true } && string.Equals(tk.MaVaiTro, maVaiTro, StringComparison.OrdinalIgnoreCase);
+    }
+
     public bool DoiMatKhau(string tenDangNhap, string matKhauCu, string matKhauMoi, out string error)
     {
         error = string.Empty;
