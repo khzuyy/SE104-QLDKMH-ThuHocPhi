@@ -223,6 +223,26 @@ public class PhieuDKMHDAL
         return ok;
     }
 
+    // Releases the seats and deletes the slip; refused once any money has been collected.
+    public bool CancelRegistrationTransaction(string soPhieuDK)
+    {
+        return _db.ExecuteTransaction((conn, trans) =>
+        {
+            using var cmd = new SqlCommand(@"
+                IF NOT EXISTS (SELECT 1 FROM dbo.PHIEUDKMH WITH (UPDLOCK, HOLDLOCK) WHERE SoPhieuDK = @SoPhieuDK AND SoTienDaDong = 0)
+                    RETURN;
+                UPDATE mm SET SoLuongDaDangKy = SoLuongDaDangKy - 1
+                FROM dbo.DSMONHOCMO mm
+                INNER JOIN dbo.CTPHIEUDKMH ct ON ct.MaMonMo = mm.MaMonMo
+                WHERE ct.SoPhieuDK = @SoPhieuDK AND mm.SoLuongDaDangKy > 0;
+                DELETE FROM dbo.CTPHIEUDKMH WHERE SoPhieuDK = @SoPhieuDK;
+                DELETE FROM dbo.PHIEUDKMH WHERE SoPhieuDK = @SoPhieuDK;", conn, trans);
+            cmd.Parameters.Add(new SqlParameter("@SoPhieuDK", SqlDbType.VarChar, 15) { Value = soPhieuDK });
+            // Rows affected is -1 when the guard returned early.
+            return cmd.ExecuteNonQuery() > 0;
+        });
+    }
+
     private static void InsertDetailRow(SqlConnection conn, SqlTransaction trans, string soPhieuDK, CTPhieuDKMHDTO item)
     {
         using var insCt = new SqlCommand(@"

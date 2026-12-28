@@ -241,6 +241,10 @@ else
                     <button type="submit" id="saveDkhpBtn" class="uit-btn-primary w-100 py-2" disabled="@(Model.HocKy?.DangMoDangKy != true)">
                         @(Model.PhieuHienTai != null ? "Cập nhật phiếu đăng ký" : "Xác nhận đăng ký học phần")
                     </button>
+                    @if (Model.PhieuHienTai != null && daDong == 0 && Model.HocKy?.DangMoDangKy == true)
+                    {
+                        <button type="button" id="huyDkhpBtn" class="btn btn-outline-danger w-100 mt-2">Hủy phiếu đăng ký</button>
+                    }
                 </section>
             </div>
         </div>
@@ -309,6 +313,20 @@ else
             recalc();
 
             const form = document.getElementById("dkhpForm");
+
+            document.getElementById("huyDkhpBtn")?.addEventListener("click", function () {
+                confirmUitDelete("Hủy toàn bộ phiếu đăng ký học phần này?", async function () {
+                    const resp = await fetch("@Url.Action("HuyPhieu", "PhieuDKMH")", { method: "POST", body: new FormData(form) });
+                    const res = await resp.json();
+                    if (res.success) {
+                        showUitToast(res.message, "success");
+                        setTimeout(() => location.reload(), 700);
+                    } else {
+                        showUitToast(res.message, "danger");
+                    }
+                });
+            });
+
             if (form) {
                 form.addEventListener("submit", async function (e) {
                     e.preventDefault();

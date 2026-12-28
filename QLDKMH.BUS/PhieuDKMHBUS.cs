@@ -35,6 +35,43 @@ public sealed class PhieuDKMHBUS
         soNgayHuy = int.TryParse(_tsDAL.GetGiaTri("SoNgayChoPhepHuyMon"), out var ng) ? ng : 14;
     }
 
+    private static string NgoaiThoiGianDangKy(HocKyDTO hk)
+        => hk.NgayMoDangKy == default
+            ? $"{hk.TenHocKy} ({hk.NamHoc}) chưa mở đăng ký học phần."
+            : $"Ngoài thời gian đăng ký của {hk.TenHocKy} ({hk.NamHoc}): từ {hk.NgayMoDangKy:dd/MM/yyyy} đến {hk.NgayDongDangKy:dd/MM/yyyy}.";
+
+    public bool HuyPhieuDKMH(string mssv, string maHocKy, out string message)
+    {
+        var hk = _mmDAL.GetHocKyById((maHocKy ?? string.Empty).Trim());
+        var phieu = hk == null ? null : _dal.GetByMSSVAndHocKy((mssv ?? string.Empty).Trim(), hk.MaHocKy);
+        if (hk == null || phieu == null)
+        {
+            message = "Không tìm thấy phiếu đăng ký học phần cần hủy.";
+            return false;
+        }
+        if (!hk.DangMoDangKy)
+        {
+            message = NgoaiThoiGianDangKy(hk);
+            return false;
+        }
+
+        GetQuyDinhDangKy(out _, out _, out _, out _, out _, out var soNgayHuy);
+        if (QuaHanHuy(hk, soNgayHuy))
+        {
+            message = $"Đã quá thời hạn cho phép hủy phiếu ({soNgayHuy} ngày kể từ ngày mở đăng ký {hk.NgayMoDangKy:dd/MM/yyyy}).";
+            return false;
+        }
+
+        if (!_dal.CancelRegistrationTransaction(phieu.SoPhieuDK))
+        {
+            message = $"Không thể hủy phiếu {phieu.SoPhieuDK} vì đã có khoản học phí được thu.";
+            return false;
+        }
+
+        message = $"Đã hủy phiếu đăng ký {phieu.SoPhieuDK}.";
+        return true;
+    }
+
     private static bool QuaHanHuy(HocKyDTO hk, int soNgayHuy)
         => (DateTime.Today - hk.NgayMoDangKy.Date).TotalDays > soNgayHuy;
 
@@ -66,9 +103,7 @@ public sealed class PhieuDKMHBUS
 
         if (!hk.DangMoDangKy)
         {
-            message = hk.NgayMoDangKy == default
-                ? $"{hk.TenHocKy} ({hk.NamHoc}) chưa mở đăng ký học phần."
-                : $"Ngoài thời gian đăng ký của {hk.TenHocKy} ({hk.NamHoc}): từ {hk.NgayMoDangKy:dd/MM/yyyy} đến {hk.NgayDongDangKy:dd/MM/yyyy}.";
+            message = NgoaiThoiGianDangKy(hk);
             return false;
         }
 

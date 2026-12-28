@@ -88,4 +88,16 @@ public class PhieuDKMHController : Controller
             soPhieuDK = saved?.SoPhieuDK
         });
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [RequireScreen("vPhieuDKHP")]
+    public IActionResult HuyPhieu([FromForm] string mssv, [FromForm] string maHocKy)
+    {
+        if (string.Equals(User.FindFirstValue(ClaimTypes.Role), "SINHVIEN", StringComparison.OrdinalIgnoreCase))
+            mssv = User.FindFirstValue("MSSV") ?? User.Identity?.Name ?? string.Empty;
+
+        var ok = PhieuDKMHBUS.Instance.HuyPhieuDKMH(mssv, maHocKy, out var msg);
+        return Json(new { success = ok, message = msg });
+    }
 }
