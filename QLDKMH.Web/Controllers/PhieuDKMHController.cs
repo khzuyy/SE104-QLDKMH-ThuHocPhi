@@ -36,7 +36,7 @@ public class PhieuDKMHController : Controller
             ? MonHocMoBUS.Instance.GetList(hk.MaHocKy, null, null, sv?.MaNganh)
             : new List<QLDKMH.DTO.DSMonHocMoDTO>();
 
-        PhieuDKMHBUS.Instance.GetQuyDinhDangKy(out var minTc, out var maxTc, out var dgLt, out var dgTh, out var choNgoaiCth, out var soNgayHuy);
+        PhieuDKMHBUS.Instance.GetQuyDinhDangKy(out var minTc, out var maxTc, out var choNgoaiCth, out var soNgayHuy);
 
         var vm = new PhieuDKMHPageViewModel
         {
@@ -51,8 +51,7 @@ public class PhieuDKMHController : Controller
                 : new HashSet<string>(),
             MinTC = minTc,
             MaxTC = maxTc,
-            DonGiaLT = dgLt,
-            DonGiaTH = dgTh,
+            LoaiMons = MonHocBUS.Instance.GetAllLoaiMon(),
             ChoPhepNgoaiCTH = choNgoaiCth,
             SoNgayChoPhepHuy = soNgayHuy,
             SinhViens = allStudents,

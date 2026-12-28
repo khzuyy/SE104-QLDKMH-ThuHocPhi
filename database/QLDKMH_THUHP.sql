@@ -31,6 +31,17 @@ IF OBJECT_ID(N'dbo.PHIEUTHUHP') IS NOT NULL AND COL_LENGTH(N'dbo.PHIEUTHUHP', N'
     ALTER TABLE dbo.PHIEUTHUHP ADD NguoiDuyetDacCach NVARCHAR(50) NULL, LyDoDacCach NVARCHAR(200) NULL;
 GO
 
+IF OBJECT_ID(N'dbo.LOAIMON') IS NOT NULL AND COL_LENGTH(N'dbo.LOAIMON', N'DonGiaTinChi') IS NULL
+BEGIN
+    ALTER TABLE dbo.LOAIMON ADD DonGiaTinChi DECIMAL(18,0) NOT NULL CONSTRAINT DF_LOAIMON_DonGia DEFAULT (27000);
+    EXEC(N'ALTER TABLE dbo.LOAIMON ADD CONSTRAINT CK_LOAIMON_DonGia CHECK (DonGiaTinChi > 0)');
+    EXEC(N'UPDATE lm SET DonGiaTinChi = TRY_CAST(ts.GiaTri AS DECIMAL(18,0))
+           FROM dbo.LOAIMON lm INNER JOIN dbo.THAMSO ts ON ts.TenThamSo = ''DonGiaTinChi'' + lm.MaLoaiMon
+           WHERE TRY_CAST(ts.GiaTri AS DECIMAL(18,0)) > 0');
+    DELETE FROM dbo.THAMSO WHERE TenThamSo IN ('DonGiaTinChiLT', 'DonGiaTinChiTH');
+END
+GO
+
 -- Re-run guard: if the schema already exists, skip the rest of the script (no data is touched).
 IF OBJECT_ID(N'dbo.PHANQUYEN') IS NOT NULL
 BEGIN
@@ -150,7 +161,9 @@ CREATE TABLE dbo.LOAIMON (
     MaLoaiMon        VARCHAR(10)  NOT NULL,
     TenLoaiMon       NVARCHAR(50) NOT NULL,
     SoTietTrenMotTC  INT          NOT NULL,
+    DonGiaTinChi     DECIMAL(18,0) NOT NULL,  -- VND per credit (QD5)
     CONSTRAINT PK_LOAIMON PRIMARY KEY (MaLoaiMon),
+    CONSTRAINT CK_LOAIMON_DonGia CHECK (DonGiaTinChi > 0),
     CONSTRAINT CK_LOAIMON_DinhMuc CHECK (SoTietTrenMotTC > 0)
 );
 GO
@@ -441,14 +454,12 @@ INSERT INTO dbo.PHANQUYENMANHINH (MaVaiTro, MaManHinh) VALUES
 ('SINHVIEN','vPhieuDKHP'),('SINHVIEN','vTraCuu');
 GO
 
--- 4.3. 11 Tham số trong THAMSO (khớp Bảng 3.28 mục 1–11)
+-- 4.3. 9 tham số trong THAMSO (đơn giá tín chỉ nằm ở LOAIMON)
 INSERT INTO dbo.THAMSO (TenThamSo, GiaTri, KieuDuLieu, DonViTinh, GiaiThich) VALUES
 ('TuoiToiThieu',         N'18',    'int',     N'Tuổi',    N'QĐ1-MR: Tuổi tối thiểu khi tiếp nhận hồ sơ sinh viên'),
 ('TuoiToiDa',            N'25',    'int',     N'Tuổi',    N'QĐ1-MR: Tuổi tối đa khi tiếp nhận hồ sơ sinh viên'),
 ('SoTCToiThieu',         N'10',    'int',     N'Tín chỉ', N'QĐ5-MR: Tổng số tín chỉ tối thiểu mỗi phiếu ĐKHP trong học kỳ'),
 ('SoTCToiDa',            N'24',    'int',     N'Tín chỉ', N'QĐ5-MR: Tổng số tín chỉ tối đa mỗi phiếu ĐKHP trong học kỳ'),
-('DonGiaTinChiLT',       N'27000', 'decimal', N'VNĐ/TC',  N'QĐ5: Đơn giá thu 1 tín chỉ môn Lý thuyết'),
-('DonGiaTinChiTH',       N'37000', 'decimal', N'VNĐ/TC',  N'QĐ5: Đơn giá thu 1 tín chỉ môn Thực hành'),
 ('SiSoToiThieuMoLop',    N'15',    'int',     N'SV',      N'QĐ4-MR: Sĩ số tối thiểu cho phép mở lớp học phần'),
 ('SiSoToiDaMacDinh',     N'80',    'int',     N'SV',      N'QĐ4-MR: Sĩ số tối đa mặc định khi mở lớp học phần'),
 ('SoHocKyToiDaTrongNam', N'3',     'int',     N'Học kỳ',  N'QĐ4-MR: Tối đa 3 học kỳ trong năm (HK I, HK II, HK Hè)'),
@@ -457,9 +468,9 @@ INSERT INTO dbo.THAMSO (TenThamSo, GiaTri, KieuDuLieu, DonViTinh, GiaiThich) VAL
 GO
 
 -- 4.4. Bảng tham số danh mục còn lại (LOAIMON, DOITUONG - Bảng 3.28 mục 12–13)
-INSERT INTO dbo.LOAIMON (MaLoaiMon, TenLoaiMon, SoTietTrenMotTC) VALUES
-('LT', N'Lý thuyết',  15),
-('TH', N'Thực hành',  30);
+INSERT INTO dbo.LOAIMON (MaLoaiMon, TenLoaiMon, SoTietTrenMotTC, DonGiaTinChi) VALUES
+('LT', N'Lý thuyết',  15, 27000),
+('TH', N'Thực hành',  30, 37000);
 GO
 
 INSERT INTO dbo.DOITUONG (MaDoiTuong, TenDoiTuong, TiLeGiamHocPhi) VALUES

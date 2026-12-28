@@ -42,8 +42,7 @@ public class PhieuDKMHPageViewModel
 
     public int MinTC { get; set; } = 10;
     public int MaxTC { get; set; } = 24;
-    public decimal DonGiaLT { get; set; } = 27000m;
-    public decimal DonGiaTH { get; set; } = 37000m;
+    public List<LoaiMonDTO> LoaiMons { get; set; } = new();
     public bool ChoPhepNgoaiCTH { get; set; }
     public int SoNgayChoPhepHuy { get; set; } = 14;
 

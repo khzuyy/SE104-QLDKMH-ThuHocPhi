@@ -25,15 +25,11 @@ public sealed class PhieuDKMHBUS
     public void GetQuyDinhDangKy(
         out int minTc,
         out int maxTc,
-        out decimal donGiaLt,
-        out decimal donGiaTh,
         out bool choPhepNgoaiCth,
         out int soNgayHuy)
     {
         minTc = int.TryParse(_tsDAL.GetGiaTri("SoTCToiThieu"), out var mn) ? mn : 10;
         maxTc = int.TryParse(_tsDAL.GetGiaTri("SoTCToiDa"), out var mx) ? mx : 24;
-        donGiaLt = decimal.TryParse(_tsDAL.GetGiaTri("DonGiaTinChiLT"), out var lt) ? lt : 27000m;
-        donGiaTh = decimal.TryParse(_tsDAL.GetGiaTri("DonGiaTinChiTH"), out var th) ? th : 37000m;
         choPhepNgoaiCth = (_tsDAL.GetGiaTri("AD_DKMonNgoaiCTH") ?? "0") == "1";
         soNgayHuy = int.TryParse(_tsDAL.GetGiaTri("SoNgayChoPhepHuyMon"), out var ng) ? ng : 14;
     }
@@ -58,7 +54,7 @@ public sealed class PhieuDKMHBUS
             return false;
         }
 
-        GetQuyDinhDangKy(out _, out _, out _, out _, out _, out var soNgayHuy);
+        GetQuyDinhDangKy(out _, out _, out _, out var soNgayHuy);
         if (QuaHanHuy(hk, soNgayHuy))
         {
             message = $"Đã quá thời hạn cho phép hủy phiếu ({soNgayHuy} ngày kể từ ngày mở đăng ký {hk.NgayMoDangKy:dd/MM/yyyy}).";
@@ -122,7 +118,7 @@ public sealed class PhieuDKMHBUS
             return false;
         }
 
-        GetQuyDinhDangKy(out var minTc, out var maxTc, out var donGiaLt, out var donGiaTh, out var choPhepNgoaiCth, out var soNgayHuy);
+        GetQuyDinhDangKy(out var minTc, out var maxTc, out var choPhepNgoaiCth, out var soNgayHuy);
 
         var existing = _dal.GetByMSSVAndHocKy(mssv, maHocKy);
         var isUpdate = existing != null;
@@ -167,7 +163,7 @@ public sealed class PhieuDKMHBUS
         {
             if (!oldLines.TryGetValue(mm.MaMonMo, out var line))
             {
-                var unitPrice = string.Equals(mm.MaLoaiMon, "TH", StringComparison.OrdinalIgnoreCase) ? donGiaTh : donGiaLt;
+                var unitPrice = mm.DonGiaTinChi;
                 line = new CTPhieuDKMHDTO
                 {
                     MaMonMo = mm.MaMonMo,

@@ -214,10 +214,6 @@ public class BaoCaoDAL
         if (tsMap.TryGetValue("SoTCToiDa", out var tcMax)) kpi.SoTCToiDa = tcMax;
         if (tsMap.TryGetValue("SiSoToiThieuMoLop", out var ssMin)) kpi.SiSoToiThieuMoLop = ssMin;
         if (tsMap.TryGetValue("SiSoToiDaMacDinh", out var ssMax)) kpi.SiSoToiDaMacDinh = ssMax;
-        if (tsMap.TryGetValue("DonGiaTinChiLT", out var dgLtStr) && decimal.TryParse(dgLtStr, out var dgLt))
-            kpi.DonGiaLT = dgLt;
-        if (tsMap.TryGetValue("DonGiaTinChiTH", out var dgThStr) && decimal.TryParse(dgThStr, out var dgTh))
-            kpi.DonGiaTH = dgTh;
 
         var dtLoaiMon = _db.ExecuteQuery("SELECT MaLoaiMon, SoTietTrenMotTC FROM dbo.LOAIMON");
         foreach (DataRow row in dtLoaiMon.Rows)

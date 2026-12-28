@@ -62,7 +62,7 @@ public class MonHocMoDAL
         const string sql = @"
             SELECT mm.MaMonMo, mm.MaHocKy, mm.MaMonHoc, mm.SoLuongToiDa, mm.SoLuongDaDangKy, mm.TrangThaiMo,
                    hk.TenHocKy, hk.NamHoc,
-                   mh.TenMonHoc, mh.MaLoaiMon, lm.TenLoaiMon, mh.SoTiet, mh.SoTinChi, mh.MaMonTienQuyet,
+                   mh.TenMonHoc, mh.MaLoaiMon, lm.TenLoaiMon, lm.DonGiaTinChi, mh.SoTiet, mh.SoTinChi, mh.MaMonTienQuyet,
                    CAST(CASE WHEN @MaNganh = '' OR EXISTS (
                        SELECT 1 FROM dbo.CHUONGTRINHHOC cth WHERE cth.MaNganh = @MaNganh AND cth.MaMonHoc = mm.MaMonHoc
                    ) THEN 1 ELSE 0 END AS BIT) AS ThuocChuongTrinhHoc
@@ -94,7 +94,7 @@ public class MonHocMoDAL
         const string sql = @"
             SELECT mm.MaMonMo, mm.MaHocKy, mm.MaMonHoc, mm.SoLuongToiDa, mm.SoLuongDaDangKy, mm.TrangThaiMo,
                    hk.TenHocKy, hk.NamHoc,
-                   mh.TenMonHoc, mh.MaLoaiMon, lm.TenLoaiMon, mh.SoTiet, mh.SoTinChi, mh.MaMonTienQuyet,
+                   mh.TenMonHoc, mh.MaLoaiMon, lm.TenLoaiMon, lm.DonGiaTinChi, mh.SoTiet, mh.SoTinChi, mh.MaMonTienQuyet,
                    CAST(1 AS BIT) AS ThuocChuongTrinhHoc
             FROM dbo.DSMONHOCMO mm
             INNER JOIN dbo.HOCKY hk    ON mm.MaHocKy = hk.MaHocKy

@@ -26,7 +26,8 @@ public sealed class ThamSoBUS
         IDictionary<string, decimal> doiTuongValues,
         IDictionary<string, DateTime> hanDongValues,
         out string message,
-        IDictionary<string, (DateTime Mo, DateTime Dong)>? dangKyValues = null)
+        IDictionary<string, (DateTime Mo, DateTime Dong)>? dangKyValues = null,
+        IDictionary<string, decimal>? donGiaValues = null)
     {
         if (!TryGetInt(thamSoValues, "TuoiToiThieu", out var tMin) ||
             !TryGetInt(thamSoValues, "TuoiToiDa", out var tMax) ||
@@ -52,10 +53,9 @@ public sealed class ThamSoBUS
             return false;
         }
 
-        if (!TryGetDecimal(thamSoValues, "DonGiaTinChiLT", out var dgLt) || dgLt <= 0 ||
-            !TryGetDecimal(thamSoValues, "DonGiaTinChiTH", out var dgTh) || dgTh <= 0)
+        if (donGiaValues?.Values.Any(g => g <= 0 || g != decimal.Truncate(g)) == true)
         {
-            message = "Đơn giá tín chỉ Lý thuyết và Thực hành phải lớn hơn 0.";
+            message = "Đơn giá tín chỉ phải là số nguyên lớn hơn 0.";
             return false;
         }
 
@@ -120,7 +120,7 @@ public sealed class ThamSoBUS
             }
         }
 
-        var ok = _dal.SaveAllTransaction(thamSoValues, loaiMonValues, doiTuongValues, hanDongValues, dangKyValues);
+        var ok = _dal.SaveAllTransaction(thamSoValues, loaiMonValues, doiTuongValues, hanDongValues, dangKyValues, donGiaValues);
         message = ok ? "Đã cập nhật toàn bộ quy định và tham số hệ thống." : "Không thể lưu cấu hình tham số.";
         return ok;
     }
@@ -133,8 +133,6 @@ public sealed class ThamSoBUS
             ["TuoiToiDa"] = "25",
             ["SoTCToiThieu"] = "10",
             ["SoTCToiDa"] = "24",
-            ["DonGiaTinChiLT"] = "27000",
-            ["DonGiaTinChiTH"] = "37000",
             ["SiSoToiThieuMoLop"] = "15",
             ["SiSoToiDaMacDinh"] = "80",
             ["SoHocKyToiDaTrongNam"] = "3",
@@ -154,7 +152,8 @@ public sealed class ThamSoBUS
             ["KUT"] = 0.00m
         };
         // Semester dates are operating data, not rule defaults: leave them untouched.
-        var ok = _dal.SaveAllTransaction(ts, lm, dt, new Dictionary<string, DateTime>());
+        var ok = _dal.SaveAllTransaction(ts, lm, dt, new Dictionary<string, DateTime>(), donGiaValues:
+            new Dictionary<string, decimal> { ["LT"] = 27000m, ["TH"] = 37000m });
         message = ok ? "Đã khôi phục toàn bộ tham số về giá trị mặc định chuẩn." : "Không thể khôi phục tham số mặc định.";
         return ok;
     }

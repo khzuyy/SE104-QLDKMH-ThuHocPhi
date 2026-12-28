@@ -34,6 +34,7 @@ public class ThamSoController : Controller
     {
         var tsMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var lmMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var giaMap = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
         var dtMap = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
         var hkMap = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
 
@@ -52,6 +53,12 @@ public class ThamSoController : Controller
                 if (!int.TryParse(val, NumberStyles.Integer, CultureInfo.InvariantCulture, out var soTiet))
                     return Json(new { success = false, message = $"Giá trị số tiết cho loại môn {key[3..]} không hợp lệ." });
                 lmMap[key[3..]] = soTiet;
+            }
+            else if (key.StartsWith("gia_", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!decimal.TryParse(val, NumberStyles.Number, CultureInfo.InvariantCulture, out var gia))
+                    return Json(new { success = false, message = $"Đơn giá tín chỉ cho loại môn {key[4..]} không hợp lệ." });
+                giaMap[key[4..]] = gia;
             }
             else if (key.StartsWith("dt_", StringComparison.OrdinalIgnoreCase))
             {
@@ -84,7 +91,7 @@ public class ThamSoController : Controller
         var dkMap = moMap.Keys.Union(dongMap.Keys, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(k => k, k => (moMap.GetValueOrDefault(k), dongMap.GetValueOrDefault(k)));
 
-        var ok = ThamSoBUS.Instance.LuuTatCa(tsMap, lmMap, dtMap, hkMap, out var msg, dkMap);
+        var ok = ThamSoBUS.Instance.LuuTatCa(tsMap, lmMap, dtMap, hkMap, out var msg, dkMap, giaMap);
         return Json(new { success = ok, message = msg });
     }
 

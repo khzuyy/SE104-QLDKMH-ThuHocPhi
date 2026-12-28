@@ -89,7 +89,7 @@ else
                     <div class="uit-card-header">
                         <h2 class="uit-card-title">Danh sách lớp học phần mở</h2>
                         <span class="uit-pill uit-pill-neutral">
-                            LT: @Model.DonGiaLT.ToString("N0")đ/TC · TH: @Model.DonGiaTH.ToString("N0")đ/TC
+                            @string.Join(" · ", Model.LoaiMons.Select(l => $"{l.MaLoaiMon}: {l.DonGiaTinChi:N0}đ/TC"))
                         </span>
                     </div>
 
@@ -120,7 +120,7 @@ else
                                         var frozenItem = Model.PhieuHienTai?.ChiTiet.FirstOrDefault(c => string.Equals(c.MaMonMo, mm.MaMonMo, StringComparison.OrdinalIgnoreCase));
                                         var donGia = frozenItem != null
                                             ? frozenItem.DonGiaTaiThoiDiemDK
-                                            : (string.Equals(mm.MaLoaiMon, "TH", StringComparison.OrdinalIgnoreCase) ? Model.DonGiaTH : Model.DonGiaLT);
+                                            : mm.DonGiaTinChi;
                                         var soTc = frozenItem?.SoTinChi ?? mm.SoTinChi;
                                         var thanhTien = soTc * donGia;
                                         var conTrong = mm.SoLuongToiDa - mm.SoLuongDaDangKy;

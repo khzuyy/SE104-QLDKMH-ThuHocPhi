@@ -32,7 +32,7 @@ public class ThamSoDAL
 
     public List<LoaiMonDTO> GetAllLoaiMon()
     {
-        var dt = _db.ExecuteQuery("SELECT MaLoaiMon, TenLoaiMon, SoTietTrenMotTC FROM dbo.LOAIMON ORDER BY MaLoaiMon");
+        var dt = _db.ExecuteQuery("SELECT MaLoaiMon, TenLoaiMon, SoTietTrenMotTC, DonGiaTinChi FROM dbo.LOAIMON ORDER BY MaLoaiMon");
         var list = new List<LoaiMonDTO>(dt.Rows.Count);
         foreach (DataRow r in dt.Rows) list.Add(new LoaiMonDTO(r));
         return list;
@@ -59,7 +59,8 @@ public class ThamSoDAL
         IDictionary<string, int> loaiMonValues,
         IDictionary<string, decimal> doiTuongValues,
         IDictionary<string, DateTime> hanDongValues,
-        IDictionary<string, (DateTime Mo, DateTime Dong)>? dangKyValues = null)
+        IDictionary<string, (DateTime Mo, DateTime Dong)>? dangKyValues = null,
+        IDictionary<string, decimal>? donGiaValues = null)
     {
         return _db.ExecuteTransaction((conn, trans) =>
         {
@@ -79,6 +80,16 @@ public class ThamSoDAL
                     "UPDATE dbo.LOAIMON SET SoTietTrenMotTC = @SoTiet WHERE MaLoaiMon = @MaLoaiMon",
                     conn, trans);
                 cmd.Parameters.Add(new SqlParameter("@SoTiet", SqlDbType.Int) { Value = soTiet });
+                cmd.Parameters.Add(new SqlParameter("@MaLoaiMon", SqlDbType.VarChar, 10) { Value = maLm });
+                cmd.ExecuteNonQuery();
+            }
+
+            foreach (var (maLm, donGia) in donGiaValues ?? new Dictionary<string, decimal>())
+            {
+                using var cmd = new SqlCommand(
+                    "UPDATE dbo.LOAIMON SET DonGiaTinChi = @DonGia WHERE MaLoaiMon = @MaLoaiMon",
+                    conn, trans);
+                cmd.Parameters.Add(new SqlParameter("@DonGia", SqlDbType.Decimal) { Value = donGia });
                 cmd.Parameters.Add(new SqlParameter("@MaLoaiMon", SqlDbType.VarChar, 10) { Value = maLm });
                 cmd.ExecuteNonQuery();
             }

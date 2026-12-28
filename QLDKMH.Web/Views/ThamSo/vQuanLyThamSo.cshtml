@@ -93,20 +93,16 @@
                             <span class="input-group-text small">TC</span>
                         </div>
                     </div>
-                    <div class="col-sm-6">
-                        <label for="ts_DonGiaTinChiLT" class="form-label">Đơn giá 1 tín chỉ Lý thuyết</label>
-                        <div class="input-group">
-                            <input id="ts_DonGiaTinChiLT" name="ts_DonGiaTinChiLT" type="number" min="1000" step="1000" class="form-control uit-tabular" value="@Model.GetVal("DonGiaTinChiLT", "27000")" required />
-                            <span class="input-group-text small">đ</span>
+                    @foreach (var lm in Model.LoaiMons)
+                    {
+                        <div class="col-sm-6">
+                            <label for="gia_@lm.MaLoaiMon" class="form-label">Đơn giá 1 tín chỉ @lm.TenLoaiMon</label>
+                            <div class="input-group">
+                                <input id="gia_@lm.MaLoaiMon" name="gia_@lm.MaLoaiMon" type="number" min="1" step="1" class="form-control uit-tabular" value="@lm.DonGiaTinChi.ToString("0")" required />
+                                <span class="input-group-text small">đ</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <label for="ts_DonGiaTinChiTH" class="form-label">Đơn giá 1 tín chỉ Thực hành</label>
-                        <div class="input-group">
-                            <input id="ts_DonGiaTinChiTH" name="ts_DonGiaTinChiTH" type="number" min="1000" step="1000" class="form-control uit-tabular" value="@Model.GetVal("DonGiaTinChiTH", "37000")" required />
-                            <span class="input-group-text small">đ</span>
-                        </div>
-                    </div>
+                    }
                     <div class="col-sm-6">
                         <label for="ts_SoNgayChoPhepHuyMon" class="form-label">Thời hạn cho phép hủy môn</label>
                         <div class="input-group">

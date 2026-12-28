@@ -65,8 +65,6 @@ public class DashboardKpiDTO
     public string SoTCToiDa { get; set; } = "24";
     public string SiSoToiThieuMoLop { get; set; } = "15";
     public string SiSoToiDaMacDinh { get; set; } = "80";
-    public decimal DonGiaLT { get; set; } = 27000m;
-    public decimal DonGiaTH { get; set; } = 37000m;
     public int DinhMucLT { get; set; } = 15;
     public int DinhMucTH { get; set; } = 30;
     public string TomTatMienGiam { get; set; } = "80% / 50% / 30% / 0%";
