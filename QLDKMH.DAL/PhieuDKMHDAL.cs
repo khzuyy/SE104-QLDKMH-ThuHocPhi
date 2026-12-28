@@ -79,24 +79,6 @@ public class PhieuDKMHDAL
         return set;
     }
 
-    public string GenerateNextSoPhieuDK(string namHoc)
-    {
-        var yy = ExtractYearSuffix(namHoc);
-        var prefix = $"DK{yy}_";
-        var dt = _db.ExecuteQuery(
-            "SELECT SoPhieuDK FROM dbo.PHIEUDKMH WHERE SoPhieuDK LIKE @Prefix + '%'",
-            new[] { new SqlParameter("@Prefix", SqlDbType.VarChar, 15) { Value = prefix } });
-
-        var maxNum = 0;
-        foreach (DataRow row in dt.Rows)
-        {
-            var code = Convert.ToString(row["SoPhieuDK"]) ?? string.Empty;
-            if (code.Length > prefix.Length && int.TryParse(code[prefix.Length..], out var n) && n > maxNum)
-                maxNum = n;
-        }
-        return $"{prefix}{(maxNum + 1):0000}";
-    }
-
     private static string ExtractYearSuffix(string namHoc)
     {
         var parts = (namHoc ?? string.Empty).Split('-', StringSplitOptions.RemoveEmptyEntries);
@@ -115,8 +97,23 @@ public class PhieuDKMHDAL
 
         var ok = _db.ExecuteTransaction((conn, trans) =>
         {
+            using (var findCmd = new SqlCommand(
+                "SELECT SoPhieuDK FROM dbo.PHIEUDKMH WHERE MSSV = @MSSV AND MaHocKy = @MaHocKy", conn, trans))
+            {
+                findCmd.Parameters.Add(new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = phieu.MSSV });
+                findCmd.Parameters.Add(new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = phieu.MaHocKy });
+                if (((string?)findCmd.ExecuteScalar() != null) != isUpdate)
+                {
+                    txError = "Phiếu đăng ký vừa được thay đổi ở phiên làm việc khác. Vui lòng tải lại trang.";
+                    return false;
+                }
+            }
+
             if (!isUpdate)
             {
+                var prefix = $"DK{ExtractYearSuffix(phieu.NamHoc ?? string.Empty)}_";
+                phieu.SoPhieuDK = $"{prefix}{DataProvider.NextNumber(conn, trans, "dbo.PHIEUDKMH", "SoPhieuDK", prefix):0000}";
+
                 foreach (var item in chiTietMoi)
                 {
                     using var incCmd = new SqlCommand(@"

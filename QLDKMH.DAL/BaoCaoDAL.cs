@@ -316,32 +316,18 @@ public class BaoCaoDAL
         return list;
     }
 
-    public string GenerateNextMaBaoCao(string namHoc)
+    public bool ChotSoBaoCaoTransaction(BaoCaoDTO bc, List<CTBaoCaoDTO> chiTiet, string namHoc)
     {
         var parts = (namHoc ?? string.Empty).Split('-', StringSplitOptions.RemoveEmptyEntries);
         var yy = (parts.Length == 2 && parts[0].Trim().Length == 4 && parts[1].Trim().Length == 4)
             ? parts[0].Trim().Substring(2, 2) + parts[1].Trim().Substring(2, 2)
             : DateTime.Now.ToString("yy") + DateTime.Now.AddYears(1).ToString("yy");
-
         var prefix = $"BC{yy}_";
-        var dt = _db.ExecuteQuery(
-            "SELECT MaBaoCao FROM dbo.BAOCAO WHERE MaBaoCao LIKE @Prefix + '%'",
-            new[] { new SqlParameter("@Prefix", SqlDbType.VarChar, 15) { Value = prefix } });
 
-        var maxNum = 0;
-        foreach (DataRow row in dt.Rows)
-        {
-            var code = Convert.ToString(row["MaBaoCao"]) ?? string.Empty;
-            if (code.Length > prefix.Length && int.TryParse(code[prefix.Length..], out var n) && n > maxNum)
-                maxNum = n;
-        }
-        return $"{prefix}{(maxNum + 1):00}";
-    }
-
-    public bool ChotSoBaoCaoTransaction(BaoCaoDTO bc, List<CTBaoCaoDTO> chiTiet)
-    {
         return _db.ExecuteTransaction((conn, trans) =>
         {
+            bc.MaBaoCao = $"{prefix}{DataProvider.NextNumber(conn, trans, "dbo.BAOCAO", "MaBaoCao", prefix):00}";
+
             using (var insBc = new SqlCommand(@"
                 INSERT INTO dbo.BAOCAO (MaBaoCao, MaHocKy, NgayLapBaoCao, NguoiLap, TongSoSVNo, TongTienNo)
                 VALUES (@MaBaoCao, @MaHocKy, GETDATE(), @NguoiLap, @TongSoSVNo, @TongTienNo)", conn, trans))

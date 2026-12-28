@@ -46,7 +46,6 @@ public sealed class BaoCaoBUS
         var listNo = _baoCaoDAL.GetDanhSachSinhVienNo(maHocKy);
         var bc = new BaoCaoDTO
         {
-            MaBaoCao = _baoCaoDAL.GenerateNextMaBaoCao(hk.NamHoc),
             MaHocKy = maHocKy,
             NgayLapBaoCao = DateTime.Now,
             NguoiLap = nguoiLap,
@@ -56,11 +55,10 @@ public sealed class BaoCaoBUS
 
         foreach (var item in listNo)
         {
-            item.MaBaoCao = bc.MaBaoCao;
             item.GhiChuXuLy = item.SoTienDaDong == 0 ? "Chưa đóng" : "Đóng một phần";
         }
 
-        if (!_baoCaoDAL.ChotSoBaoCaoTransaction(bc, listNo))
+        if (!_baoCaoDAL.ChotSoBaoCaoTransaction(bc, listNo, hk.NamHoc))
         {
             message = "Không thể lưu đợt chốt sổ báo cáo.";
             return false;

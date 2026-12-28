@@ -209,7 +209,8 @@ public sealed class PhieuDKMHBUS
 
         var phieu = new PhieuDKMHDTO
         {
-            SoPhieuDK = isUpdate && existing != null ? existing.SoPhieuDK : _dal.GenerateNextSoPhieuDK(hk.NamHoc),
+            SoPhieuDK = existing?.SoPhieuDK ?? string.Empty, // new slips are numbered inside the transaction
+            NamHoc = hk.NamHoc,
             MSSV = sv.MSSV,
             MaHocKy = hk.MaHocKy,
             TongSoTinChi = tongTc,

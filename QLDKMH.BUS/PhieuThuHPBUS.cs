@@ -74,7 +74,6 @@ public sealed class PhieuThuHPBUS
 
         var pt = new PhieuThuHPDTO
         {
-            SoPhieuThu = _dal.GenerateNextSoPhieuThu(phieu.NamHoc ?? string.Empty),
             SoPhieuDK = phieu.SoPhieuDK,
             NgayThu = DateTime.Now,
             SoTienThu = soTienThu,
@@ -82,7 +81,7 @@ public sealed class PhieuThuHPBUS
             HinhThucThanhToan = hinhThucThanhToan
         };
 
-        if (!_dal.InsertTransaction(pt, out var txErr))
+        if (!_dal.InsertTransaction(pt, phieu.NamHoc ?? string.Empty, out var txErr))
         {
             message = string.IsNullOrWhiteSpace(txErr) ? "Không thể lập phiếu thu học phí." : txErr;
             return false;
