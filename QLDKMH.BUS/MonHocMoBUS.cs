@@ -21,6 +21,15 @@ public sealed class MonHocMoBUS
     public List<DSMonHocMoDTO> GetList(string? maHocKy = null, string? keyword = null, bool? onlyOpen = null, string? maNganhForCth = null)
         => _dal.GetList(maHocKy, keyword, onlyOpen, maNganhForCth);
 
+    // BM4: the list shown for one semester, with the same keyword filter as the screen.
+    public byte[] XuatExcel(string maHocKy, string? keyword)
+        => ExcelBUS.Xuat("BM4",
+            new[] { "STT", "Mã môn", "Môn học", "Học kỳ", "Năm học", "Trạng thái" },
+            GetList(maHocKy, keyword).Select((m, i) => new object?[]
+            {
+                i + 1, m.MaMonHoc, m.TenMonHoc, m.TenHocKy, m.NamHoc, m.TrangThaiMo ? "Đang mở" : "Đã đóng"
+            }));
+
     // QD3: only courses that belong to at least one curriculum may be opened.
     public List<MonHocDTO> GetMonHocCoTheMo()
     {
