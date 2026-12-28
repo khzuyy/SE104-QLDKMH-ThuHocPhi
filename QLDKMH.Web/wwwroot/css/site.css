@@ -842,6 +842,7 @@ textarea:focus-visible,
     .uit-sidebar, .uit-topbar, .uit-sidebar-backdrop, .skip-link, #uitToastContainer { display: none !important; }
     body { background: #fff; }
     .uit-card { border: 0; box-shadow: none; }
+    .table-responsive { overflow: visible; }
     /* With a dialog open (e.g. the BM6 receipt) print only the dialog. */
     body.modal-open * { visibility: hidden; }
     body.modal-open .modal.show .modal-content, body.modal-open .modal.show .modal-content * { visibility: visible; }

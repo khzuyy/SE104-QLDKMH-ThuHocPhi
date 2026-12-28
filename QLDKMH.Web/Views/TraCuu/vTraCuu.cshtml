@@ -5,7 +5,11 @@
     string PaneActive(string tab) => Model.ActiveTab == tab ? "show active" : "";
 }
 
-<div class="uit-page-header">
+<div class="d-none d-print-block text-center mb-3">
+    <h2 class="fw-bold">KẾT QUẢ TRA CỨU</h2>
+</div>
+
+<div class="uit-page-header d-print-none">
     <div>
         <h1 class="uit-page-title">Tra cứu thông tin</h1>
         <p class="uit-page-subtitle">
@@ -16,7 +20,7 @@
     </div>
 </div>
 
-<div class="uit-card mb-3 py-3">
+<div class="uit-card mb-3 py-3 d-print-none">
     <form method="get" asp-controller="TraCuu" asp-action="Index" class="uit-filter-bar mb-0">
         <input type="hidden" id="activeTabHidden" name="tab" value="@Model.ActiveTab" />
         <div class="flex-grow-1" style="min-width: 220px;">
@@ -56,10 +60,16 @@
         <button type="submit" class="uit-btn-primary">
             <i class="bi bi-search" aria-hidden="true"></i> Tra cứu
         </button>
+        <button type="submit" class="uit-btn-outline" formaction="@Url.Action("XuatExcel", "TraCuu")">
+            <i class="bi bi-download" aria-hidden="true"></i> Xuất Excel
+        </button>
+        <button type="button" class="uit-btn-outline" onclick="window.print()">
+            <i class="bi bi-printer" aria-hidden="true"></i> In / PDF
+        </button>
     </form>
 </div>
 
-<ul class="nav nav-tabs mb-3" role="tablist">
+<ul class="nav nav-tabs mb-3 d-print-none" role="tablist">
     <li class="nav-item" role="presentation">
         <button class="nav-link fw-semibold @TabActive("sv")" data-bs-toggle="tab" data-bs-target="#tabSv" type="button" role="tab" onclick="setTab('sv')">
             Hồ sơ sinh viên (@Model.KetQuaSinhVien.Count)
@@ -90,6 +100,7 @@
 <div class="tab-content uit-card">
     <!-- Tab 1: Sinh viên -->
     <div class="tab-pane fade @PaneActive("sv")" id="tabSv" role="tabpanel">
+        <h3 class="d-none d-print-block fs-5 fw-bold">Hồ sơ sinh viên</h3>
         @if (Model.KetQuaSinhVien.Count == 0)
         {
             <div class="text-center py-4" style="color: var(--uit-muted);">Không có dữ liệu sinh viên phù hợp.</div>
@@ -132,6 +143,7 @@
 
     <!-- Tab 2: Chương trình học -->
     <div class="tab-pane fade @PaneActive("cth")" id="tabCth" role="tabpanel">
+        <h3 class="d-none d-print-block fs-5 fw-bold">Chương trình học</h3>
         @if (Model.KetQuaCTH.Count == 0)
         {
             <div class="text-center py-4" style="color: var(--uit-muted);">Không có môn học nào trong chương trình học khớp điều kiện.</div>
@@ -170,6 +182,7 @@
 
     <!-- Tab 3: Phiếu ĐKHP -->
     <div class="tab-pane fade @PaneActive("dkhp")" id="tabDkhp" role="tabpanel">
+        <h3 class="d-none d-print-block fs-5 fw-bold">Phiếu đăng ký học phần</h3>
         @if (Model.KetQuaPhieuDK.Count == 0)
         {
             <div class="text-center py-4" style="color: var(--uit-muted);">Không tìm thấy phiếu đăng ký học phần nào.</div>
@@ -210,6 +223,7 @@
 
     <!-- Tab 4: Công nợ học phí -->
     <div class="tab-pane fade @PaneActive("congno")" id="tabCongNo" role="tabpanel">
+        <h3 class="d-none d-print-block fs-5 fw-bold">Công nợ học phí</h3>
         @if (Model.KetQuaCongNo.Count == 0)
         {
             <div class="text-center py-4" style="color: var(--uit-muted);">Không có dữ liệu công nợ phù hợp.</div>
@@ -254,6 +268,7 @@
 
     <!-- Tab 5: Biên lai thu học phí -->
     <div class="tab-pane fade @PaneActive("bienlai")" id="tabBienLai" role="tabpanel">
+        <h3 class="d-none d-print-block fs-5 fw-bold">Biên lai thu học phí</h3>
         @if (Model.KetQuaBienLai.Count == 0)
         {
             <div class="text-center py-4" style="color: var(--uit-muted);">Không tìm thấy biên lai nào.</div>

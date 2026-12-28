@@ -239,7 +239,7 @@ public class BaoCaoDAL
         return kpi;
     }
 
-    public List<CTBaoCaoDTO> GetDanhSachSinhVienNo(string maHocKy)
+    public List<CTBaoCaoDTO> GetDanhSachSinhVienNo(string maHocKy, string? maKhoa = null)
     {
         const string sql = @"
             SELECT v.SoPhieuDK, v.MSSV, v.HoTen, v.TenNganh,
@@ -249,10 +249,16 @@ public class BaoCaoDAL
             FROM dbo.v_TraCuuCongNo v
             INNER JOIN dbo.SINHVIEN sv ON v.MSSV = sv.MSSV
             INNER JOIN dbo.DOITUONG dt ON sv.MaDoiTuong = dt.MaDoiTuong
+            INNER JOIN dbo.NGANH n ON sv.MaNganh = n.MaNganh
             WHERE v.MaHocKy = @MaHK AND v.SoTienConLai > 0
+              AND (@MaKhoa = '' OR n.MaKhoa = @MaKhoa)
             ORDER BY v.SoTienConLai DESC, v.MSSV";
 
-        var dt = _db.ExecuteQuery(sql, new[] { new SqlParameter("@MaHK", SqlDbType.VarChar, 10) { Value = maHocKy } });
+        var dt = _db.ExecuteQuery(sql, new[]
+        {
+            new SqlParameter("@MaHK", SqlDbType.VarChar, 10) { Value = maHocKy },
+            new SqlParameter("@MaKhoa", SqlDbType.VarChar, 10) { Value = (maKhoa ?? string.Empty).Trim() }
+        });
         var list = new List<CTBaoCaoDTO>(dt.Rows.Count);
         foreach (DataRow row in dt.Rows)
             list.Add(new CTBaoCaoDTO(row));

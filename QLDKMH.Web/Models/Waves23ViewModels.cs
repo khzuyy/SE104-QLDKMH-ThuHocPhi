@@ -74,6 +74,8 @@ public class DanhMucPageViewModel
 
 public class BaoCaoPageViewModel
 {
+    public string MaKhoa { get; set; } = string.Empty;
+    public List<KhoaDTO> Khoas { get; set; } = new();
     public string SelectedMaHocKy { get; set; } = string.Empty;
     public HocKyDTO? HocKy { get; set; }
 
