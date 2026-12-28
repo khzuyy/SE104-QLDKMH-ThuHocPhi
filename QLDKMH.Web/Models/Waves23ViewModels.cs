@@ -38,6 +38,7 @@ public class PhieuDKMHPageViewModel
     public SinhVienDTO? SinhVien { get; set; }
     public HocKyDTO? HocKy { get; set; }
     public PhieuDKMHDTO? PhieuHienTai { get; set; }
+    public HashSet<string> MonDaDangKyKyTruoc { get; set; } = new();
 
     public int MinTC { get; set; } = 10;
     public int MaxTC { get; set; } = 24;

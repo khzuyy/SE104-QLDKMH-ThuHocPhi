@@ -19,6 +19,9 @@ public sealed class PhieuDKMHBUS
     public PhieuDKMHDTO? GetByMSSVAndHocKy(string mssv, string maHocKy)
         => _dal.GetByMSSVAndHocKy(mssv, maHocKy);
 
+    public HashSet<string> GetMonHocDaDangKyKyTruoc(string mssv, string maHocKy)
+        => _dal.GetPreviousRegisteredMonHocIds(mssv, maHocKy);
+
     public void GetQuyDinhDangKy(
         out int minTc,
         out int maxTc,

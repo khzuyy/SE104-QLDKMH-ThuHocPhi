@@ -46,6 +46,9 @@ public class PhieuDKMHController : Controller
             SinhVien = sv,
             HocKy = hk,
             PhieuHienTai = phieu,
+            MonDaDangKyKyTruoc = (sv != null && hk != null)
+                ? PhieuDKMHBUS.Instance.GetMonHocDaDangKyKyTruoc(sv.MSSV, hk.MaHocKy)
+                : new HashSet<string>(),
             MinTC = minTc,
             MaxTC = maxTc,
             DonGiaLT = dgLt,
