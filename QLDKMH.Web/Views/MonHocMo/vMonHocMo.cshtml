@@ -93,6 +93,10 @@
                                 <div class="progress" style="height: 6px; background: #E2E8F0;">
                                     <div class="progress-bar" style="width: @pct%; background: @(pct >= 90 ? "var(--uit-red)" : "var(--uit-blue-text)");"></div>
                                 </div>
+                                @if (mm.SoLuongDaDangKy < Model.MinSiSo)
+                                {
+                                    <span class="uit-pill uit-pill-red mt-1">Dưới sĩ số tối thiểu (@Model.MinSiSo)</span>
+                                }
                             </td>
                             <td>
                                 <span class="uit-pill @(mm.TrangThaiMo ? "uit-pill-green" : "uit-pill-neutral")">
