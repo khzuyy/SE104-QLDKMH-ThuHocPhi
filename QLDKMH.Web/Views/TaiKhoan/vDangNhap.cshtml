@@ -1,4 +1,5 @@
 @model QLDKMH.Web.Models.LoginViewModel
+@inject IWebHostEnvironment Env
 @{
     Layout = null;
     ViewData["Title"] = "Đăng nhập";
@@ -76,6 +77,8 @@
                 </button>
             </form>
 
+            @if (Env.IsDevelopment())
+            {
             <details class="mt-3 pt-3 border-top">
                 <summary class="small fw-semibold" style="color: var(--uit-muted); cursor: pointer;">
                     Tài khoản trải nghiệm nhanh
@@ -87,6 +90,7 @@
                     <button type="button" class="uit-demo-btn" aria-pressed="false" onclick="fillDemoLogin(this, '24520501', 'Sv24520501@123')">Sinh viên (24520501)</button>
                 </div>
             </details>
+            }
         </div>
     </main>
 

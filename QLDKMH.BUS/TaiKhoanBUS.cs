@@ -9,6 +9,14 @@ public sealed class TaiKhoanBUS
     private static readonly Lazy<TaiKhoanBUS> _lazy = new(() => new TaiKhoanBUS());
     public static TaiKhoanBUS Instance => _lazy.Value;
 
+    public const string QuyTacMatKhau = "Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa, chữ số và ký tự đặc biệt.";
+
+    public static bool MatKhauDuManh(string? matKhau)
+        => matKhau is { Length: >= 8 }
+           && matKhau.Any(char.IsUpper)
+           && matKhau.Any(char.IsDigit)
+           && matKhau.Any(c => !char.IsLetterOrDigit(c));
+
     private const int Iterations = 100_000;
     private const int SaltSize = 16;
     private const int KeySize = 32;
@@ -82,6 +90,14 @@ public sealed class TaiKhoanBUS
         }
     }
 
+    // Outside Development no demo password exists, so the first admin password comes from configuration.
+    public void KhoiTaoMatKhauAdmin(string? matKhau)
+    {
+        var tk = _taiKhoanDAL.GetByUsername("admin");
+        if (MatKhauDuManh(matKhau) && tk != null && tk.MatKhau.Contains("HashedPlaceholderValue", StringComparison.Ordinal))
+            _taiKhoanDAL.UpdatePassword(tk.TenDangNhap, HashPassword(matKhau!));
+    }
+
     public TaiKhoanDTO? KiemTraDangNhap(string tenDangNhap, string matKhau, out string error)
     {
         error = string.Empty;
@@ -129,9 +145,9 @@ public sealed class TaiKhoanBUS
             return false;
         }
 
-        if (matKhauMoi.Length < 8)
+        if (!MatKhauDuManh(matKhauMoi))
         {
-            error = "Mật khẩu mới phải có ít nhất 8 ký tự.";
+            error = QuyTacMatKhau;
             return false;
         }
 
@@ -179,9 +195,9 @@ public sealed class TaiKhoanBUS
             message = "Tên đăng nhập không được để trống và tối đa 50 ký tự.";
             return false;
         }
-        if (string.IsNullOrWhiteSpace(rawPassword) || rawPassword.Length < 8)
+        if (!MatKhauDuManh(rawPassword))
         {
-            message = "Mật khẩu khởi tạo phải có ít nhất 8 ký tự.";
+            message = QuyTacMatKhau;
             return false;
         }
         if (_taiKhoanDAL.GetByUsername(tk.TenDangNhap) != null)
@@ -252,9 +268,9 @@ public sealed class TaiKhoanBUS
     public bool DatLaiMatKhau(string targetUser, string newPassword, out string message)
     {
         targetUser = (targetUser ?? string.Empty).Trim();
-        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 8)
+        if (!MatKhauDuManh(newPassword))
         {
-            message = "Mật khẩu mới phải có ít nhất 8 ký tự.";
+            message = QuyTacMatKhau;
             return false;
         }
         if (_taiKhoanDAL.GetByUsername(targetUser) == null)

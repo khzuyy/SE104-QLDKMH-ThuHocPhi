@@ -12,7 +12,10 @@ var connStr = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Thiếu chuỗi kết nối DefaultConnection trong appsettings.json.");
 
 AppConfigBUS.ConfigureDatabase(connStr);
-TaiKhoanBUS.Instance.EnsureDemoPasswordsSeeded();
+if (builder.Environment.IsDevelopment())
+    TaiKhoanBUS.Instance.EnsureDemoPasswordsSeeded();
+else
+    TaiKhoanBUS.Instance.KhoiTaoMatKhauAdmin(builder.Configuration["AdminInitialPassword"]);
 
 // Xuất trực tiếp ký tự Unicode tiếng Việt UTF-8 thay vì HTML entity &#x...
 builder.Services.Configure<WebEncoderOptions>(options =>
@@ -54,6 +57,7 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
+    app.UseHttpsRedirection();
 }
 
 app.UseStaticFiles();
