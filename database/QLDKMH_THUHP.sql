@@ -42,6 +42,30 @@ BEGIN
 END
 GO
 
+IF OBJECT_ID(N'dbo.DOITUONG') IS NOT NULL AND COL_LENGTH(N'dbo.DOITUONG', N'DoUuTien') IS NULL
+BEGIN
+    ALTER TABLE dbo.DOITUONG ADD
+        DoUuTien INT NOT NULL CONSTRAINT DF_DOITUONG_UuTien DEFAULT (99),       -- 1 = highest priority
+        TheoHuyenVungSau BIT NOT NULL CONSTRAINT DF_DOITUONG_VungSau DEFAULT (0);
+    -- Old data ranked objects by discount rate and knew the remote-district object by its code.
+    EXEC(N'WITH x AS (SELECT DoUuTien, DENSE_RANK() OVER (ORDER BY TiLeGiamHocPhi DESC) AS r FROM dbo.DOITUONG) UPDATE x SET DoUuTien = r;
+           UPDATE dbo.DOITUONG SET TheoHuyenVungSau = 1 WHERE MaDoiTuong = ''VSVX'';');
+END
+GO
+
+IF OBJECT_ID(N'dbo.SINHVIEN') IS NOT NULL AND OBJECT_ID(N'dbo.SINHVIEN_DOITUONG') IS NULL
+BEGIN
+    CREATE TABLE dbo.SINHVIEN_DOITUONG (
+        MSSV        VARCHAR(10) NOT NULL,
+        MaDoiTuong  VARCHAR(10) NOT NULL,
+        CONSTRAINT PK_SINHVIEN_DOITUONG PRIMARY KEY (MSSV, MaDoiTuong),
+        CONSTRAINT FK_SVDT_SINHVIEN FOREIGN KEY (MSSV) REFERENCES dbo.SINHVIEN(MSSV) ON DELETE CASCADE,
+        CONSTRAINT FK_SVDT_DOITUONG FOREIGN KEY (MaDoiTuong) REFERENCES dbo.DOITUONG(MaDoiTuong)
+    );
+    EXEC(N'INSERT INTO dbo.SINHVIEN_DOITUONG (MSSV, MaDoiTuong) SELECT MSSV, MaDoiTuong FROM dbo.SINHVIEN');
+END
+GO
+
 -- Re-run guard: if the schema already exists, skip the rest of the script (no data is touched).
 IF OBJECT_ID(N'dbo.PHANQUYEN') IS NOT NULL
 BEGIN
@@ -114,6 +138,8 @@ CREATE TABLE dbo.DOITUONG (
     MaDoiTuong      VARCHAR(10)   NOT NULL,
     TenDoiTuong     NVARCHAR(100) NOT NULL,
     TiLeGiamHocPhi  DECIMAL(3,2)  NOT NULL,
+    DoUuTien        INT           NOT NULL CONSTRAINT DF_DOITUONG_UuTien DEFAULT (99),  -- 1 = highest priority
+    TheoHuyenVungSau BIT          NOT NULL CONSTRAINT DF_DOITUONG_VungSau DEFAULT (0),  -- added from HUYEN.VungSauVungXa
     CONSTRAINT PK_DOITUONG PRIMARY KEY (MaDoiTuong),
     CONSTRAINT CK_DOITUONG_TiLeGiam CHECK (TiLeGiamHocPhi >= 0.00 AND TiLeGiamHocPhi <= 1.00)
 );
@@ -134,6 +160,16 @@ CREATE TABLE dbo.SINHVIEN (
     CONSTRAINT FK_SINHVIEN_HUYEN FOREIGN KEY (MaHuyen) REFERENCES dbo.HUYEN(MaHuyen),
     CONSTRAINT FK_SINHVIEN_DOITUONG FOREIGN KEY (MaDoiTuong) REFERENCES dbo.DOITUONG(MaDoiTuong),
     CONSTRAINT FK_SINHVIEN_NGANH FOREIGN KEY (MaNganh) REFERENCES dbo.NGANH(MaNganh)
+);
+GO
+
+-- 8b. SINHVIEN_DOITUONG: every priority object of a student; SINHVIEN.MaDoiTuong is the applied one.
+CREATE TABLE dbo.SINHVIEN_DOITUONG (
+    MSSV        VARCHAR(10) NOT NULL,
+    MaDoiTuong  VARCHAR(10) NOT NULL,
+    CONSTRAINT PK_SINHVIEN_DOITUONG PRIMARY KEY (MSSV, MaDoiTuong),
+    CONSTRAINT FK_SVDT_SINHVIEN FOREIGN KEY (MSSV) REFERENCES dbo.SINHVIEN(MSSV) ON DELETE CASCADE,
+    CONSTRAINT FK_SVDT_DOITUONG FOREIGN KEY (MaDoiTuong) REFERENCES dbo.DOITUONG(MaDoiTuong)
 );
 GO
 
@@ -473,11 +509,11 @@ INSERT INTO dbo.LOAIMON (MaLoaiMon, TenLoaiMon, SoTietTrenMotTC, DonGiaTinChi) V
 ('TH', N'Thực hành',  30, 37000);
 GO
 
-INSERT INTO dbo.DOITUONG (MaDoiTuong, TenDoiTuong, TiLeGiamHocPhi) VALUES
-('LS',   N'Con liệt sĩ',                 0.80),
-('TB',   N'Con thương binh',             0.50),
-('VSVX', N'Sinh viên vùng sâu vùng xa',  0.30),
-('KUT',  N'Không thuộc diện ưu tiên',    0.00);
+INSERT INTO dbo.DOITUONG (MaDoiTuong, TenDoiTuong, TiLeGiamHocPhi, DoUuTien, TheoHuyenVungSau) VALUES
+('LS',   N'Con liệt sĩ',                 0.80, 1, 0),
+('TB',   N'Con thương binh',             0.50, 2, 0),
+('VSVX', N'Sinh viên vùng sâu vùng xa',  0.30, 3, 1),
+('KUT',  N'Không thuộc diện ưu tiên',    0.00, 4, 0);
 GO
 
 -- 4.5. Danh mục Khoa, Ngành, Tỉnh, Huyện
@@ -509,6 +545,8 @@ INSERT INTO dbo.SINHVIEN (MSSV, HoTen, NgaySinh, GioiTinh, DiaChi, MaHuyen, MaDo
 ('24520501', N'Nguyễn Duy Hiếu',   '2006-05-20', N'Nam', N'Xã Đức Liễu, Bù Đăng','BDG', 'VSVX', 'KTPM'),
 ('24520491', N'Lê Đình Hiếu',      '2006-07-10', N'Nam', N'Phường Đông Hòa',    'DA',  'KUT',  'KTPM'),
 ('24520370', N'Hà Phan Khánh Duy', '2006-09-18', N'Nam', N'KTX Khu B, Thủ Đức', 'TDC', 'TB',   'KTPM');
+
+INSERT INTO dbo.SINHVIEN_DOITUONG (MSSV, MaDoiTuong) SELECT MSSV, MaDoiTuong FROM dbo.SINHVIEN;
 GO
 
 -- Lưu ý: Chuỗi MatKhau dưới đây là giá trị placeholder dạng băm SHA256/PBKDF2 minh họa khi khởi tạo

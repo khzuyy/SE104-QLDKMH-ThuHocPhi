@@ -40,7 +40,7 @@ public class ThamSoDAL
 
     public List<DoiTuongDTO> GetAllDoiTuong()
     {
-        var dt = _db.ExecuteQuery("SELECT MaDoiTuong, TenDoiTuong, TiLeGiamHocPhi FROM dbo.DOITUONG ORDER BY TiLeGiamHocPhi DESC");
+        var dt = _db.ExecuteQuery("SELECT MaDoiTuong, TenDoiTuong, TiLeGiamHocPhi, DoUuTien, TheoHuyenVungSau FROM dbo.DOITUONG ORDER BY DoUuTien");
         var list = new List<DoiTuongDTO>(dt.Rows.Count);
         foreach (DataRow r in dt.Rows) list.Add(new DoiTuongDTO(r));
         return list;

@@ -24,20 +24,39 @@ public class AcademicBusTests
     }
 
     [Fact]
-    public void TC08_SinhVienBUS_ChuanHoaDoiTuongUuTien_SelectsHighestDiscountRate()
+    public void TC08_SinhVienBUS_AppliesHighestPriorityObjectAndFollowsDistrict()
     {
-        // BDG = Huyện Bù Đăng (VungSauVungXa = 1 -> 30%), TDC = Thủ Đức (0%)
-        var upgKut = SinhVienBUS.Instance.ChuanHoaDoiTuongUuTien("BDG", "KUT", out var autoAppliedKut);
-        Assert.True(autoAppliedKut);
-        Assert.Equal("VSVX", upgKut);
+        TestDbFixture.CleanupTestData();
+        try
+        {
+            var sv = new SinhVienDTO
+            {
+                MSSV = "TSV99008", HoTen = "Sinh viên đa đối tượng", NgaySinh = DateTime.Today.AddYears(-20),
+                GioiTinh = "Nam", MaHuyen = "BDG", MaNganh = "KTPM"
+            };
+            Assert.True(SinhVienBUS.Instance.ThemSinhVien(sv, out var msg), msg);
+            var loaded = SinhVienBUS.Instance.GetByMSSV("TSV99008")!;
+            Assert.Equal("VSVX", loaded.MaDoiTuong);
+            Assert.Equal(new[] { "VSVX" }, loaded.DsDoiTuong);
 
-        var keepTb = SinhVienBUS.Instance.ChuanHoaDoiTuongUuTien("BDG", "TB", out var autoAppliedTb);
-        Assert.False(autoAppliedTb);
-        Assert.Equal("TB", keepTb);
+            sv.DsDoiTuong = new List<string> { "TB", "LS" };
+            Assert.True(SinhVienBUS.Instance.CapNhatSinhVien(sv, out msg), msg);
+            loaded = SinhVienBUS.Instance.GetByMSSV("TSV99008")!;
+            Assert.Equal("LS", loaded.MaDoiTuong);
+            Assert.Equal(3, loaded.DsDoiTuong.Count);
 
-        var keepKutUrban = SinhVienBUS.Instance.ChuanHoaDoiTuongUuTien("TDC", "KUT", out var autoAppliedUrban);
-        Assert.False(autoAppliedUrban);
-        Assert.Equal("KUT", keepKutUrban);
+            sv.MaHuyen = "TDC";
+            sv.DsDoiTuong = new List<string>();
+            sv.MaDoiTuong = string.Empty;
+            Assert.True(SinhVienBUS.Instance.CapNhatSinhVien(sv, out msg), msg);
+            loaded = SinhVienBUS.Instance.GetByMSSV("TSV99008")!;
+            Assert.Equal("KUT", loaded.MaDoiTuong);
+            Assert.Equal(new[] { "KUT" }, loaded.DsDoiTuong);
+        }
+        finally
+        {
+            TestDbFixture.CleanupTestData();
+        }
     }
 
     [Fact]

@@ -102,6 +102,10 @@
                                 <span class="uit-pill @(sv.TiLeGiamHocPhi > 0 ? "uit-pill-green" : "uit-pill-neutral")">
                                     @sv.TenDoiTuong (-@giamPct%)
                                 </span>
+                                @if (sv.DsDoiTuong.Count > 1)
+                                {
+                                    <div style="font-size: 12px; color: var(--uit-muted);">Thuộc: @string.Join(", ", Model.DoiTuongs.Where(d => sv.DsDoiTuong.Contains(d.MaDoiTuong)).Select(d => d.TenDoiTuong))</div>
+                                }
                             </td>
                             <td class="text-end text-nowrap">
                                 <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick='openEditSvModal(@Html.Raw(JsonSerializer.Serialize(sv, jsonOpts)))'>
@@ -182,15 +186,20 @@
                             <label for="svNganh" class="form-label">Ngành học</label>
                             <select id="svNganh" name="MaNganh" class="form-select" required></select>
                         </div>
-                        <div class="col-md-4">
-                            <label for="svDoiTuong" class="form-label">Đối tượng ưu tiên</label>
-                            <select id="svDoiTuong" name="MaDoiTuong" class="form-select" required>
-                                @foreach (var dt in Model.DoiTuongs)
+                        <fieldset class="col-12">
+                            <legend class="form-label fs-6">Đối tượng ưu tiên (chọn tất cả đối tượng sinh viên thuộc về)</legend>
+                            <div class="d-flex flex-wrap gap-3">
+                                @foreach (var dt in Model.DoiTuongs.Where(d => d.TiLeGiamHocPhi > 0 || d.TheoHuyenVungSau))
                                 {
-                                    <option value="@dt.MaDoiTuong" data-rate="@dt.TiLeGiamHocPhi">@dt.TenDoiTuong (@((dt.TiLeGiamHocPhi * 100m).ToString("0"))%)</option>
+                                    <label class="form-check">
+                                        <input type="checkbox" class="form-check-input sv-dt" name="DsDoiTuong" value="@dt.MaDoiTuong"
+                                               data-vungsau="@(dt.TheoHuyenVungSau ? "1" : null)" data-uutien="@dt.DoUuTien"
+                                               data-ten="@dt.TenDoiTuong (@((dt.TiLeGiamHocPhi * 100m).ToString("0"))%)" />
+                                        <span class="form-check-label">@dt.TenDoiTuong (@((dt.TiLeGiamHocPhi * 100m).ToString("0"))%)@(dt.TheoHuyenVungSau ? " — theo huyện" : "")</span>
+                                    </label>
                                 }
-                            </select>
-                        </div>
+                            </div>
+                        </fieldset>
 
                         <div class="col-12">
                             <label for="svDiaChi" class="form-label">Địa chỉ liên hệ</label>
@@ -239,21 +248,17 @@
             if (selectedMaNganh) sel.value = selectedMaNganh;
         }
 
+        // The remote-district object follows the district; the server applies the highest priority one.
         function updatePriorityNote() {
             const hSel = document.getElementById("svHuyen");
-            const dtSel = document.getElementById("svDoiTuong");
-            const note = document.getElementById("svPriorityNote");
             const optH = hSel.options[hSel.selectedIndex];
-            const optDt = dtSel.options[dtSel.selectedIndex];
-            const isVsvx = optH && optH.getAttribute("data-vsvx") === "true";
-            const rate = optDt ? parseFloat(optDt.getAttribute("data-rate") || "0") : 0;
-
-            if (isVsvx && rate < 0.30) {
-                note.textContent = "Huyện quê quán thuộc diện Vùng sâu/vùng xa — khi lưu, hệ thống sẽ tự động áp dụng mức miễn giảm 30%.";
-                note.classList.remove("d-none");
-            } else {
-                note.classList.add("d-none");
-            }
+            const isVsvx = !!optH && optH.getAttribute("data-vsvx") === "true";
+            const boxes = [...document.querySelectorAll(".sv-dt")];
+            boxes.filter(b => b.dataset.vungsau).forEach(b => { b.checked = isVsvx; b.disabled = true; });
+            const top = boxes.filter(b => b.checked).sort((a, b) => a.dataset.uutien - b.dataset.uutien)[0];
+            const note = document.getElementById("svPriorityNote");
+            note.textContent = top ? `Đối tượng được áp dụng khi lưu: ${top.dataset.ten}.` : "";
+            note.classList.toggle("d-none", !top);
         }
 
         function updateAgeHint() {
@@ -282,7 +287,7 @@
         document.getElementById("svTinh").addEventListener("change", e => populateHuyen(e.target.value));
         document.getElementById("svKhoa").addEventListener("change", e => populateNganh(e.target.value));
         document.getElementById("svHuyen").addEventListener("change", updatePriorityNote);
-        document.getElementById("svDoiTuong").addEventListener("change", updatePriorityNote);
+        document.querySelectorAll(".sv-dt").forEach(b => b.addEventListener("change", updatePriorityNote));
         document.getElementById("svNgaySinh").addEventListener("input", updateAgeHint);
 
         function openCreateSvModal() {
@@ -297,7 +302,7 @@
             document.getElementById("svGioiTinh").value = "Nam";
             document.getElementById("svNgaySinh").value = "2006-05-15";
             document.getElementById("svDiaChi").value = "";
-            document.getElementById("svDoiTuong").value = "KUT";
+            document.querySelectorAll(".sv-dt").forEach(b => b.checked = false);
             populateHuyen(document.getElementById("svTinh").value);
             populateNganh(document.getElementById("svKhoa").value);
             updateAgeHint();
@@ -320,7 +325,7 @@
             populateHuyen(document.getElementById("svTinh").value, sv.maHuyen);
             if (sv.maKhoa) document.getElementById("svKhoa").value = sv.maKhoa;
             populateNganh(document.getElementById("svKhoa").value, sv.maNganh);
-            document.getElementById("svDoiTuong").value = sv.maDoiTuong;
+            document.querySelectorAll(".sv-dt").forEach(b => b.checked = sv.dsDoiTuong.includes(b.value));
             updatePriorityNote();
             updateAgeHint();
             svModal.show();

@@ -19,7 +19,7 @@ public class TuitionAndConcurrencyTests
             NgaySinh = DateTime.Today.AddYears(-20),
             GioiTinh = "Nam",
             DiaChi = "Thủ Đức",
-            MaHuyen = "TDC",
+            MaHuyen = maDoiTuong == "VSVX" ? "BDG" : "TDC", // the remote-district object follows the district
             MaDoiTuong = maDoiTuong,
             MaNganh = "KTPM"
         }, out var msg);
