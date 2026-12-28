@@ -9,7 +9,7 @@ namespace QLDKMH.Web.Controllers;
 public class SinhVienController : Controller
 {
     [RequireScreen("vHoSoSinhVien")]
-    public IActionResult Index(string? kw = null, string? maNganh = null, string? maDoiTuong = null, int page = 1)
+    public IActionResult Index(string? kw = null, string? maNganh = null, string? maDoiTuong = null, int page = 1, string? maKhoa = null)
     {
         ViewData["Title"] = "Hồ sơ sinh viên";
         ViewData["ActiveScreen"] = "vHoSoSinhVien";
@@ -19,9 +19,9 @@ public class SinhVienController : Controller
         SinhVienBUS.Instance.GetGioiHanTuoi(out var minTuoi, out var maxTuoi);
 
         page = Math.Max(1, page);
-        var danhSach = SinhVienBUS.Instance.GetPage(kw, maNganh, maDoiTuong, page, out var total);
+        var danhSach = SinhVienBUS.Instance.GetPage(kw, maNganh, maDoiTuong, maKhoa, page, out var total);
         if (danhSach.Count == 0 && page > 1) // e.g. the last row of the last page was deleted
-            return RedirectToAction(nameof(Index), new { kw, maNganh, maDoiTuong });
+            return RedirectToAction(nameof(Index), new { kw, maNganh, maDoiTuong, maKhoa });
 
         var vm = new SinhVienPageViewModel
         {
@@ -32,6 +32,7 @@ public class SinhVienController : Controller
             MaxTuoi = maxTuoi,
             DanhSach = danhSach,
             Trang = page,
+            MaKhoa = maKhoa ?? string.Empty,
             TongSo = total,
             Tinhs = SinhVienBUS.Instance.GetAllTinh(),
             Huyens = SinhVienBUS.Instance.GetAllHuyen(),

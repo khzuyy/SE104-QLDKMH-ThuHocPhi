@@ -22,6 +22,16 @@
             <label for="kwInput" class="visually-hidden">Tìm theo MSSV hoặc họ tên</label>
             <input id="kwInput" name="kw" value="@Model.Keyword" class="form-control" placeholder="Tìm theo MSSV hoặc họ tên..." />
         </div>
+        <div style="min-width: 190px;">
+            <label for="filterKhoa" class="visually-hidden">Lọc theo khoa</label>
+            <select id="filterKhoa" name="maKhoa" class="form-select">
+                <option value="">Tất cả khoa</option>
+                @foreach (var k in Model.Khoas)
+                {
+                    <option value="@k.MaKhoa" selected="@(Model.MaKhoa == k.MaKhoa)">@k.TenKhoa</option>
+                }
+            </select>
+        </div>
         <div style="min-width: 200px;">
             <label for="filterNganh" class="visually-hidden">Lọc theo ngành</label>
             <select id="filterNganh" name="maNganh" class="form-select">
@@ -45,7 +55,7 @@
         <button type="submit" class="uit-btn-outline">
             <i class="bi bi-search" aria-hidden="true"></i> Lọc
         </button>
-        @if (!string.IsNullOrWhiteSpace(Model.Keyword) || !string.IsNullOrWhiteSpace(Model.MaNganh) || !string.IsNullOrWhiteSpace(Model.MaDoiTuong))
+        @if (!string.IsNullOrWhiteSpace(Model.Keyword) || !string.IsNullOrWhiteSpace(Model.MaKhoa) || !string.IsNullOrWhiteSpace(Model.MaNganh) || !string.IsNullOrWhiteSpace(Model.MaDoiTuong))
         {
             <a asp-controller="SinhVien" asp-action="Index" class="uit-btn-outline">Đặt lại</a>
         }
@@ -129,10 +139,10 @@
                 <span class="small" style="color: var(--uit-muted);">Trang @Model.Trang / @soTrang</span>
                 <ul class="pagination pagination-sm mb-0">
                     <li class="page-item @(Model.Trang <= 1 ? "disabled" : "")">
-                        <a class="page-link" asp-action="Index" asp-route-kw="@Model.Keyword" asp-route-maNganh="@Model.MaNganh" asp-route-maDoiTuong="@Model.MaDoiTuong" asp-route-page="@(Model.Trang - 1)">Trước</a>
+                        <a class="page-link" asp-action="Index" asp-route-kw="@Model.Keyword" asp-route-maNganh="@Model.MaNganh" asp-route-maDoiTuong="@Model.MaDoiTuong" asp-route-maKhoa="@Model.MaKhoa" asp-route-page="@(Model.Trang - 1)">Trước</a>
                     </li>
                     <li class="page-item @(Model.Trang >= soTrang ? "disabled" : "")">
-                        <a class="page-link" asp-action="Index" asp-route-kw="@Model.Keyword" asp-route-maNganh="@Model.MaNganh" asp-route-maDoiTuong="@Model.MaDoiTuong" asp-route-page="@(Model.Trang + 1)">Sau</a>
+                        <a class="page-link" asp-action="Index" asp-route-kw="@Model.Keyword" asp-route-maNganh="@Model.MaNganh" asp-route-maDoiTuong="@Model.MaDoiTuong" asp-route-maKhoa="@Model.MaKhoa" asp-route-page="@(Model.Trang + 1)">Sau</a>
                     </li>
                 </ul>
             </nav>

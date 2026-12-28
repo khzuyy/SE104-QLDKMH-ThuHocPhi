@@ -8,7 +8,7 @@ public class TraCuuDAL
 {
     private readonly DataProvider _db = DataProvider.Instance;
 
-    public List<SinhVienDTO> TraCuuSinhVien(string? keyword = null, string? maNganh = null, string? onlyMssv = null)
+    public List<SinhVienDTO> TraCuuSinhVien(string? keyword = null, string? maNganh = null, string? onlyMssv = null, string? maKhoa = null)
     {
         const string sql = @"
             SELECT MSSV, HoTen, NgaySinh, GioiTinh, DiaChi,
@@ -18,12 +18,14 @@ public class TraCuuDAL
             FROM dbo.v_TraCuuSinhVien
             WHERE (@OnlyMssv = '' OR MSSV = @OnlyMssv)
               AND (@MaNganh = '' OR MaNganh = @MaNganh)
+              AND (@MaKhoa = '' OR MaKhoa = @MaKhoa)
               AND (@Keyword = N'' OR MSSV LIKE N'%' + @Keyword + N'%' OR HoTen LIKE N'%' + @Keyword + N'%' OR TenHuyen LIKE N'%' + @Keyword + N'%')
             ORDER BY MSSV";
 
         var dt = _db.ExecuteQuery(sql, new[]
         {
             new SqlParameter("@OnlyMssv", SqlDbType.VarChar, 10) { Value = (onlyMssv ?? string.Empty).Trim() },
+            new SqlParameter("@MaKhoa", SqlDbType.VarChar, 10) { Value = (maKhoa ?? string.Empty).Trim() },
             new SqlParameter("@MaNganh", SqlDbType.VarChar, 10) { Value = (maNganh ?? string.Empty).Trim() },
             new SqlParameter("@Keyword", SqlDbType.NVarChar, 100) { Value = (keyword ?? string.Empty).Trim() }
         });
@@ -34,7 +36,7 @@ public class TraCuuDAL
         return list;
     }
 
-    public List<ChuongTrinhHocDTO> TraCuuChuongTrinhHoc(string? keyword = null, string? maNganh = null)
+    public List<ChuongTrinhHocDTO> TraCuuChuongTrinhHoc(string? keyword = null, string? maNganh = null, string? maKhoa = null)
     {
         const string sql = @"
             SELECT cth.MaCTHoc, cth.MaNganh, cth.MaMonHoc, cth.HocKyCT, cth.GhiChu,
@@ -46,11 +48,13 @@ public class TraCuuDAL
             INNER JOIN dbo.MONHOC mh ON cth.MaMonHoc = mh.MaMonHoc
             INNER JOIN dbo.LOAIMON lm ON mh.MaLoaiMon = lm.MaLoaiMon
             WHERE (@MaNganh = '' OR cth.MaNganh = @MaNganh)
+              AND (@MaKhoa = '' OR n.MaKhoa = @MaKhoa)
               AND (@Keyword = N'' OR cth.MaMonHoc LIKE N'%' + @Keyword + N'%' OR mh.TenMonHoc LIKE N'%' + @Keyword + N'%' OR n.TenNganh LIKE N'%' + @Keyword + N'%')
             ORDER BY n.TenNganh, cth.HocKyCT, cth.MaMonHoc";
 
         var dt = _db.ExecuteQuery(sql, new[]
         {
+            new SqlParameter("@MaKhoa", SqlDbType.VarChar, 10) { Value = (maKhoa ?? string.Empty).Trim() },
             new SqlParameter("@MaNganh", SqlDbType.VarChar, 10) { Value = (maNganh ?? string.Empty).Trim() },
             new SqlParameter("@Keyword", SqlDbType.NVarChar, 100) { Value = (keyword ?? string.Empty).Trim() }
         });

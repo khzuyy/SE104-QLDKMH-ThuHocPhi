@@ -89,7 +89,9 @@ public class TraCuuPageViewModel
     public string Keyword { get; set; } = string.Empty;
     public string MaNganh { get; set; } = string.Empty;
     public string MaHocKy { get; set; } = string.Empty;
+    public string MaKhoa { get; set; } = string.Empty;
 
+    public List<KhoaDTO> Khoas { get; set; } = new();
     public List<NganhDTO> Nganhs { get; set; } = new();
     public List<HocKyDTO> HocKys { get; set; } = new();
 

@@ -12,11 +12,11 @@ public sealed class TraCuuBUS
 
     private TraCuuBUS() { }
 
-    public List<SinhVienDTO> TraCuuSinhVien(string? keyword = null, string? maNganh = null, string? onlyMssv = null)
-        => _dal.TraCuuSinhVien(keyword, maNganh, onlyMssv);
+    public List<SinhVienDTO> TraCuuSinhVien(string? keyword = null, string? maNganh = null, string? onlyMssv = null, string? maKhoa = null)
+        => _dal.TraCuuSinhVien(keyword, maNganh, onlyMssv, maKhoa);
 
-    public List<ChuongTrinhHocDTO> TraCuuChuongTrinhHoc(string? keyword = null, string? maNganh = null)
-        => _dal.TraCuuChuongTrinhHoc(keyword, maNganh);
+    public List<ChuongTrinhHocDTO> TraCuuChuongTrinhHoc(string? keyword = null, string? maNganh = null, string? maKhoa = null)
+        => _dal.TraCuuChuongTrinhHoc(keyword, maNganh, maKhoa);
 
     public List<PhieuDKMHDTO> TraCuuPhieuDKHP(string? keyword = null, string? maHocKy = null, string? onlyMssv = null)
         => _dal.TraCuuPhieuDKHP(keyword, maHocKy, onlyMssv);

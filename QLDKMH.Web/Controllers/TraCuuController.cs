@@ -9,7 +9,7 @@ namespace QLDKMH.Web.Controllers;
 public class TraCuuController : Controller
 {
     [RequireScreen("vTraCuu")]
-    public IActionResult Index(string? tab = null, string? kw = null, string? maNganh = null, string? maHK = null)
+    public IActionResult Index(string? tab = null, string? kw = null, string? maNganh = null, string? maHK = null, string? maKhoa = null)
     {
         ViewData["Title"] = "Tra cứu";
         ViewData["ActiveScreen"] = "vTraCuu";
@@ -31,10 +31,12 @@ public class TraCuuController : Controller
             Keyword = kw ?? string.Empty,
             MaNganh = maNganh ?? string.Empty,
             MaHocKy = maHK ?? string.Empty,
+            MaKhoa = maKhoa ?? string.Empty,
+            Khoas = SinhVienBUS.Instance.GetAllKhoa(),
             Nganhs = SinhVienBUS.Instance.GetAllNganh(),
             HocKys = MonHocMoBUS.Instance.GetAllHocKy(),
-            KetQuaSinhVien = TraCuuBUS.Instance.TraCuuSinhVien(kw, maNganh, onlyMssv),
-            KetQuaCTH = TraCuuBUS.Instance.TraCuuChuongTrinhHoc(kw, maNganh),
+            KetQuaSinhVien = TraCuuBUS.Instance.TraCuuSinhVien(kw, maNganh, onlyMssv, maKhoa),
+            KetQuaCTH = TraCuuBUS.Instance.TraCuuChuongTrinhHoc(kw, maNganh, maKhoa),
             KetQuaPhieuDK = TraCuuBUS.Instance.TraCuuPhieuDKHP(kw, maHK, onlyMssv),
             KetQuaCongNo = TraCuuBUS.Instance.TraCuuCongNo(kw, maHK, onlyMssv),
             KetQuaBienLai = TraCuuBUS.Instance.TraCuuBienLai(kw, maHK, onlyMssv)

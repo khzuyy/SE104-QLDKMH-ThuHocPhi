@@ -11,6 +11,7 @@ public class SinhVienPageViewModel
     public int MaxTuoi { get; set; } = 25;
 
     public List<SinhVienDTO> DanhSach { get; set; } = new();
+    public string MaKhoa { get; set; } = string.Empty;
     public int Trang { get; set; } = 1;
     public int TongSo { get; set; }
     public List<TinhDTO> Tinhs { get; set; } = new();

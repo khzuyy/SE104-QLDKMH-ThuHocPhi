@@ -10,9 +10,9 @@ public class SinhVienDAL
 
     // page = 0 returns every match; total counts all matches of the filter.
     public List<SinhVienDTO> GetList(string? keyword = null, string? maNganh = null, string? maDoiTuong = null)
-        => GetPage(keyword, maNganh, maDoiTuong, 0, 0, out _);
+        => GetPage(keyword, maNganh, maDoiTuong, null, 0, 0, out _);
 
-    public List<SinhVienDTO> GetPage(string? keyword, string? maNganh, string? maDoiTuong, int page, int pageSize, out int total)
+    public List<SinhVienDTO> GetPage(string? keyword, string? maNganh, string? maDoiTuong, string? maKhoa, int page, int pageSize, out int total)
     {
         const string sql = @"
             SELECT sv.MSSV, sv.HoTen, sv.NgaySinh, sv.GioiTinh, sv.DiaChi,
@@ -30,6 +30,7 @@ public class SinhVienDAL
             INNER JOIN dbo.KHOA k      ON n.MaKhoa = k.MaKhoa
             WHERE (@Keyword = N'' OR sv.MSSV LIKE N'%' + @Keyword + N'%' OR sv.HoTen LIKE N'%' + @Keyword + N'%')
               AND (@MaNganh = '' OR sv.MaNganh = @MaNganh)
+              AND (@MaKhoa = '' OR n.MaKhoa = @MaKhoa)
               AND (@MaDoiTuong = '' OR EXISTS (SELECT 1 FROM dbo.SINHVIEN_DOITUONG f WHERE f.MSSV = sv.MSSV AND f.MaDoiTuong = @MaDoiTuong))
             ORDER BY sv.MSSV
             OFFSET @Skip ROWS FETCH NEXT @Take ROWS ONLY";
@@ -39,6 +40,7 @@ public class SinhVienDAL
             new SqlParameter("@Keyword", SqlDbType.NVarChar, 100) { Value = (keyword ?? string.Empty).Trim() },
             new SqlParameter("@MaNganh", SqlDbType.VarChar, 10) { Value = (maNganh ?? string.Empty).Trim() },
             new SqlParameter("@MaDoiTuong", SqlDbType.VarChar, 10) { Value = (maDoiTuong ?? string.Empty).Trim() },
+            new SqlParameter("@MaKhoa", SqlDbType.VarChar, 10) { Value = (maKhoa ?? string.Empty).Trim() },
             new SqlParameter("@Skip", SqlDbType.Int) { Value = page > 0 ? (page - 1) * pageSize : 0 },
             new SqlParameter("@Take", SqlDbType.Int) { Value = page > 0 ? pageSize : int.MaxValue }
         });

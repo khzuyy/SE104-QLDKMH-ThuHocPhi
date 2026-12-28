@@ -24,6 +24,16 @@
             <input id="tcKw" name="kw" value="@Model.Keyword" class="form-control" placeholder="Nhập từ khóa (MSSV, họ tên, mã môn, số phiếu...)" />
         </div>
         <div style="min-width: 190px;">
+            <label for="filterKhoa" class="visually-hidden">Lọc theo khoa</label>
+            <select id="filterKhoa" name="maKhoa" class="form-select">
+                <option value="">Tất cả khoa</option>
+                @foreach (var k in Model.Khoas)
+                {
+                    <option value="@k.MaKhoa" selected="@(Model.MaKhoa == k.MaKhoa)">@k.TenKhoa</option>
+                }
+            </select>
+        </div>
+        <div style="min-width: 190px;">
             <label for="tcNganh" class="visually-hidden">Ngành học</label>
             <select id="tcNganh" name="maNganh" class="form-select">
                 <option value="">Tất cả ngành học</option>
