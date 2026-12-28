@@ -14,6 +14,11 @@ GO
 USE QLDKMH_THUHP;
 GO
 
+-- Readers see the last committed rows instead of blocking (and deadlocking) with writers.
+IF (SELECT is_read_committed_snapshot_on FROM sys.databases WHERE database_id = DB_ID()) = 0
+    ALTER DATABASE CURRENT SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE;
+GO
+
 -- Upgrades for a database created by an older version of this script (no-op on a fresh one).
 IF OBJECT_ID(N'dbo.HOCKY') IS NOT NULL AND COL_LENGTH(N'dbo.HOCKY', N'NgayMoDangKy') IS NULL
 BEGIN
