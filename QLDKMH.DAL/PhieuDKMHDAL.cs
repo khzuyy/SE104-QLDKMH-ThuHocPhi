@@ -53,19 +53,21 @@ public class PhieuDKMHDAL
         return list;
     }
 
-    public HashSet<string> GetPreviousRegisteredMonHocIds(string mssv, string excludeMaHocKy)
+    public HashSet<string> GetPreviousRegisteredMonHocIds(string mssv, string maHocKy)
     {
         const string sql = @"
             SELECT DISTINCT mm.MaMonHoc
             FROM dbo.CTPHIEUDKMH ct
             INNER JOIN dbo.PHIEUDKMH p ON ct.SoPhieuDK = p.SoPhieuDK
             INNER JOIN dbo.DSMONHOCMO mm ON ct.MaMonMo = mm.MaMonMo
-            WHERE p.MSSV = @MSSV AND p.MaHocKy <> @ExcludeHK";
+            INNER JOIN dbo.HOCKY hk ON p.MaHocKy = hk.MaHocKy
+            WHERE p.MSSV = @MSSV
+              AND hk.NgayBatDau < (SELECT NgayBatDau FROM dbo.HOCKY WHERE MaHocKy = @MaHocKy)";
 
         var dt = _db.ExecuteQuery(sql, new[]
         {
             new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = mssv },
-            new SqlParameter("@ExcludeHK", SqlDbType.VarChar, 10) { Value = excludeMaHocKy }
+            new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = maHocKy }
         });
 
         var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

@@ -26,6 +26,23 @@ public class TuitionAndConcurrencyTests
         Assert.True(ok, msg);
     }
 
+    // Registration history for the prerequisite rule: IT003 taken in a temporary semester.
+    private static void GiveIT003History(string mssv, string maHocKy, string ngayBatDau)
+    {
+        DataProvider.Instance.ExecuteNonQuery(
+            $@"IF NOT EXISTS (SELECT 1 FROM HOCKY WHERE MaHocKy = '{maHocKy}')
+               BEGIN
+                   INSERT INTO HOCKY (MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi)
+                   VALUES ('{maHocKy}', N'Test', '2025-2026', '{ngayBatDau}', '{ngayBatDau}', '{ngayBatDau}');
+                   INSERT INTO DSMONHOCMO (MaMonMo, MaHocKy, MaMonHoc, SoLuongToiDa, SoLuongDaDangKy, TrangThaiMo)
+                   VALUES ('TMM_{maHocKy}', '{maHocKy}', 'IT003', 80, 0, 1);
+               END
+               INSERT INTO PHIEUDKMH (SoPhieuDK, MSSV, MaHocKy, NgayLap, TongSoTinChi, TongHocPhiGoc, TiLeGiamApDung, TongTienPhaiDong, SoTienDaDong, SoTienConLai)
+               VALUES ('T{mssv}{maHocKy[^1]}', '{mssv}', '{maHocKy}', '{ngayBatDau}', 4, 0, 0, 0, 0, 0);
+               INSERT INTO CTPHIEUDKMH (SoPhieuDK, MaMonMo, SoTinChi, DonGiaTaiThoiDiemDK, HocPhiMon)
+               VALUES ('T{mssv}{maHocKy[^1]}', 'TMM_{maHocKy}', 4, 27000, 108000);");
+    }
+
     [Fact]
     public void TC13_PhieuDKMHBUS_EnforcesCreditBoundariesAndCalculatesTuition()
     {
@@ -56,6 +73,32 @@ public class TuitionAndConcurrencyTests
             Assert.False(missingPrereq);
             Assert.Contains("tiên quyết", prereqMsg, StringComparison.OrdinalIgnoreCase);
 
+            // Prerequisite taken in the same batch does not count
+            var sameBatch = PhieuDKMHBUS.Instance.LuuPhieuDKMH(
+                "TSV99010",
+                "HK1_2627",
+                new[] { "HK1_IT003", "HK1_IT004", "HK1_IT004TH", "HK1_SE104", "HK1_SE104TH" },
+                isStudentActor: true,
+                out _,
+                out var sameMsg);
+            Assert.False(sameBatch);
+            Assert.Contains("tiên quyết", sameMsg, StringComparison.OrdinalIgnoreCase);
+
+            // Prerequisite registered in a LATER semester does not count either
+            GiveIT003History("TSV99010", "THK99B", "2027-02-01");
+            var later = PhieuDKMHBUS.Instance.LuuPhieuDKMH(
+                "TSV99010",
+                "HK1_2627",
+                new[] { "HK1_IT004", "HK1_IT004TH", "HK1_SE104", "HK1_SE104TH" },
+                isStudentActor: true,
+                out _,
+                out var laterMsg);
+            Assert.False(later);
+            Assert.Contains("tiên quyết", laterMsg, StringComparison.OrdinalIgnoreCase);
+
+            // Once IT003 is registered in an EARLIER semester, IT004 is allowed
+            GiveIT003History("TSV99010", "THK99A", "2026-02-01");
+
             // Valid 14 TC registration (3 LT * 27k = 270k, 2 TH * 37k = 148k -> 418k, 30% discount -> 292,600)
             var validOk = PhieuDKMHBUS.Instance.LuuPhieuDKMH(
                 "TSV99010",
@@ -84,6 +127,7 @@ public class TuitionAndConcurrencyTests
         try
         {
             CreateTempStudent("TSV99011", "KUT");
+            GiveIT003History("TSV99011", "THK99A", "2026-02-01");
             Assert.True(PhieuDKMHBUS.Instance.LuuPhieuDKMH(
                 "TSV99011",
                 "HK1_2627",
@@ -132,6 +176,8 @@ public class TuitionAndConcurrencyTests
         {
             CreateTempStudent("TSV99021", "KUT");
             CreateTempStudent("TSV99022", "KUT");
+            GiveIT003History("TSV99021", "THK99A", "2026-02-01");
+            GiveIT003History("TSV99022", "THK99A", "2026-02-01");
 
             // Setup 2 auxiliary courses (7 TC + 3 TC? Wait: we only need enough TC for valid registration!
             // Existing IT003(4) + SE104(3) + IT004(3) = 10 TC, PLUS 1 special race class TMH9909 (2 TC) -> 12 TC total!

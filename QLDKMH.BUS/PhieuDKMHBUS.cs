@@ -98,15 +98,13 @@ public sealed class PhieuDKMHBUS
             selectedClasses.Add(mm);
         }
 
-        // Kiểm tra môn tiên quyết (đã đăng ký ở kỳ trước hoặc cùng đợt đăng ký)
-        var currentMonHocIds = selectedClasses.Select(x => x.MaMonHoc).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Prerequisites count only if registered in an earlier semester.
         foreach (var mm in selectedClasses)
         {
             if (!string.IsNullOrWhiteSpace(mm.MaMonTienQuyet) &&
-                !prevMonHocIds.Contains(mm.MaMonTienQuyet) &&
-                !currentMonHocIds.Contains(mm.MaMonTienQuyet))
+                !prevMonHocIds.Contains(mm.MaMonTienQuyet))
             {
-                message = $"Môn {mm.MaMonHoc} ({mm.TenMonHoc}) yêu cầu môn tiên quyết {mm.MaMonTienQuyet}.";
+                message = $"Môn {mm.MaMonHoc} ({mm.TenMonHoc}) yêu cầu môn tiên quyết {mm.MaMonTienQuyet} đã đăng ký ở học kỳ trước.";
                 return false;
             }
         }
