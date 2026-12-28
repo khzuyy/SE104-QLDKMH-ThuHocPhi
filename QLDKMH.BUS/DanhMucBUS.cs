@@ -60,6 +60,13 @@ public sealed class DanhMucBUS
             }
         }
 
+        if (laSua && dm.Bang == "DOITUONG" && !ConDoiTuongMacDinh((string)values[0],
+                (decimal)values[Cot(dm, "TiLeGiamHocPhi")], (bool)values[Cot(dm, "TheoHuyenVungSau")]))
+        {
+            message = MatMacDinh;
+            return false;
+        }
+
         try
         {
             var ok = laSua ? _dal.Update(dm, values) : _dal.Insert(dm, values);
@@ -80,6 +87,12 @@ public sealed class DanhMucBUS
 
     public bool Xoa(DanhMucDTO dm, string ma, out string message)
     {
+        if (dm.Bang == "DOITUONG" && !ConDoiTuongMacDinh((ma ?? string.Empty).Trim(), null, false))
+        {
+            message = MatMacDinh;
+            return false;
+        }
+
         try
         {
             var ok = _dal.Delete(dm, (ma ?? string.Empty).Trim());
@@ -92,6 +105,16 @@ public sealed class DanhMucBUS
             return false;
         }
     }
+
+    public const string MatMacDinh = "Phải luôn còn một đối tượng giảm 0% không gán theo huyện để làm mặc định cho sinh viên không thuộc diện ưu tiên.";
+
+    private static int Cot(DanhMucDTO dm, string cot) => Array.FindIndex(dm.Cot, c => c.Cot == cot);
+
+    // Students without any priority object get a 0% object, so one must survive the change.
+    // tiLe = null means the object is being deleted.
+    private bool ConDoiTuongMacDinh(string ma, decimal? tiLe, bool theoHuyen)
+        => (tiLe == 0 && !theoHuyen) || _svDAL.GetAllDoiTuong().Any(d =>
+            d.TiLeGiamHocPhi == 0 && !d.TheoHuyenVungSau && !string.Equals(d.MaDoiTuong, ma, StringComparison.OrdinalIgnoreCase));
 
     // A district's remote flag or an object's priority decides which object each student gets.
     private void ApDungLaiDoiTuong(DanhMucDTO dm)

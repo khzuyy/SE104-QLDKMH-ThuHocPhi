@@ -95,6 +95,13 @@ public sealed class ThamSoBUS
             }
         }
 
+        if (!_dal.GetAllDoiTuong().Any(d => !d.TheoHuyenVungSau &&
+                (doiTuongValues.TryGetValue(d.MaDoiTuong, out var moi) ? moi : d.TiLeGiamHocPhi) == 0))
+        {
+            message = DanhMucBUS.MatMacDinh;
+            return false;
+        }
+
         var hocKys = _dal.GetAllHocKy();
         foreach (var (maHk, (mo, dong)) in dangKyValues ?? new Dictionary<string, (DateTime, DateTime)>())
         {
