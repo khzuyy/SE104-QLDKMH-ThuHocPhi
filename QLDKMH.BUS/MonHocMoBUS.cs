@@ -11,6 +11,7 @@ public sealed class MonHocMoBUS
     private readonly MonHocMoDAL _dal = new();
     private readonly MonHocDAL _monHocDAL = new();
     private readonly ThamSoDAL _thamSoDAL = new();
+    private readonly ChuongTrinhHocDAL _cthDAL = new();
 
     private MonHocMoBUS() { }
 
@@ -19,6 +20,13 @@ public sealed class MonHocMoBUS
 
     public List<DSMonHocMoDTO> GetList(string? maHocKy = null, string? keyword = null, bool? onlyOpen = null, string? maNganhForCth = null)
         => _dal.GetList(maHocKy, keyword, onlyOpen, maNganhForCth);
+
+    // QD3: only courses that belong to at least one curriculum may be opened.
+    public List<MonHocDTO> GetMonHocCoTheMo()
+    {
+        var trongCth = _cthDAL.GetList().Select(c => c.MaMonHoc).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return _monHocDAL.GetList().Where(m => trongCth.Contains(m.MaMonHoc)).ToList();
+    }
 
     public void GetGioiHanSiSo(out int minSiSo, out int maxSiSo)
     {
@@ -107,6 +115,11 @@ public sealed class MonHocMoBUS
         if (!_monHocDAL.Exists(mm.MaMonHoc))
         {
             message = "Môn học không tồn tại.";
+            return false;
+        }
+        if (!GetMonHocCoTheMo().Any(m => m.MaMonHoc.Equals(mm.MaMonHoc, StringComparison.OrdinalIgnoreCase)))
+        {
+            message = $"Môn học {mm.MaMonHoc} không thuộc chương trình học của ngành nào nên không thể mở lớp.";
             return false;
         }
         if (_dal.Exists(mm.MaHocKy, mm.MaMonHoc))
