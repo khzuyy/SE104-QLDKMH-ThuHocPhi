@@ -11,6 +11,9 @@ public sealed class ChuongTrinhHocBUS
     private readonly ChuongTrinhHocDAL _dal = new();
     private readonly MonHocDAL _monHocDAL = new();
 
+    private static readonly string[] GhiChuHopLe = { "Bắt buộc", "Tự chọn" };
+    private const string GhiChuKhongHopLe = "Ghi chú chỉ nhận \"Bắt buộc\" hoặc \"Tự chọn\".";
+
     private ChuongTrinhHocBUS() { }
 
     public List<ChuongTrinhHocDTO> GetList(string? maKhoa = null, string? maNganh = null, byte? hocKyCT = null, string? keyword = null)
@@ -30,6 +33,11 @@ public sealed class ChuongTrinhHocBUS
         if (cth.HocKyCT < 1 || cth.HocKyCT > 8)
         {
             message = "Học kỳ chương trình phải từ 1 đến 8.";
+            return false;
+        }
+        if (cth.GhiChu != null && !GhiChuHopLe.Contains(cth.GhiChu))
+        {
+            message = GhiChuKhongHopLe;
             return false;
         }
         if (!_monHocDAL.Exists(cth.MaMonHoc))
@@ -62,6 +70,12 @@ public sealed class ChuongTrinhHocBUS
         }
 
         var cleanNote = string.IsNullOrWhiteSpace(ghiChu) ? null : ghiChu.Trim();
+        if (cleanNote != null && !GhiChuHopLe.Contains(cleanNote))
+        {
+            message = GhiChuKhongHopLe;
+            return false;
+        }
+
         var ok = _dal.Update(maCTHoc, hocKyCT, cleanNote);
         message = ok ? "Đã cập nhật thông tin môn trong chương trình học." : "Không thể cập nhật chương trình học.";
         return ok;
@@ -69,9 +83,15 @@ public sealed class ChuongTrinhHocBUS
 
     public bool XoaMonKhoiCTH(int maCTHoc, out string message)
     {
-        if (_dal.GetById(maCTHoc) == null)
+        var cth = _dal.GetById(maCTHoc);
+        if (cth == null)
         {
             message = "Không tìm thấy mục chương trình học cần xóa.";
+            return false;
+        }
+        if (_dal.HasOpenClass(cth.MaMonHoc, DateTime.Today))
+        {
+            message = $"Không thể xóa: môn {cth.MaMonHoc} đang có lớp mở trong học kỳ chưa kết thúc.";
             return false;
         }
 

@@ -4,6 +4,8 @@
     ViewData["Title"] = "Chương trình học";
     var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     var tongTinChi = Model.DanhSach.Sum(x => x.SoTinChi);
+    var nganhIn = Model.Nganhs.FirstOrDefault(n => n.MaNganh == Model.MaNganh);
+    var khoaIn = Model.Khoas.FirstOrDefault(k => k.MaKhoa == nganhIn?.MaKhoa);
 }
 
 <div class="uit-page-header">
@@ -13,9 +15,14 @@
             Phân bổ môn học theo ngành đào tạo và học kỳ dự kiến (@Model.DanhSach.Count môn · @tongTinChi tín chỉ)
         </p>
     </div>
-    <button type="button" class="uit-btn-primary" onclick="openAddCthModal()">
-        <i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm môn vào chương trình
-    </button>
+    <div class="d-flex gap-2">
+        <button type="button" class="uit-btn-outline" onclick="exportCthPdf()">
+            <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Xuất PDF (BM3)
+        </button>
+        <button type="button" class="uit-btn-primary" onclick="openAddCthModal()">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm vào khung
+        </button>
+    </div>
 </div>
 
 <div class="uit-card">
@@ -119,6 +126,44 @@
     }
 </div>
 
+@if (nganhIn != null)
+{
+    <!-- Mẫu in BM3: khi in chỉ hiện khối này -->
+    <style>
+        #bm3Print { display: none; }
+        @@media print {
+            .uit-sidebar, .uit-topbar, .uit-sidebar-backdrop, .skip-link, #uitToastContainer,
+            #mainContent > :not(#bm3Print), body > .modal, .modal-backdrop { display: none !important; }
+            body, .uit-content { background: #fff; padding: 0; }
+            #bm3Print { display: block; color: #000; }
+            #bm3Print table { width: 100%; border-collapse: collapse; }
+            #bm3Print th, #bm3Print td { border: 1px solid #000; padding: 4px 8px; }
+        }
+    </style>
+    <div id="bm3Print">
+        <h2 class="text-center fw-bold mb-3">CHƯƠNG TRÌNH HỌC</h2>
+        <div class="d-flex justify-content-between mb-2">
+            <div>Ngành học: <strong>@nganhIn.TenNganh</strong></div>
+            <div>Khoa: <strong>@khoaIn?.TenKhoa</strong></div>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Học kỳ</th><th>Môn học</th><th>Ghi chú</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.KhungIn)
+                {
+                    <tr>
+                        <td class="text-center">@item.HocKyCT</td>
+                        <td>@item.MaMonHoc — @item.TenMonHoc</td>
+                        <td>@item.GhiChu</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
 <!-- Modal Thêm Môn vào Chương trình học -->
 <div class="modal fade" id="cthAddModal" tabindex="-1" aria-labelledby="cthAddTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -166,13 +211,16 @@
                         </div>
                         <div class="col-md-7">
                             <label for="cthAddNote" class="form-label">Ghi chú</label>
-                            <input id="cthAddNote" name="GhiChu" class="form-control" maxlength="200" value="Bắt buộc" />
+                            <select id="cthAddNote" name="GhiChu" class="form-select" required>
+                                <option value="Bắt buộc">Bắt buộc</option>
+                                <option value="Tự chọn">Tự chọn</option>
+                            </select>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-top">
                     <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy bỏ</button>
-                    <button type="submit" id="cthAddBtn" class="uit-btn-primary">Thêm vào chương trình</button>
+                    <button type="submit" id="cthAddBtn" class="uit-btn-primary">Thêm vào khung</button>
                 </div>
             </form>
         </div>
@@ -204,7 +252,10 @@
                     </div>
                     <div>
                         <label for="cthEditNote" class="form-label">Ghi chú</label>
-                        <input id="cthEditNote" name="ghiChu" class="form-control" maxlength="200" />
+                        <select id="cthEditNote" name="ghiChu" class="form-select" required>
+                            <option value="Bắt buộc">Bắt buộc</option>
+                            <option value="Tự chọn">Tự chọn</option>
+                        </select>
                     </div>
                 </div>
                 <div class="modal-footer border-top">
@@ -229,6 +280,11 @@
         }
 
         document.getElementById("cthAddKhoa").addEventListener("change", e => fillNganhByKhoa(e.target.value));
+
+        function exportCthPdf() {
+            if (document.getElementById("bm3Print")) window.print();
+            else showUitToast("Vui lòng chọn Ngành học và nhấn Lọc trước khi xuất PDF.", "danger");
+        }
 
         function openAddCthModal() {
             document.getElementById("cthAddError").classList.add("d-none");
