@@ -132,7 +132,23 @@ public class AcademicBusTests
                 SoTiet = 30
             }, out var mhMsg), mhMsg);
 
-            // Opening course not yet in CTH or capacity outside [15..80] -> rejected
+            // Course in no curriculum -> cannot be opened (QD3)
+            Assert.False(MonHocMoBUS.Instance.MoLopHocPhan(new DSMonHocMoDTO
+            {
+                MaHocKy = "HK1_2627",
+                MaMonHoc = "TMH9902",
+                SoLuongToiDa = 60
+            }, out _));
+
+            Assert.True(ChuongTrinhHocBUS.Instance.ThemMonVaoCTH(new ChuongTrinhHocDTO
+            {
+                MaNganh = "KTPM",
+                MaMonHoc = "TMH9902",
+                HocKyCT = 5,
+                GhiChu = "Kiểm thử"
+            }, out var cthMsg), cthMsg);
+
+            // Course now in CTH: capacity outside [15..80] -> rejected
             Assert.False(MonHocMoBUS.Instance.MoLopHocPhan(new DSMonHocMoDTO
             {
                 MaHocKy = "HK1_2627",
@@ -154,14 +170,6 @@ public class AcademicBusTests
                 MaMonHoc = "IT003",
                 SoLuongToiDa = 60
             }, out _));
-
-            Assert.True(ChuongTrinhHocBUS.Instance.ThemMonVaoCTH(new ChuongTrinhHocDTO
-            {
-                MaNganh = "KTPM",
-                MaMonHoc = "TMH9902",
-                HocKyCT = 5,
-                GhiChu = "Kiểm thử"
-            }, out var cthMsg), cthMsg);
 
             Assert.True(MonHocMoBUS.Instance.MoLopHocPhan(new DSMonHocMoDTO
             {
