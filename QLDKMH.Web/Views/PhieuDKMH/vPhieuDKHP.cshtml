@@ -19,7 +19,9 @@
         <p class="uit-page-subtitle">
             @if (Model.HocKy != null)
             {
-                <span>@Model.HocKy.TenHocKy · @Model.HocKy.NamHoc — Định mức @Model.MinTC–@Model.MaxTC tín chỉ</span>
+                <span>@Model.HocKy.TenHocKy · @Model.HocKy.NamHoc — Định mức @Model.MinTC–@Model.MaxTC tín chỉ · @(Model.HocKy.NgayMoDangKy == default
+                    ? "Chưa mở đăng ký"
+                    : $"Đăng ký từ {Model.HocKy.NgayMoDangKy:dd/MM/yyyy} đến {Model.HocKy.NgayDongDangKy:dd/MM/yyyy}{(Model.HocKy.DangMoDangKy ? "" : " (đang đóng)")}")</span>
             }
             else
             {
@@ -236,7 +238,7 @@ else
                         }
                     </div>
 
-                    <button type="submit" id="saveDkhpBtn" class="uit-btn-primary w-100 py-2">
+                    <button type="submit" id="saveDkhpBtn" class="uit-btn-primary w-100 py-2" disabled="@(Model.HocKy?.DangMoDangKy != true)">
                         @(Model.PhieuHienTai != null ? "Cập nhật phiếu đăng ký" : "Xác nhận đăng ký học phần")
                     </button>
                 </section>

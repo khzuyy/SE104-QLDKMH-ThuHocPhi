@@ -48,7 +48,7 @@ public class ThamSoDAL
 
     public List<HocKyDTO> GetAllHocKy()
     {
-        var dt = _db.ExecuteQuery("SELECT MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh FROM dbo.HOCKY ORDER BY NgayBatDau DESC");
+        var dt = _db.ExecuteQuery("SELECT MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh, NgayMoDangKy, NgayDongDangKy FROM dbo.HOCKY ORDER BY NgayBatDau DESC");
         var list = new List<HocKyDTO>(dt.Rows.Count);
         foreach (DataRow r in dt.Rows) list.Add(new HocKyDTO(r));
         return list;
@@ -58,7 +58,8 @@ public class ThamSoDAL
         IDictionary<string, string> thamSoValues,
         IDictionary<string, int> loaiMonValues,
         IDictionary<string, decimal> doiTuongValues,
-        IDictionary<string, DateTime> hanDongValues)
+        IDictionary<string, DateTime> hanDongValues,
+        IDictionary<string, (DateTime Mo, DateTime Dong)>? dangKyValues = null)
     {
         return _db.ExecuteTransaction((conn, trans) =>
         {
@@ -99,6 +100,17 @@ public class ThamSoDAL
                     "UPDATE dbo.HOCKY SET HanDongHocPhi = @HanDong WHERE MaHocKy = @MaHocKy",
                     conn, trans);
                 cmd.Parameters.Add(new SqlParameter("@HanDong", SqlDbType.Date) { Value = hanDong.Date });
+                cmd.Parameters.Add(new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = maHk });
+                cmd.ExecuteNonQuery();
+            }
+
+            foreach (var (maHk, (mo, dong)) in dangKyValues ?? new Dictionary<string, (DateTime, DateTime)>())
+            {
+                using var cmd = new SqlCommand(
+                    "UPDATE dbo.HOCKY SET NgayMoDangKy = @Mo, NgayDongDangKy = @Dong WHERE MaHocKy = @MaHocKy",
+                    conn, trans);
+                cmd.Parameters.Add(new SqlParameter("@Mo", SqlDbType.Date) { Value = mo.Date });
+                cmd.Parameters.Add(new SqlParameter("@Dong", SqlDbType.Date) { Value = dong.Date });
                 cmd.Parameters.Add(new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = maHk });
                 cmd.ExecuteNonQuery();
             }

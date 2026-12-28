@@ -195,7 +195,7 @@ Mở trình duyệt tại **`http://localhost:5006`**.
 <summary>🔧 Xử lý các lỗi cài đặt thường gặp</summary>
 
 - **Dùng SQL Server Express (`SQLEXPRESS`):** Thay `-S localhost` bằng `-S .\SQLEXPRESS` khi chạy `sqlcmd` và sửa `Server=.\SQLEXPRESS` trong `QLDKMH.Web/appsettings.json`.
-- **Lỗi `Msg 1934` hoặc lỗi dấu tiếng Việt:** Xóa database `QLDKMH_THUHP` (mất toàn bộ dữ liệu trong đó) rồi chạy lại bước 2 với đầy đủ cờ `-I -f 65001`. Chạy lại script trên database đã có bảng sẽ không làm gì.
+- **Lỗi `Msg 1934` hoặc lỗi dấu tiếng Việt:** Xóa database `QLDKMH_THUHP` (mất toàn bộ dữ liệu trong đó) rồi chạy lại bước 2 với đầy đủ cờ `-I -f 65001`. Chạy lại script trên database đã có bảng chỉ bổ sung các cột mới còn thiếu, không đụng dữ liệu.
 - **Trùng cổng mặc định `5006`:** Chạy kèm tham số cổng tùy chọn: `dotnet run --project QLDKMH.Web --urls http://localhost:5050`.
 
 </details>

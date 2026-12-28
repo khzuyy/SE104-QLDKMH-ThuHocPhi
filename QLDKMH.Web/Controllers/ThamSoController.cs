@@ -37,6 +37,9 @@ public class ThamSoController : Controller
         var dtMap = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
         var hkMap = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
 
+        var moMap = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        var dongMap = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var key in form.Keys)
         {
             var val = form[key].ToString().Trim();
@@ -62,12 +65,22 @@ public class ThamSoController : Controller
                     return Json(new { success = false, message = $"Hạn đóng học phí học kỳ {key[3..]} không hợp lệ." });
                 hkMap[key[3..]] = han;
             }
+            else if (val.Length > 0 && (key.StartsWith("mo_") || key.StartsWith("dong_")))
+            {
+                if (!DateTime.TryParseExact(val, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var ngay))
+                    return Json(new { success = false, message = "Thời gian đăng ký học phần không hợp lệ." });
+                (key.StartsWith("mo_") ? moMap : dongMap)[key[(key.IndexOf('_') + 1)..]] = ngay;
+            }
         }
 
         if (!tsMap.ContainsKey("AD_DKMonNgoaiCTH"))
             tsMap["AD_DKMonNgoaiCTH"] = "0";
 
-        var ok = ThamSoBUS.Instance.LuuTatCa(tsMap, lmMap, dtMap, hkMap, out var msg);
+        // A semester with only one of the two dates filled in is rejected by the BUS (default date).
+        var dkMap = moMap.Keys.Union(dongMap.Keys, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(k => k, k => (moMap.GetValueOrDefault(k), dongMap.GetValueOrDefault(k)));
+
+        var ok = ThamSoBUS.Instance.LuuTatCa(tsMap, lmMap, dtMap, hkMap, out var msg, dkMap);
         return Json(new { success = ok, message = msg });
     }
 

@@ -35,6 +35,9 @@ public sealed class PhieuDKMHBUS
         soNgayHuy = int.TryParse(_tsDAL.GetGiaTri("SoNgayChoPhepHuyMon"), out var ng) ? ng : 14;
     }
 
+    private static bool QuaHanHuy(HocKyDTO hk, int soNgayHuy)
+        => (DateTime.Today - hk.NgayMoDangKy.Date).TotalDays > soNgayHuy;
+
     public bool LuuPhieuDKMH(
         string mssv,
         string maHocKy,
@@ -58,6 +61,14 @@ public sealed class PhieuDKMHBUS
         if (hk == null)
         {
             message = "Không tìm thấy học kỳ đã chọn.";
+            return false;
+        }
+
+        if (!hk.DangMoDangKy)
+        {
+            message = hk.NgayMoDangKy == default
+                ? $"{hk.TenHocKy} ({hk.NamHoc}) chưa mở đăng ký học phần."
+                : $"Ngoài thời gian đăng ký của {hk.TenHocKy} ({hk.NamHoc}): từ {hk.NgayMoDangKy:dd/MM/yyyy} đến {hk.NgayDongDangKy:dd/MM/yyyy}.";
             return false;
         }
 
@@ -122,10 +133,9 @@ public sealed class PhieuDKMHBUS
             var hasRemoved = oldSet.Any(oldId => !distinctIds.Contains(oldId, StringComparer.OrdinalIgnoreCase));
             if (hasRemoved && isStudentActor)
             {
-                var daysSince = (DateTime.Today - existing.NgayLap.Date).TotalDays;
-                if (daysSince > soNgayHuy)
+                if (QuaHanHuy(hk, soNgayHuy))
                 {
-                    message = $"Đã quá thời hạn cho phép hủy môn ({soNgayHuy} ngày kể từ ngày lập phiếu {existing.NgayLap:dd/MM/yyyy}).";
+                    message = $"Đã quá thời hạn cho phép hủy môn ({soNgayHuy} ngày kể từ ngày mở đăng ký {hk.NgayMoDangKy:dd/MM/yyyy}).";
                     return false;
                 }
             }

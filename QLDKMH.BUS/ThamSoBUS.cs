@@ -25,7 +25,8 @@ public sealed class ThamSoBUS
         IDictionary<string, int> loaiMonValues,
         IDictionary<string, decimal> doiTuongValues,
         IDictionary<string, DateTime> hanDongValues,
-        out string message)
+        out string message,
+        IDictionary<string, (DateTime Mo, DateTime Dong)>? dangKyValues = null)
     {
         if (!TryGetInt(thamSoValues, "TuoiToiThieu", out var tMin) ||
             !TryGetInt(thamSoValues, "TuoiToiDa", out var tMax) ||
@@ -94,7 +95,18 @@ public sealed class ThamSoBUS
             }
         }
 
-        var ok = _dal.SaveAllTransaction(thamSoValues, loaiMonValues, doiTuongValues, hanDongValues);
+        var hocKys = _dal.GetAllHocKy();
+        foreach (var (maHk, (mo, dong)) in dangKyValues ?? new Dictionary<string, (DateTime, DateTime)>())
+        {
+            var hk = hocKys.FirstOrDefault(x => x.MaHocKy == maHk);
+            if (hk == null || !MonHocMoBUS.KiemTraThoiGianDangKy(mo, dong, hk.NgayKetThuc, out _))
+            {
+                message = $"Thời gian đăng ký học kỳ {maHk} không hợp lệ (yêu cầu Ngày mở ≤ Ngày đóng ≤ Ngày kết thúc học kỳ).";
+                return false;
+            }
+        }
+
+        var ok = _dal.SaveAllTransaction(thamSoValues, loaiMonValues, doiTuongValues, hanDongValues, dangKyValues);
         message = ok ? "Đã cập nhật toàn bộ quy định và tham số hệ thống." : "Không thể lưu cấu hình tham số.";
         return ok;
     }

@@ -18,6 +18,9 @@ public class TestDbFixture
     {
         AppConfigBUS.ConfigureDatabase(ConnectionString);
         TaiKhoanBUS.Instance.EnsureDemoPasswordsSeeded();
+        // The registration tests use HK1_2627: keep its registration window open.
+        DataProvider.Instance.ExecuteNonQuery(
+            "UPDATE HOCKY SET NgayMoDangKy = CAST(GETDATE() AS DATE), NgayDongDangKy = NgayKetThuc WHERE MaHocKy = 'HK1_2627'");
     }
 
     public static void CleanupTestData()

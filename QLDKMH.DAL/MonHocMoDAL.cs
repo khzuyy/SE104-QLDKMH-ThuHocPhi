@@ -11,7 +11,7 @@ public class MonHocMoDAL
     public List<HocKyDTO> GetAllHocKy()
     {
         const string sql = @"
-            SELECT MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh
+            SELECT MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh, NgayMoDangKy, NgayDongDangKy
             FROM dbo.HOCKY
             ORDER BY NgayBatDau DESC";
         var dt = _db.ExecuteQuery(sql);
@@ -23,7 +23,7 @@ public class MonHocMoDAL
     public HocKyDTO? GetHocKyById(string maHocKy)
     {
         const string sql = @"
-            SELECT MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh
+            SELECT MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh, NgayMoDangKy, NgayDongDangKy
             FROM dbo.HOCKY
             WHERE MaHocKy = @MaHocKy";
         var dt = _db.ExecuteQuery(sql, new[] { new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = maHocKy } });
@@ -40,8 +40,8 @@ public class MonHocMoDAL
     public bool InsertHocKy(HocKyDTO hk)
     {
         const string sql = @"
-            INSERT INTO dbo.HOCKY (MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh)
-            VALUES (@MaHocKy, @TenHocKy, @NamHoc, @NgayBatDau, @NgayKetThuc, @HanDongHocPhi, @LaHocKyChinh)";
+            INSERT INTO dbo.HOCKY (MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh, NgayMoDangKy, NgayDongDangKy)
+            VALUES (@MaHocKy, @TenHocKy, @NamHoc, @NgayBatDau, @NgayKetThuc, @HanDongHocPhi, @LaHocKyChinh, @NgayMoDangKy, @NgayDongDangKy)";
         var rows = _db.ExecuteNonQuery(sql, new[]
         {
             new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = hk.MaHocKy },
@@ -50,7 +50,9 @@ public class MonHocMoDAL
             new SqlParameter("@NgayBatDau", SqlDbType.Date) { Value = hk.NgayBatDau.Date },
             new SqlParameter("@NgayKetThuc", SqlDbType.Date) { Value = hk.NgayKetThuc.Date },
             new SqlParameter("@HanDongHocPhi", SqlDbType.Date) { Value = hk.HanDongHocPhi.Date },
-            new SqlParameter("@LaHocKyChinh", SqlDbType.Bit) { Value = hk.LaHocKyChinh }
+            new SqlParameter("@LaHocKyChinh", SqlDbType.Bit) { Value = hk.LaHocKyChinh },
+            new SqlParameter("@NgayMoDangKy", SqlDbType.Date) { Value = hk.NgayMoDangKy.Date },
+            new SqlParameter("@NgayDongDangKy", SqlDbType.Date) { Value = hk.NgayDongDangKy.Date }
         });
         return rows > 0;
     }

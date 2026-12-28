@@ -169,10 +169,10 @@
         </div>
 
         <!-- Nhóm 4: Hạn đóng học phí theo học kỳ -->
-        <div class="col-lg-6">
+        <div class="col-12">
             <section class="uit-card h-100">
                 <div class="uit-card-header">
-                    <h2 class="uit-card-title">Hạn đóng học phí theo học kỳ</h2>
+                    <h2 class="uit-card-title">Thời gian đăng ký &amp; hạn đóng học phí</h2>
                 </div>
                 <div class="table-responsive">
                     <table class="uit-table">
@@ -180,6 +180,8 @@
                             <tr>
                                 <th>Học kỳ</th>
                                 <th>Thời gian học</th>
+                                <th>Mở đăng ký</th>
+                                <th>Đóng đăng ký</th>
                                 <th>Hạn chót đóng học phí</th>
                             </tr>
                         </thead>
@@ -193,6 +195,12 @@
                                     </td>
                                     <td class="small">
                                         @hk.NgayBatDau.ToString("dd/MM/yyyy") – @hk.NgayKetThuc.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td>
+                                        <input name="mo_@hk.MaHocKy" type="date" aria-label="Ngày mở đăng ký @hk.TenHocKy" class="form-control form-control-sm uit-tabular" value="@(hk.NgayMoDangKy == default ? "" : hk.NgayMoDangKy.ToString("yyyy-MM-dd"))" />
+                                    </td>
+                                    <td>
+                                        <input name="dong_@hk.MaHocKy" type="date" aria-label="Ngày đóng đăng ký @hk.TenHocKy" class="form-control form-control-sm uit-tabular" value="@(hk.NgayDongDangKy == default ? "" : hk.NgayDongDangKy.ToString("yyyy-MM-dd"))" />
                                     </td>
                                     <td>
                                         <label for="hk_@hk.MaHocKy" class="visually-hidden">Hạn đóng học phí @hk.TenHocKy</label>

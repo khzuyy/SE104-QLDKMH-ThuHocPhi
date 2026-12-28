@@ -11,7 +11,7 @@ public class BaoCaoDAL
     public HocKyDTO? GetActiveHocKy()
     {
         const string sql = @"
-            SELECT TOP 1 MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh
+            SELECT TOP 1 MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh, NgayMoDangKy, NgayDongDangKy
             FROM dbo.HOCKY
             ORDER BY NgayBatDau DESC";
 

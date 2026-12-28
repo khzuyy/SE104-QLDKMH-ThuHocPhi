@@ -14,6 +14,14 @@ GO
 USE QLDKMH_THUHP;
 GO
 
+-- Upgrades for a database created by an older version of this script (no-op on a fresh one).
+IF OBJECT_ID(N'dbo.HOCKY') IS NOT NULL AND COL_LENGTH(N'dbo.HOCKY', N'NgayMoDangKy') IS NULL
+BEGIN
+    ALTER TABLE dbo.HOCKY ADD NgayMoDangKy DATE NULL, NgayDongDangKy DATE NULL;
+    EXEC(N'UPDATE dbo.HOCKY SET NgayMoDangKy = DATEADD(DAY, -14, NgayBatDau), NgayDongDangKy = DATEADD(DAY, 14, NgayBatDau)');
+END
+GO
+
 -- Re-run guard: if the schema already exists, skip the rest of the script (no data is touched).
 IF OBJECT_ID(N'dbo.PHANQUYEN') IS NOT NULL
 BEGIN
@@ -179,6 +187,8 @@ CREATE TABLE dbo.HOCKY (
     NgayKetThuc    DATE         NOT NULL,
     HanDongHocPhi  DATE         NOT NULL,
     LaHocKyChinh   BIT          NOT NULL CONSTRAINT DF_HOCKY_LaChinh DEFAULT (1),
+    NgayMoDangKy   DATE         NULL,  -- NULL = registration not open
+    NgayDongDangKy DATE         NULL,
     CONSTRAINT PK_HOCKY PRIMARY KEY (MaHocKy),
     CONSTRAINT CK_HOCKY_Ngay CHECK (NgayKetThuc >= NgayBatDau)
 );
@@ -504,8 +514,9 @@ INSERT INTO dbo.CHUONGTRINHHOC (MaNganh, MaMonHoc, HocKyCT, GhiChu) VALUES
 ('KTPM', 'IT004_TH', 4, N'Bắt buộc');
 GO
 
-INSERT INTO dbo.HOCKY (MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh) VALUES
-('HK1_2627', N'Học kỳ I', '2026-2027', '2026-09-07', '2027-01-10', '2026-10-30', 1);
+INSERT INTO dbo.HOCKY (MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh, NgayMoDangKy, NgayDongDangKy) VALUES
+('HK1_2627', N'Học kỳ I',  '2026-2027', '2026-09-07', '2027-01-10', '2026-10-30', 1, '2026-08-17', '2026-09-20'),
+('HK2_2627', N'Học kỳ II', '2026-2027', '2027-01-25', '2027-06-06', '2027-03-15', 1, '2026-12-21', '2027-01-24');
 GO
 
 INSERT INTO dbo.DSMONHOCMO (MaMonMo, MaHocKy, MaMonHoc, SoLuongToiDa, SoLuongDaDangKy, TrangThaiMo) VALUES
@@ -513,7 +524,12 @@ INSERT INTO dbo.DSMONHOCMO (MaMonMo, MaHocKy, MaMonHoc, SoLuongToiDa, SoLuongDaD
 ('HK1_IT003',   'HK1_2627', 'IT003',    80, 1, 1),
 ('HK1_IT004',   'HK1_2627', 'IT004',    80, 1, 1),
 ('HK1_SE104TH', 'HK1_2627', 'SE104_TH', 40, 1, 1),
-('HK1_IT004TH', 'HK1_2627', 'IT004_TH', 40, 1, 1);
+('HK1_IT004TH', 'HK1_2627', 'IT004_TH', 40, 1, 1),
+('HK2_SE104',   'HK2_2627', 'SE104',    80, 0, 1),
+('HK2_IT003',   'HK2_2627', 'IT003',    80, 0, 1),
+('HK2_IT004',   'HK2_2627', 'IT004',    80, 0, 1),
+('HK2_SE104TH', 'HK2_2627', 'SE104_TH', 40, 0, 1),
+('HK2_IT004TH', 'HK2_2627', 'IT004_TH', 40, 0, 1);
 GO
 
 -- 4.8. Giao dịch mẫu chuẩn cho MSSV 24520501 (10 LT + 4 TH = 14 TC = 418.000đ gốc; -30% = 292.600đ)

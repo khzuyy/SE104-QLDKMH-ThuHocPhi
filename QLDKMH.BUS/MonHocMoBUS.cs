@@ -55,6 +55,8 @@ public sealed class MonHocMoBUS
             message = "Ngày kết thúc học kỳ phải lớn hơn hoặc bằng ngày bắt đầu.";
             return false;
         }
+        if (!KiemTraThoiGianDangKy(hk.NgayMoDangKy, hk.NgayDongDangKy, hk.NgayKetThuc, out message))
+            return false;
         if (_dal.GetHocKyById(hk.MaHocKy) != null)
         {
             message = $"Mã học kỳ '{hk.MaHocKy}' đã tồn tại.";
@@ -72,6 +74,14 @@ public sealed class MonHocMoBUS
         var ok = _dal.InsertHocKy(hk);
         message = ok ? $"Đã tạo {hk.TenHocKy} ({hk.NamHoc})." : "Không thể tạo học kỳ mới.";
         return ok;
+    }
+
+    public static bool KiemTraThoiGianDangKy(DateTime ngayMo, DateTime ngayDong, DateTime ngayKetThuc, out string message)
+    {
+        message = ngayMo == default || ngayDong == default || ngayDong.Date < ngayMo.Date || ngayDong.Date > ngayKetThuc.Date
+            ? "Thời gian đăng ký không hợp lệ (yêu cầu Ngày mở ≤ Ngày đóng ≤ Ngày kết thúc học kỳ)."
+            : string.Empty;
+        return message.Length == 0;
     }
 
     private string GenerateMaMonMo(string maHocKy, string maMonHoc)
