@@ -79,6 +79,10 @@ public class PhieuDKMHDAL
         return set;
     }
 
+    // Cancelled numbers stay taken: a code is never issued twice.
+    private const string CacSoPhieuDaCap =
+        "(SELECT SoPhieuDK FROM dbo.PHIEUDKMH UNION ALL SELECT SoPhieuDK FROM dbo.PHIEUDKMH_DAHUY) x";
+
     private static string ExtractYearSuffix(string namHoc)
     {
         var parts = (namHoc ?? string.Empty).Split('-', StringSplitOptions.RemoveEmptyEntries);
@@ -112,7 +116,7 @@ public class PhieuDKMHDAL
             if (!isUpdate)
             {
                 var prefix = $"DK{ExtractYearSuffix(phieu.NamHoc ?? string.Empty)}_";
-                phieu.SoPhieuDK = $"{prefix}{DataProvider.NextNumber(conn, trans, "dbo.PHIEUDKMH", "SoPhieuDK", prefix):0000}";
+                phieu.SoPhieuDK = $"{prefix}{DataProvider.NextNumber(conn, trans, CacSoPhieuDaCap, "SoPhieuDK", prefix):0000}";
 
                 foreach (var item in chiTietMoi)
                 {
@@ -233,7 +237,8 @@ public class PhieuDKMHDAL
                 INNER JOIN dbo.CTPHIEUDKMH ct ON ct.MaMonMo = mm.MaMonMo
                 WHERE ct.SoPhieuDK = @SoPhieuDK AND mm.SoLuongDaDangKy > 0;
                 DELETE FROM dbo.CTPHIEUDKMH WHERE SoPhieuDK = @SoPhieuDK;
-                DELETE FROM dbo.PHIEUDKMH WHERE SoPhieuDK = @SoPhieuDK;", conn, trans);
+                DELETE FROM dbo.PHIEUDKMH WHERE SoPhieuDK = @SoPhieuDK;
+                INSERT INTO dbo.PHIEUDKMH_DAHUY (SoPhieuDK) VALUES (@SoPhieuDK);", conn, trans);
             cmd.Parameters.Add(new SqlParameter("@SoPhieuDK", SqlDbType.VarChar, 15) { Value = soPhieuDK });
             // Rows affected is -1 when the guard returned early.
             return cmd.ExecuteNonQuery() > 0;
