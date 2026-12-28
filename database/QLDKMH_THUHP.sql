@@ -66,6 +66,16 @@ BEGIN
 END
 GO
 
+-- TuDong = 1: derived from the district or the no-discount default, so it may be removed again.
+-- Existing rows count as declared by a user, except the no-discount one.
+IF OBJECT_ID(N'dbo.SINHVIEN_DOITUONG') IS NOT NULL AND COL_LENGTH(N'dbo.SINHVIEN_DOITUONG', N'TuDong') IS NULL
+BEGIN
+    ALTER TABLE dbo.SINHVIEN_DOITUONG ADD TuDong BIT NOT NULL CONSTRAINT DF_SVDT_TuDong DEFAULT (0);
+    EXEC(N'UPDATE sd SET TuDong = 1 FROM dbo.SINHVIEN_DOITUONG sd
+           INNER JOIN dbo.DOITUONG d ON d.MaDoiTuong = sd.MaDoiTuong WHERE d.TiLeGiamHocPhi = 0');
+END
+GO
+
 IF OBJECT_ID(N'dbo.CTBAOCAO') IS NOT NULL AND COL_LENGTH(N'dbo.CTBAOCAO', N'HoTen') IS NULL
 BEGIN
     ALTER TABLE dbo.CTBAOCAO ADD HoTen NVARCHAR(100) NULL, TenNganh NVARCHAR(100) NULL, TenDoiTuong NVARCHAR(100) NULL;
@@ -184,6 +194,7 @@ GO
 CREATE TABLE dbo.SINHVIEN_DOITUONG (
     MSSV        VARCHAR(10) NOT NULL,
     MaDoiTuong  VARCHAR(10) NOT NULL,
+    TuDong      BIT NOT NULL CONSTRAINT DF_SVDT_TuDong DEFAULT (0),  -- 1 = derived, not declared
     CONSTRAINT PK_SINHVIEN_DOITUONG PRIMARY KEY (MSSV, MaDoiTuong),
     CONSTRAINT FK_SVDT_SINHVIEN FOREIGN KEY (MSSV) REFERENCES dbo.SINHVIEN(MSSV) ON DELETE CASCADE,
     CONSTRAINT FK_SVDT_DOITUONG FOREIGN KEY (MaDoiTuong) REFERENCES dbo.DOITUONG(MaDoiTuong)
@@ -566,7 +577,9 @@ INSERT INTO dbo.SINHVIEN (MSSV, HoTen, NgaySinh, GioiTinh, DiaChi, MaHuyen, MaDo
 ('24520491', N'Lê Đình Hiếu',      '2006-07-10', N'Nam', N'Phường Đông Hòa',    'DA',  'KUT',  'KTPM'),
 ('24520370', N'Hà Phan Khánh Duy', '2006-09-18', N'Nam', N'KTX Khu B, Thủ Đức', 'TDC', 'TB',   'KTPM');
 
-INSERT INTO dbo.SINHVIEN_DOITUONG (MSSV, MaDoiTuong) SELECT MSSV, MaDoiTuong FROM dbo.SINHVIEN;
+INSERT INTO dbo.SINHVIEN_DOITUONG (MSSV, MaDoiTuong, TuDong)
+SELECT sv.MSSV, sv.MaDoiTuong, CASE WHEN d.TheoHuyenVungSau = 1 OR d.TiLeGiamHocPhi = 0 THEN 1 ELSE 0 END
+FROM dbo.SINHVIEN sv INNER JOIN dbo.DOITUONG d ON d.MaDoiTuong = sv.MaDoiTuong;
 GO
 
 -- Lưu ý: Chuỗi MatKhau dưới đây là giá trị placeholder dạng băm SHA256/PBKDF2 minh họa khi khởi tạo

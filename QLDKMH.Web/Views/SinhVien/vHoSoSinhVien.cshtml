@@ -286,7 +286,8 @@
             const optH = hSel.options[hSel.selectedIndex];
             const isVsvx = !!optH && optH.getAttribute("data-vsvx") === "true";
             const boxes = [...document.querySelectorAll(".sv-dt")];
-            boxes.filter(b => b.dataset.vungsau).forEach(b => { b.checked = isVsvx; b.disabled = true; });
+            // In a remote district the object is ticked and locked; elsewhere it shows what was declared.
+            boxes.filter(b => b.dataset.vungsau).forEach(b => { b.checked = isVsvx || b.dataset.khai === "1"; b.disabled = isVsvx; });
             const top = boxes.filter(b => b.checked).sort((a, b) => a.dataset.uutien - b.dataset.uutien)[0];
             const note = document.getElementById("svPriorityNote");
             note.textContent = top ? `Đối tượng được áp dụng khi lưu: ${top.dataset.ten}.` : "";
@@ -319,7 +320,7 @@
         document.getElementById("svTinh").addEventListener("change", e => populateHuyen(e.target.value));
         document.getElementById("svKhoa").addEventListener("change", e => populateNganh(e.target.value));
         document.getElementById("svHuyen").addEventListener("change", updatePriorityNote);
-        document.querySelectorAll(".sv-dt").forEach(b => b.addEventListener("change", updatePriorityNote));
+        document.querySelectorAll(".sv-dt").forEach(b => b.addEventListener("change", () => { b.dataset.khai = b.checked ? "1" : ""; updatePriorityNote(); }));
         document.getElementById("svNgaySinh").addEventListener("input", updateAgeHint);
 
         function openCreateSvModal() {
@@ -334,7 +335,7 @@
             document.getElementById("svGioiTinh").value = "Nam";
             document.getElementById("svNgaySinh").value = "2006-05-15";
             document.getElementById("svDiaChi").value = "";
-            document.querySelectorAll(".sv-dt").forEach(b => b.checked = false);
+            document.querySelectorAll(".sv-dt").forEach(b => { b.checked = false; b.dataset.khai = ""; });
             populateHuyen(document.getElementById("svTinh").value);
             populateNganh(document.getElementById("svKhoa").value);
             updateAgeHint();
@@ -357,7 +358,7 @@
             populateHuyen(document.getElementById("svTinh").value, sv.maHuyen);
             if (sv.maKhoa) document.getElementById("svKhoa").value = sv.maKhoa;
             populateNganh(document.getElementById("svKhoa").value, sv.maNganh);
-            document.querySelectorAll(".sv-dt").forEach(b => b.checked = sv.dsDoiTuong.includes(b.value));
+            document.querySelectorAll(".sv-dt").forEach(b => { b.checked = sv.dsKhaiBao.includes(b.value); b.dataset.khai = b.checked ? "1" : ""; });
             updatePriorityNote();
             updateAgeHint();
             svModal.show();

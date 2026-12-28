@@ -21,6 +21,7 @@ public class SinhVienDAL
                    dt.TenDoiTuong, dt.TiLeGiamHocPhi,
                    n.TenNganh, n.MaKhoa, k.TenKhoa,
                    (SELECT STRING_AGG(sd.MaDoiTuong, ',') FROM dbo.SINHVIEN_DOITUONG sd WHERE sd.MSSV = sv.MSSV) AS DsDoiTuong,
+                   (SELECT STRING_AGG(sd.MaDoiTuong, ',') FROM dbo.SINHVIEN_DOITUONG sd WHERE sd.MSSV = sv.MSSV AND sd.TuDong = 0) AS DsKhaiBao,
                    COUNT(*) OVER() AS Tong
             FROM dbo.SINHVIEN sv
             INNER JOIN dbo.HUYEN h     ON sv.MaHuyen = h.MaHuyen
@@ -60,7 +61,8 @@ public class SinhVienDAL
                    h.TenHuyen, h.MaTinh, h.VungSauVungXa, t.TenTinh,
                    dt.TenDoiTuong, dt.TiLeGiamHocPhi,
                    n.TenNganh, n.MaKhoa, k.TenKhoa,
-                   (SELECT STRING_AGG(sd.MaDoiTuong, ',') FROM dbo.SINHVIEN_DOITUONG sd WHERE sd.MSSV = sv.MSSV) AS DsDoiTuong
+                   (SELECT STRING_AGG(sd.MaDoiTuong, ',') FROM dbo.SINHVIEN_DOITUONG sd WHERE sd.MSSV = sv.MSSV) AS DsDoiTuong,
+                   (SELECT STRING_AGG(sd.MaDoiTuong, ',') FROM dbo.SINHVIEN_DOITUONG sd WHERE sd.MSSV = sv.MSSV AND sd.TuDong = 0) AS DsKhaiBao
             FROM dbo.SINHVIEN sv
             INNER JOIN dbo.HUYEN h     ON sv.MaHuyen = h.MaHuyen
             INNER JOIN dbo.TINH t      ON h.MaTinh = t.MaTinh
@@ -95,31 +97,22 @@ public class SinhVienDAL
     // QD1: keeps the object list in step with the district flag and applies the highest priority one.
     // @MSSV = '' recomputes every student (after a district or priority object changes).
     private const string SqlApDungDoiTuong = @"
-        DELETE sd FROM dbo.SINHVIEN_DOITUONG sd
-        INNER JOIN dbo.DOITUONG d ON d.MaDoiTuong = sd.MaDoiTuong AND d.TheoHuyenVungSau = 1
-        INNER JOIN dbo.SINHVIEN sv ON sv.MSSV = sd.MSSV
-        INNER JOIN dbo.HUYEN h ON h.MaHuyen = sv.MaHuyen AND h.VungSauVungXa = 0
-        WHERE @MSSV = '' OR sd.MSSV = @MSSV;
+        -- TuDong = 1 rows are derived (district, or the no-discount default) and rebuilt here;
+        -- rows declared by a user (TuDong = 0) are never removed.
+        DELETE FROM dbo.SINHVIEN_DOITUONG WHERE TuDong = 1 AND (@MSSV = '' OR MSSV = @MSSV);
 
-        INSERT INTO dbo.SINHVIEN_DOITUONG (MSSV, MaDoiTuong)
-        SELECT sv.MSSV, d.MaDoiTuong FROM dbo.SINHVIEN sv
+        INSERT INTO dbo.SINHVIEN_DOITUONG (MSSV, MaDoiTuong, TuDong)
+        SELECT sv.MSSV, d.MaDoiTuong, 1 FROM dbo.SINHVIEN sv
         INNER JOIN dbo.HUYEN h ON h.MaHuyen = sv.MaHuyen AND h.VungSauVungXa = 1
         CROSS JOIN dbo.DOITUONG d
         WHERE d.TheoHuyenVungSau = 1 AND (@MSSV = '' OR sv.MSSV = @MSSV)
           AND NOT EXISTS (SELECT 1 FROM dbo.SINHVIEN_DOITUONG x WHERE x.MSSV = sv.MSSV AND x.MaDoiTuong = d.MaDoiTuong);
 
-        INSERT INTO dbo.SINHVIEN_DOITUONG (MSSV, MaDoiTuong)
-        SELECT sv.MSSV, m.MaDoiTuong FROM dbo.SINHVIEN sv
+        INSERT INTO dbo.SINHVIEN_DOITUONG (MSSV, MaDoiTuong, TuDong)
+        SELECT sv.MSSV, m.MaDoiTuong, 1 FROM dbo.SINHVIEN sv
         CROSS JOIN (SELECT TOP 1 MaDoiTuong FROM dbo.DOITUONG WHERE TheoHuyenVungSau = 0 ORDER BY TiLeGiamHocPhi, DoUuTien DESC) m
         WHERE (@MSSV = '' OR sv.MSSV = @MSSV)
           AND NOT EXISTS (SELECT 1 FROM dbo.SINHVIEN_DOITUONG x WHERE x.MSSV = sv.MSSV);
-
-        -- The no-discount object is dropped once the student has a real one.
-        DELETE sd FROM dbo.SINHVIEN_DOITUONG sd
-        INNER JOIN dbo.DOITUONG d ON d.MaDoiTuong = sd.MaDoiTuong AND d.TiLeGiamHocPhi = 0
-        WHERE (@MSSV = '' OR sd.MSSV = @MSSV)
-          AND EXISTS (SELECT 1 FROM dbo.SINHVIEN_DOITUONG x INNER JOIN dbo.DOITUONG y ON y.MaDoiTuong = x.MaDoiTuong
-                      WHERE x.MSSV = sd.MSSV AND y.TiLeGiamHocPhi > 0);
 
         UPDATE sv SET MaDoiTuong = a.MaDoiTuong FROM dbo.SINHVIEN sv
         CROSS APPLY (SELECT TOP 1 d.MaDoiTuong FROM dbo.SINHVIEN_DOITUONG sd
@@ -176,14 +169,23 @@ public class SinhVienDAL
                     return false;
             }
 
-            using (var del = new SqlCommand("DELETE FROM dbo.SINHVIEN_DOITUONG WHERE MSSV = @MSSV", conn, trans))
+            using (var del = new SqlCommand(@"
+                DELETE sd FROM dbo.SINHVIEN_DOITUONG sd
+                WHERE sd.MSSV = @MSSV AND NOT (sd.TuDong = 0
+                    AND EXISTS (SELECT 1 FROM dbo.DOITUONG d WHERE d.MaDoiTuong = sd.MaDoiTuong AND d.TheoHuyenVungSau = 1)
+                    AND EXISTS (SELECT 1 FROM dbo.SINHVIEN sv INNER JOIN dbo.HUYEN h ON h.MaHuyen = sv.MaHuyen
+                                WHERE sv.MSSV = sd.MSSV AND h.VungSauVungXa = 1))", conn, trans))
             {
                 del.Parameters.Add(new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = sv.MSSV });
                 del.ExecuteNonQuery();
             }
             foreach (var maDt in sv.DsDoiTuong)
             {
-                using var ins = new SqlCommand("INSERT INTO dbo.SINHVIEN_DOITUONG (MSSV, MaDoiTuong) VALUES (@MSSV, @MaDoiTuong)", conn, trans);
+                using var ins = new SqlCommand(@"
+                    INSERT INTO dbo.SINHVIEN_DOITUONG (MSSV, MaDoiTuong, TuDong)
+                    SELECT @MSSV, MaDoiTuong, CASE WHEN TiLeGiamHocPhi = 0 THEN 1 ELSE 0 END
+                    FROM dbo.DOITUONG d WHERE MaDoiTuong = @MaDoiTuong
+                      AND NOT EXISTS (SELECT 1 FROM dbo.SINHVIEN_DOITUONG x WHERE x.MSSV = @MSSV AND x.MaDoiTuong = d.MaDoiTuong)", conn, trans);
                 ins.Parameters.Add(new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = sv.MSSV });
                 ins.Parameters.Add(new SqlParameter("@MaDoiTuong", SqlDbType.VarChar, 10) { Value = maDt });
                 ins.ExecuteNonQuery();

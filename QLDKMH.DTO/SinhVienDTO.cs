@@ -15,6 +15,8 @@ public class SinhVienDTO
 
     // All priority objects of the student; MaDoiTuong is the applied (highest priority) one.
     public List<string> DsDoiTuong { get; set; } = new();
+    // Only the ones declared by a user; the edit form ticks these.
+    public List<string> DsKhaiBao { get; set; } = new();
 
     // Thuộc tính mở rộng khi JOIN danh mục
     public string? TenHuyen { get; set; }
@@ -41,6 +43,7 @@ public class SinhVienDTO
         MaNganh = DtoRowHelper.GetString(row, "MaNganh");
 
         DsDoiTuong = DtoRowHelper.GetString(row, "DsDoiTuong").Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
+        DsKhaiBao = DtoRowHelper.GetString(row, "DsKhaiBao").Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
 
         TenHuyen = DtoRowHelper.GetNullableString(row, "TenHuyen");
         MaTinh = DtoRowHelper.GetNullableString(row, "MaTinh");
