@@ -191,7 +191,7 @@ dotnet run --project QLDKMH.Web
 ```
 Mở trình duyệt tại **`http://localhost:5006`**.
 
-**Chạy ngoài môi trường Development:** không có tài khoản mẫu nào đăng nhập được. Đặt mật khẩu đầu tiên cho `admin` bằng biến môi trường `AdminInitialPassword` (tối thiểu 8 ký tự, có chữ hoa, chữ số, ký tự đặc biệt) trước lần chạy đầu; ứng dụng tự chuyển sang HTTPS nên máy chủ cần có chứng chỉ.
+**Chạy ngoài môi trường Development:** hãy dùng một database mới tạo từ script. Trên database mới, ứng dụng không đặt mật khẩu mẫu; chỉ tài khoản `admin` được đặt mật khẩu đầu tiên từ biến môi trường `AdminInitialPassword` (tối thiểu 8 ký tự, có chữ hoa, chữ số, ký tự đặc biệt). Database đã từng chạy ở Development vẫn giữ các mật khẩu mẫu (và `AdminInitialPassword` không ghi đè chúng): phải đổi mật khẩu hoặc khóa các tài khoản đó trước khi đưa vào dùng thật. Ứng dụng tự chuyển sang HTTPS nên máy chủ cần có chứng chỉ.
 
 ### Sao lưu và phục hồi CSDL
 
