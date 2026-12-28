@@ -155,7 +155,29 @@ public sealed class PhieuDKMHBUS
             }
         }
 
-        var tongTc = selectedClasses.Sum(x => x.SoTinChi);
+        // Kept lines stay frozen (credits and unit price); only new lines use the current values.
+        var oldLines = existing?.ChiTiet.ToDictionary(c => c.MaMonMo, StringComparer.OrdinalIgnoreCase)
+            ?? new Dictionary<string, CTPhieuDKMHDTO>(StringComparer.OrdinalIgnoreCase);
+
+        var chiTietMoi = new List<CTPhieuDKMHDTO>(selectedClasses.Count);
+        foreach (var mm in selectedClasses)
+        {
+            if (!oldLines.TryGetValue(mm.MaMonMo, out var line))
+            {
+                var unitPrice = string.Equals(mm.MaLoaiMon, "TH", StringComparison.OrdinalIgnoreCase) ? donGiaTh : donGiaLt;
+                line = new CTPhieuDKMHDTO
+                {
+                    MaMonMo = mm.MaMonMo,
+                    SoTinChi = mm.SoTinChi,
+                    DonGiaTaiThoiDiemDK = unitPrice,
+                    HocPhiMon = mm.SoTinChi * unitPrice
+                };
+            }
+            chiTietMoi.Add(line);
+        }
+        var tongGoc = chiTietMoi.Sum(x => x.HocPhiMon);
+
+        var tongTc = chiTietMoi.Sum(x => x.SoTinChi);
         if (tongTc < minTc || tongTc > maxTc)
         {
             message = $"Tổng số tín chỉ đăng ký ({tongTc} TC) phải nằm trong quy định {minTc}–{maxTc} tín chỉ.";
@@ -174,29 +196,6 @@ public sealed class PhieuDKMHBUS
                     return false;
                 }
             }
-        }
-
-        // Tính chi tiết & đóng băng đơn giá (giữ đơn giá cũ nếu môn đã nằm trong phiếu trước đó)
-        var oldPriceMap = existing?.ChiTiet.ToDictionary(c => c.MaMonMo, c => c.DonGiaTaiThoiDiemDK, StringComparer.OrdinalIgnoreCase)
-            ?? new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
-
-        var chiTietMoi = new List<CTPhieuDKMHDTO>(selectedClasses.Count);
-        decimal tongGoc = 0m;
-        foreach (var mm in selectedClasses)
-        {
-            var unitPrice = oldPriceMap.TryGetValue(mm.MaMonMo, out var frozenPrice)
-                ? frozenPrice
-                : (string.Equals(mm.MaLoaiMon, "TH", StringComparison.OrdinalIgnoreCase) ? donGiaTh : donGiaLt);
-
-            var hocPhiMon = mm.SoTinChi * unitPrice;
-            tongGoc += hocPhiMon;
-            chiTietMoi.Add(new CTPhieuDKMHDTO
-            {
-                MaMonMo = mm.MaMonMo,
-                SoTinChi = mm.SoTinChi,
-                DonGiaTaiThoiDiemDK = unitPrice,
-                HocPhiMon = hocPhiMon
-            });
         }
 
         var tiLeGiam = isUpdate && existing != null ? existing.TiLeGiamApDung : sv.TiLeGiamHocPhi;

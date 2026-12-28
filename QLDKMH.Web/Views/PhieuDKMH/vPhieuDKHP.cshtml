@@ -121,7 +121,8 @@ else
                                         var donGia = frozenItem != null
                                             ? frozenItem.DonGiaTaiThoiDiemDK
                                             : (string.Equals(mm.MaLoaiMon, "TH", StringComparison.OrdinalIgnoreCase) ? Model.DonGiaTH : Model.DonGiaLT);
-                                        var thanhTien = mm.SoTinChi * donGia;
+                                        var soTc = frozenItem?.SoTinChi ?? mm.SoTinChi;
+                                        var thanhTien = soTc * donGia;
                                         var conTrong = mm.SoLuongToiDa - mm.SoLuongDaDangKy;
                                         var blockedOutsideCth = !Model.ChoPhepNgoaiCTH && !mm.ThuocChuongTrinhHoc && !isChecked;
                                         var disabled = (!isChecked && (!mm.TrangThaiMo || conTrong <= 0)) || blockedOutsideCth;
@@ -132,7 +133,7 @@ else
                                                        type="checkbox"
                                                        name="maMonMos"
                                                        value="@mm.MaMonMo"
-                                                       data-tc="@mm.SoTinChi"
+                                                       data-tc="@soTc"
                                                        data-tien="@thanhTien.ToString(CultureInfo.InvariantCulture)"
                                                        data-name="@mm.MaMonHoc — @mm.TenMonHoc"
                                                        aria-label="Chọn môn @mm.TenMonHoc"
@@ -154,7 +155,7 @@ else
                                                 </div>
                                             </td>
                                             <td><span class="uit-pill @(mm.MaLoaiMon == "LT" ? "uit-pill-blue" : "uit-pill-green")">@mm.TenLoaiMon</span></td>
-                                            <td class="text-center fw-bold">@mm.SoTinChi</td>
+                                            <td class="text-center fw-bold">@soTc</td>
                                             <td class="text-end fw-semibold">@thanhTien.ToString("N0") đ</td>
                                             <td class="text-center">
                                                 @if (!mm.TrangThaiMo)
