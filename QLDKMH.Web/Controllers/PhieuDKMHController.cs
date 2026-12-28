@@ -96,10 +96,11 @@ public class PhieuDKMHController : Controller
     [RequireScreen("vPhieuDKHP")]
     public IActionResult HuyPhieu([FromForm] string mssv, [FromForm] string maHocKy)
     {
-        if (string.Equals(User.FindFirstValue(ClaimTypes.Role), "SINHVIEN", StringComparison.OrdinalIgnoreCase))
+        var isSv = string.Equals(User.FindFirstValue(ClaimTypes.Role), "SINHVIEN", StringComparison.OrdinalIgnoreCase);
+        if (isSv)
             mssv = User.FindFirstValue("MSSV") ?? User.Identity?.Name ?? string.Empty;
 
-        var ok = PhieuDKMHBUS.Instance.HuyPhieuDKMH(mssv, maHocKy, out var msg);
+        var ok = PhieuDKMHBUS.Instance.HuyPhieuDKMH(mssv, maHocKy, isSv, out var msg);
         return Json(new { success = ok, message = msg });
     }
 }

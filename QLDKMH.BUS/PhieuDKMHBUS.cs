@@ -39,7 +39,7 @@ public sealed class PhieuDKMHBUS
             ? $"{hk.TenHocKy} ({hk.NamHoc}) chưa mở đăng ký học phần."
             : $"Ngoài thời gian đăng ký của {hk.TenHocKy} ({hk.NamHoc}): từ {hk.NgayMoDangKy:dd/MM/yyyy} đến {hk.NgayDongDangKy:dd/MM/yyyy}.";
 
-    public bool HuyPhieuDKMH(string mssv, string maHocKy, out string message)
+    public bool HuyPhieuDKMH(string mssv, string maHocKy, bool isStudentActor, out string message)
     {
         var hk = _mmDAL.GetHocKyById((maHocKy ?? string.Empty).Trim());
         var phieu = hk == null ? null : _dal.GetByMSSVAndHocKy((mssv ?? string.Empty).Trim(), hk.MaHocKy);
@@ -55,7 +55,8 @@ public sealed class PhieuDKMHBUS
         }
 
         GetQuyDinhDangKy(out _, out _, out _, out var soNgayHuy);
-        if (QuaHanHuy(hk, soNgayHuy))
+        // Same as dropping one subject: the drop limit binds students, staff only the registration window.
+        if (isStudentActor && QuaHanHuy(hk, soNgayHuy))
         {
             message = $"Đã quá thời hạn cho phép hủy phiếu ({soNgayHuy} ngày kể từ ngày mở đăng ký {hk.NgayMoDangKy:dd/MM/yyyy}).";
             return false;
