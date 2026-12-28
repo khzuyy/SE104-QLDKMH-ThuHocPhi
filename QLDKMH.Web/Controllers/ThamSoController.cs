@@ -76,6 +76,10 @@ public class ThamSoController : Controller
         if (!tsMap.ContainsKey("AD_DKMonNgoaiCTH"))
             tsMap["AD_DKMonNgoaiCTH"] = "0";
 
+        if (!User.IsInRole("ADMIN") &&
+            ThamSoBUS.Instance.GetAllHocKy().Any(h => hkMap.TryGetValue(h.MaHocKy, out var han) && han.Date != h.HanDongHocPhi.Date))
+            return Json(new { success = false, message = "Chỉ Quản trị viên được thay đổi hạn đóng học phí của học kỳ đã tạo." });
+
         // A semester with only one of the two dates filled in is rejected by the BUS (default date).
         var dkMap = moMap.Keys.Union(dongMap.Keys, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(k => k, k => (moMap.GetValueOrDefault(k), dongMap.GetValueOrDefault(k)));

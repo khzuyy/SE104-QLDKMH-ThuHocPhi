@@ -106,6 +106,20 @@ public sealed class ThamSoBUS
             }
         }
 
+        // Only changed deadlines are validated, so an old row does not block saving the other settings.
+        foreach (var (maHk, hanDong) in hanDongValues)
+        {
+            var hk = hocKys.FirstOrDefault(x => x.MaHocKy == maHk);
+            if (hk == null || hk.HanDongHocPhi.Date == hanDong.Date)
+                continue;
+            var ngayMo = dangKyValues != null && dangKyValues.TryGetValue(maHk, out var dk) ? dk.Mo : hk.NgayMoDangKy;
+            if (!MonHocMoBUS.KiemTraHanDongHocPhi(hanDong, ngayMo, hk.NgayKetThuc, out var loi))
+            {
+                message = $"Học kỳ {maHk}: {loi}";
+                return false;
+            }
+        }
+
         var ok = _dal.SaveAllTransaction(thamSoValues, loaiMonValues, doiTuongValues, hanDongValues, dangKyValues);
         message = ok ? "Đã cập nhật toàn bộ quy định và tham số hệ thống." : "Không thể lưu cấu hình tham số.";
         return ok;
@@ -139,12 +153,8 @@ public sealed class ThamSoBUS
             ["VSVX"] = 0.30m,
             ["KUT"] = 0.00m
         };
-        var hk = new Dictionary<string, DateTime>
-        {
-            ["HK1_2627"] = new DateTime(2026, 10, 30)
-        };
-
-        var ok = _dal.SaveAllTransaction(ts, lm, dt, hk);
+        // Semester dates are operating data, not rule defaults: leave them untouched.
+        var ok = _dal.SaveAllTransaction(ts, lm, dt, new Dictionary<string, DateTime>());
         message = ok ? "Đã khôi phục toàn bộ tham số về giá trị mặc định chuẩn." : "Không thể khôi phục tham số mặc định.";
         return ok;
     }
