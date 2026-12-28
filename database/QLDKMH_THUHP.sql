@@ -66,6 +66,16 @@ BEGIN
 END
 GO
 
+IF OBJECT_ID(N'dbo.CTBAOCAO') IS NOT NULL AND COL_LENGTH(N'dbo.CTBAOCAO', N'HoTen') IS NULL
+BEGIN
+    ALTER TABLE dbo.CTBAOCAO ADD HoTen NVARCHAR(100) NULL, TenNganh NVARCHAR(100) NULL, TenDoiTuong NVARCHAR(100) NULL;
+    -- Older snapshots never stored these: the current values are the best available.
+    EXEC(N'UPDATE ct SET HoTen = sv.HoTen, TenNganh = n.TenNganh, TenDoiTuong = dt.TenDoiTuong
+           FROM dbo.CTBAOCAO ct INNER JOIN dbo.SINHVIEN sv ON sv.MSSV = ct.MSSV
+           INNER JOIN dbo.NGANH n ON n.MaNganh = sv.MaNganh INNER JOIN dbo.DOITUONG dt ON dt.MaDoiTuong = sv.MaDoiTuong');
+END
+GO
+
 -- Re-run guard: if the schema already exists, skip the rest of the script (no data is touched).
 IF OBJECT_ID(N'dbo.PHANQUYEN') IS NOT NULL
 BEGIN
@@ -349,6 +359,9 @@ CREATE TABLE dbo.CTBAOCAO (
     SoTienDaDong      DECIMAL(18,0) NOT NULL,
     SoTienConLai      DECIMAL(18,0) NOT NULL,
     GhiChuXuLy        NVARCHAR(100) NULL,
+    HoTen             NVARCHAR(100) NULL,  -- name, major and priority object as of the snapshot
+    TenNganh          NVARCHAR(100) NULL,
+    TenDoiTuong       NVARCHAR(100) NULL,
     CONSTRAINT PK_CTBAOCAO PRIMARY KEY (MaBaoCao, MSSV),
     CONSTRAINT CK_CTBAOCAO_Values CHECK (
         TongHocPhiGoc >= 0

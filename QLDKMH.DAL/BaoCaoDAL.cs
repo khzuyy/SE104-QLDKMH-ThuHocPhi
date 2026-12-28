@@ -297,11 +297,8 @@ public class BaoCaoDAL
     {
         const string sql = @"
             SELECT ct.MaBaoCao, ct.MSSV, ct.TongHocPhiGoc, ct.TongTienPhaiDong, ct.SoTienDaDong, ct.SoTienConLai, ct.GhiChuXuLy,
-                   sv.HoTen, n.TenNganh, dt.TenDoiTuong, dt.TiLeGiamHocPhi
+                   ct.HoTen, ct.TenNganh, ct.TenDoiTuong
             FROM dbo.CTBAOCAO ct
-            INNER JOIN dbo.SINHVIEN sv ON ct.MSSV = sv.MSSV
-            INNER JOIN dbo.NGANH n     ON sv.MaNganh = n.MaNganh
-            INNER JOIN dbo.DOITUONG dt ON sv.MaDoiTuong = dt.MaDoiTuong
             WHERE ct.MaBaoCao = @MaBaoCao
             ORDER BY ct.SoTienConLai DESC, ct.MSSV";
 
@@ -339,8 +336,8 @@ public class BaoCaoDAL
             foreach (var item in chiTiet)
             {
                 using var insCt = new SqlCommand(@"
-                    INSERT INTO dbo.CTBAOCAO (MaBaoCao, MSSV, TongHocPhiGoc, TongTienPhaiDong, SoTienDaDong, SoTienConLai, GhiChuXuLy)
-                    VALUES (@MaBaoCao, @MSSV, @TongGoc, @TongPhaiDong, @DaDong, @ConLai, @GhiChu)", conn, trans);
+                    INSERT INTO dbo.CTBAOCAO (MaBaoCao, MSSV, TongHocPhiGoc, TongTienPhaiDong, SoTienDaDong, SoTienConLai, GhiChuXuLy, HoTen, TenNganh, TenDoiTuong)
+                    VALUES (@MaBaoCao, @MSSV, @TongGoc, @TongPhaiDong, @DaDong, @ConLai, @GhiChu, @HoTen, @TenNganh, @TenDoiTuong)", conn, trans);
                 insCt.Parameters.Add(new SqlParameter("@MaBaoCao", SqlDbType.VarChar, 15) { Value = bc.MaBaoCao });
                 insCt.Parameters.Add(new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = item.MSSV });
                 insCt.Parameters.Add(new SqlParameter("@TongGoc", SqlDbType.Decimal) { Value = item.TongHocPhiGoc });
@@ -348,6 +345,9 @@ public class BaoCaoDAL
                 insCt.Parameters.Add(new SqlParameter("@DaDong", SqlDbType.Decimal) { Value = item.SoTienDaDong });
                 insCt.Parameters.Add(new SqlParameter("@ConLai", SqlDbType.Decimal) { Value = item.SoTienConLai });
                 insCt.Parameters.Add(new SqlParameter("@GhiChu", SqlDbType.NVarChar, 100) { Value = (object?)item.GhiChuXuLy ?? DBNull.Value });
+                insCt.Parameters.Add(new SqlParameter("@HoTen", SqlDbType.NVarChar, 100) { Value = (object?)item.HoTen ?? DBNull.Value });
+                insCt.Parameters.Add(new SqlParameter("@TenNganh", SqlDbType.NVarChar, 100) { Value = (object?)item.TenNganh ?? DBNull.Value });
+                insCt.Parameters.Add(new SqlParameter("@TenDoiTuong", SqlDbType.NVarChar, 100) { Value = (object?)item.TenDoiTuong ?? DBNull.Value });
                 insCt.ExecuteNonQuery();
             }
 
