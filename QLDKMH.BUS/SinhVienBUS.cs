@@ -59,7 +59,7 @@ public sealed class SinhVienBUS
         return maDoiTuong;
     }
 
-    private bool ValidateSinhVien(SinhVienDTO sv, out string error, out string normalizedMessageNote)
+    private bool ValidateSinhVien(SinhVienDTO sv, bool kiemTraTuoi, out string error, out string normalizedMessageNote)
     {
         error = string.Empty;
         normalizedMessageNote = string.Empty;
@@ -88,7 +88,7 @@ public sealed class SinhVienBUS
             error = "Vui lòng chọn đầy đủ Quê quán (Huyện), Ngành học và Đối tượng ưu tiên.";
             return false;
         }
-        if (!KiemTraTuoiHopLe(sv.NgaySinh, out var tuoi, out var minTuoi, out var maxTuoi))
+        if (kiemTraTuoi && !KiemTraTuoiHopLe(sv.NgaySinh, out var tuoi, out var minTuoi, out var maxTuoi))
         {
             error = $"Độ tuổi sinh viên ({tuoi} tuổi) không nằm trong quy định hợp lệ ({minTuoi}–{maxTuoi} tuổi).";
             return false;
@@ -103,7 +103,7 @@ public sealed class SinhVienBUS
 
     public bool ThemSinhVien(SinhVienDTO sv, out string message)
     {
-        if (!ValidateSinhVien(sv, out message, out var note))
+        if (!ValidateSinhVien(sv, true, out message, out var note))
             return false;
 
         if (_dal.Exists(sv.MSSV))
@@ -119,7 +119,9 @@ public sealed class SinhVienBUS
 
     public bool CapNhatSinhVien(SinhVienDTO sv, out string message)
     {
-        if (!ValidateSinhVien(sv, out message, out var note))
+        // QĐ1 is an admission rule: re-check the age only when the birth date itself changes.
+        var current = _dal.GetByMSSV((sv.MSSV ?? string.Empty).Trim());
+        if (!ValidateSinhVien(sv, current?.NgaySinh.Date != sv.NgaySinh.Date, out message, out var note))
             return false;
 
         if (!_dal.Exists(sv.MSSV))
