@@ -191,6 +191,24 @@ dotnet run --project QLDKMH.Web
 ```
 Mở trình duyệt tại **`http://localhost:5006`**.
 
+**Chạy ngoài môi trường Development:** không có tài khoản mẫu nào đăng nhập được. Đặt mật khẩu đầu tiên cho `admin` bằng biến môi trường `AdminInitialPassword` (tối thiểu 8 ký tự, có chữ hoa, chữ số, ký tự đặc biệt) trước lần chạy đầu; ứng dụng tự chuyển sang HTTPS nên máy chủ cần có chứng chỉ.
+
+### Sao lưu và phục hồi CSDL
+
+Đường dẫn tệp `.bak` là đường dẫn trên máy chạy SQL Server, tài khoản dịch vụ SQL Server phải ghi được vào đó. `restore.sql` **ghi đè toàn bộ** database, hãy tắt ứng dụng web trước khi chạy.
+
+```powershell
+sqlcmd -S localhost -E -C -b -v DB="QLDKMH_THUHP" FILE="C:\Backup\qldkmh.bak" -i database\backup.sql
+sqlcmd -S localhost -E -C -b -v DB="QLDKMH_THUHP" FILE="C:\Backup\qldkmh.bak" -i database\restore.sql
+```
+
+Với Docker:
+```bash
+docker cp database/backup.sql qldkmh-sql:/tmp/
+docker exec qldkmh-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -C -b -v DB="QLDKMH_THUHP" FILE="/var/opt/mssql/data/qldkmh.bak" -i /tmp/backup.sql
+docker cp qldkmh-sql:/var/opt/mssql/data/qldkmh.bak ./qldkmh.bak   # giữ bản sao ngoài container
+```
+
 <details>
 <summary>🔧 Xử lý các lỗi cài đặt thường gặp</summary>
 
@@ -204,7 +222,7 @@ Mở trình duyệt tại **`http://localhost:5006`**.
 
 ## 🔑 Tài khoản trải nghiệm
 
-Trong lần khởi chạy đầu tiên, hệ thống tự động băm `PBKDF2-SHA256` cho 4 tài khoản mẫu đại diện đủ 4 tác nhân:
+Trong lần khởi chạy đầu tiên ở môi trường Development, hệ thống tự động băm `PBKDF2-SHA256` cho 4 tài khoản mẫu đại diện đủ 4 tác nhân:
 
 | Tên đăng nhập | Vai trò (`MaVaiTro`) | Mật khẩu | Phạm vi truy cập |
 | :--- | :--- | :--- | :--- |
