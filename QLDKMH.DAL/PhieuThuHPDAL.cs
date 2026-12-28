@@ -53,7 +53,7 @@ public class PhieuThuHPDAL
     public List<PhieuThuHPDTO> GetLichSuByPhieuDK(string soPhieuDK)
     {
         const string sql = @"
-            SELECT pt.SoPhieuThu, pt.SoPhieuDK, pt.NgayThu, pt.SoTienThu, pt.NguoiThu, pt.HinhThucThanhToan,
+            SELECT pt.SoPhieuThu, pt.SoPhieuDK, pt.NgayThu, pt.SoTienThu, pt.NguoiThu, pt.HinhThucThanhToan, pt.NguoiDuyetDacCach, pt.LyDoDacCach,
                    p.MSSV, sv.HoTen, p.MaHocKy, hk.TenHocKy
             FROM dbo.PHIEUTHUHP pt
             INNER JOIN dbo.PHIEUDKMH p ON pt.SoPhieuDK = p.SoPhieuDK
@@ -101,14 +101,16 @@ public class PhieuThuHPDAL
             }
 
             using (var insCmd = new SqlCommand(@"
-                INSERT INTO dbo.PHIEUTHUHP (SoPhieuThu, SoPhieuDK, NgayThu, SoTienThu, NguoiThu, HinhThucThanhToan)
-                VALUES (@SoPhieuThu, @SoPhieuDK, GETDATE(), @SoTienThu, @NguoiThu, @HinhThuc)", conn, trans))
+                INSERT INTO dbo.PHIEUTHUHP (SoPhieuThu, SoPhieuDK, NgayThu, SoTienThu, NguoiThu, HinhThucThanhToan, NguoiDuyetDacCach, LyDoDacCach)
+                VALUES (@SoPhieuThu, @SoPhieuDK, GETDATE(), @SoTienThu, @NguoiThu, @HinhThuc, @NguoiDuyet, @LyDo)", conn, trans))
             {
                 insCmd.Parameters.Add(new SqlParameter("@SoPhieuThu", SqlDbType.VarChar, 15) { Value = pt.SoPhieuThu });
                 insCmd.Parameters.Add(new SqlParameter("@SoPhieuDK", SqlDbType.VarChar, 15) { Value = pt.SoPhieuDK });
                 insCmd.Parameters.Add(new SqlParameter("@SoTienThu", SqlDbType.Decimal) { Value = pt.SoTienThu });
                 insCmd.Parameters.Add(new SqlParameter("@NguoiThu", SqlDbType.NVarChar, 50) { Value = pt.NguoiThu });
                 insCmd.Parameters.Add(new SqlParameter("@HinhThuc", SqlDbType.NVarChar, 50) { Value = pt.HinhThucThanhToan });
+                insCmd.Parameters.Add(new SqlParameter("@NguoiDuyet", SqlDbType.NVarChar, 50) { Value = (object?)pt.NguoiDuyetDacCach ?? DBNull.Value });
+                insCmd.Parameters.Add(new SqlParameter("@LyDo", SqlDbType.NVarChar, 200) { Value = (object?)pt.LyDoDacCach ?? DBNull.Value });
                 insCmd.ExecuteNonQuery();
             }
 

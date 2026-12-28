@@ -153,7 +153,7 @@ public class TuitionAndConcurrencyTests
             // With override -> succeeds and decrements SoTienConLai atomically
             var pay1 = PhieuThuHPBUS.Instance.LapPhieuThu(
                 phieu.SoPhieuDK, 200000m, "Chuyển khoản", "Tài vụ", xacNhanDacCach: true,
-                out _, out var receipt1, out var msg1);
+                out _, out var receipt1, out var msg1, lyDoDacCach: "Gia hạn theo đơn");
             Assert.True(pay1, msg1);
             Assert.NotNull(receipt1);
 

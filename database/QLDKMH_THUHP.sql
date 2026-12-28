@@ -22,6 +22,10 @@ BEGIN
 END
 GO
 
+IF OBJECT_ID(N'dbo.PHIEUTHUHP') IS NOT NULL AND COL_LENGTH(N'dbo.PHIEUTHUHP', N'NguoiDuyetDacCach') IS NULL
+    ALTER TABLE dbo.PHIEUTHUHP ADD NguoiDuyetDacCach NVARCHAR(50) NULL, LyDoDacCach NVARCHAR(200) NULL;
+GO
+
 -- Re-run guard: if the schema already exists, skip the rest of the script (no data is touched).
 IF OBJECT_ID(N'dbo.PHANQUYEN') IS NOT NULL
 BEGIN
@@ -259,6 +263,8 @@ CREATE TABLE dbo.PHIEUTHUHP (
     SoTienThu         DECIMAL(18,0) NOT NULL,
     NguoiThu          NVARCHAR(50)  NOT NULL,
     HinhThucThanhToan NVARCHAR(50)  NOT NULL,
+    NguoiDuyetDacCach NVARCHAR(50)  NULL,  -- set only for late ("đặc cách") payments
+    LyDoDacCach       NVARCHAR(200) NULL,
     CONSTRAINT PK_PHIEUTHUHP PRIMARY KEY (SoPhieuThu),
     CONSTRAINT CK_PHIEUTHU_Tien CHECK (SoTienThu > 0),
     CONSTRAINT CK_PHIEUTHU_HinhThuc CHECK (HinhThucThanhToan IN (N'Tiền mặt', N'Chuyển khoản')),

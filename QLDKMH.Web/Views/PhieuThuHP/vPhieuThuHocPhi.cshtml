@@ -206,7 +206,13 @@
                                         <td class="fw-bold" style="color: var(--uit-navy);">@pt.SoPhieuThu</td>
                                         <td>@pt.NgayThu.ToString("dd/MM/yyyy HH:mm")</td>
                                         <td>@pt.HinhThucThanhToan</td>
-                                        <td>@pt.NguoiThu</td>
+                                        <td>
+                                            @pt.NguoiThu
+                                            @if (pt.LyDoDacCach != null)
+                                            {
+                                                <div class="small text-danger">Đặc cách (duyệt: @pt.NguoiDuyetDacCach): @pt.LyDoDacCach</div>
+                                            }
+                                        </td>
                                         <td class="text-end fw-bold text-success">@pt.SoTienThu.ToString("N0") đ</td>
                                         <td class="text-end">
                                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick='openReceiptModal(@Html.Raw(JsonSerializer.Serialize(pt, jsonOpts)))'>
@@ -233,7 +239,9 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
             <div class="modal-body">
-                <p id="overrideMessage" class="mb-0"></p>
+                <p id="overrideMessage"></p>
+                <label for="lyDoDacCach" class="form-label">Lý do đặc cách</label>
+                <textarea id="lyDoDacCach" name="lyDoDacCach" form="thuHpForm" class="form-control" rows="2" maxlength="200"></textarea>
             </div>
             <div class="modal-footer border-top">
                 <button type="button" class="uit-btn-outline" data-bs-dismiss="modal">Hủy bỏ</button>
@@ -326,6 +334,8 @@
         }
 
         document.getElementById("confirmOverrideBtn").addEventListener("click", function () {
+            const lyDo = document.getElementById("lyDoDacCach");
+            if (!lyDo.value.trim()) { lyDo.focus(); return; }
             overrideModal.hide();
             document.getElementById("xacNhanDacCachInput").value = "true";
             submitThuHp();

@@ -139,6 +139,34 @@
     }
 </section>
 
+@if (Model.HocKy != null && DateTime.Today > Model.HocKy.HanDongHocPhi.Date && Model.DanhSachNo.Count > 0)
+{
+    <section class="uit-card mb-4">
+        <div class="uit-card-header">
+            <h2 class="uit-card-title">Sinh viên không đủ điều kiện dự thi (chưa đóng đủ học phí sau hạn @Model.HocKy.HanDongHocPhi.ToString("dd/MM/yyyy"))</h2>
+            <span class="uit-pill uit-pill-red">@Model.DanhSachNo.Count sinh viên</span>
+        </div>
+        <div class="table-responsive">
+            <table class="uit-table">
+                <thead>
+                    <tr><th>MSSV</th><th>Sinh viên</th><th>Ngành học</th><th class="text-end">Còn nợ</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var sv in Model.DanhSachNo)
+                    {
+                        <tr>
+                            <td class="fw-bold">@sv.MSSV</td>
+                            <td>@sv.HoTen</td>
+                            <td>@sv.TenNganh</td>
+                            <td class="text-end text-danger fw-bold">@sv.SoTienConLai.ToString("N0") đ</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
 <section class="uit-card">
     <div class="uit-card-header">
         <h2 class="uit-card-title">Lịch sử các đợt chốt báo cáo (@Model.LichSuBaoCao.Count)</h2>

@@ -29,7 +29,8 @@ public sealed class PhieuThuHPBUS
         bool xacNhanDacCach,
         out bool requireOverride,
         out PhieuThuHPDTO? createdReceipt,
-        out string message)
+        out string message,
+        string? lyDoDacCach = null)
     {
         requireOverride = false;
         createdReceipt = null;
@@ -65,10 +66,14 @@ public sealed class PhieuThuHPBUS
             return false;
         }
 
-        if (DateTime.Today > phieu.HanDongHocPhi.Date && !xacNhanDacCach)
+        var quaHan = DateTime.Today > phieu.HanDongHocPhi.Date;
+        lyDoDacCach = (lyDoDacCach ?? string.Empty).Trim();
+        if (lyDoDacCach.Length > 200) lyDoDacCach = lyDoDacCach[..200];
+
+        if (quaHan && (!xacNhanDacCach || lyDoDacCach.Length == 0))
         {
             requireOverride = true;
-            message = $"Đã quá hạn đóng học phí của {phieu.TenHocKy} ({phieu.HanDongHocPhi:dd/MM/yyyy}). Vui lòng xác nhận thu đặc cách quá hạn.";
+            message = $"Đã quá hạn đóng học phí của {phieu.TenHocKy} ({phieu.HanDongHocPhi:dd/MM/yyyy}). Vui lòng xác nhận thu đặc cách quá hạn và ghi rõ lý do.";
             return false;
         }
 
@@ -78,7 +83,10 @@ public sealed class PhieuThuHPBUS
             NgayThu = DateTime.Now,
             SoTienThu = soTienThu,
             NguoiThu = nguoiThu,
-            HinhThucThanhToan = hinhThucThanhToan
+            HinhThucThanhToan = hinhThucThanhToan,
+            // The signed-in user who confirms the late payment is recorded as its approver.
+            NguoiDuyetDacCach = quaHan ? nguoiThu : null,
+            LyDoDacCach = quaHan ? lyDoDacCach : null
         };
 
         if (!_dal.InsertTransaction(pt, phieu.NamHoc ?? string.Empty, out var txErr))
