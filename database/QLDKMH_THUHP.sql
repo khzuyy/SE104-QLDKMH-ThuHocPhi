@@ -76,6 +76,12 @@ BEGIN
 END
 GO
 
+-- New screen: grant it once, so a later permission change by the administrator is kept.
+IF OBJECT_ID(N'dbo.PHANQUYENMANHINH') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.PHANQUYENMANHINH WHERE MaManHinh = 'vDanhMuc')
+    INSERT INTO dbo.PHANQUYENMANHINH (MaVaiTro, MaManHinh)
+    SELECT MaVaiTro, 'vDanhMuc' FROM dbo.PHANQUYEN WHERE MaVaiTro IN ('ADMIN', 'DAOTAO');
+GO
+
 -- Re-run guard: if the schema already exists, skip the rest of the script (no data is touched).
 IF OBJECT_ID(N'dbo.PHANQUYEN') IS NOT NULL
 BEGIN
@@ -484,17 +490,17 @@ INSERT INTO dbo.PHANQUYEN (MaVaiTro, TenVaiTro, MoTaQuyen) VALUES
 ('SINHVIEN', N'Sinh viên',         N'Trực tiếp đăng ký học phần (BM5), xem công nợ và tra cứu thông tin cá nhân');
 GO
 
--- 4.2. Ma trận phân quyền 13 màn hình (khớp Bảng 3.34)
+-- 4.2. Ma trận phân quyền 14 màn hình
 INSERT INTO dbo.PHANQUYENMANHINH (MaVaiTro, MaManHinh) VALUES
 -- ADMIN (toàn quyền hệ thống)
 ('ADMIN','vDangNhap'),('ADMIN','vDoiMatKhau'),('ADMIN','vTrangChu'),
 ('ADMIN','vHoSoSinhVien'),('ADMIN','vDanhSachMonHoc'),('ADMIN','vChuongTrinhHoc'),('ADMIN','vMonHocMo'),
 ('ADMIN','vPhieuDKHP'),('ADMIN','vPhieuThuHocPhi'),('ADMIN','vTraCuu'),('ADMIN','vBaoCaoChuaDongHP'),
-('ADMIN','vQuanLyThamSo'),('ADMIN','vQuanLyTaiKhoan'),
+('ADMIN','vQuanLyThamSo'),('ADMIN','vQuanLyTaiKhoan'),('ADMIN','vDanhMuc'),
 -- DAOTAO
 ('DAOTAO','vDangNhap'),('DAOTAO','vDoiMatKhau'),('DAOTAO','vTrangChu'),
 ('DAOTAO','vHoSoSinhVien'),('DAOTAO','vDanhSachMonHoc'),('DAOTAO','vChuongTrinhHoc'),('DAOTAO','vMonHocMo'),
-('DAOTAO','vPhieuDKHP'),('DAOTAO','vTraCuu'),
+('DAOTAO','vPhieuDKHP'),('DAOTAO','vTraCuu'),('DAOTAO','vDanhMuc'),
 -- TAIVU
 ('TAIVU','vDangNhap'),('TAIVU','vDoiMatKhau'),('TAIVU','vTrangChu'),
 ('TAIVU','vPhieuThuHocPhi'),('TAIVU','vTraCuu'),('TAIVU','vBaoCaoChuaDongHP'),

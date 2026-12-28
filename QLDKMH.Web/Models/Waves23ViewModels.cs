@@ -63,6 +63,15 @@ public class PhieuThuHPPageViewModel
     public List<PhieuThuHPDTO> LichSuThu { get; set; } = new();
 }
 
+public class DanhMucPageViewModel
+{
+    public DanhMucDTO DanhMuc { get; set; } = DanhMucDTO.TatCa[0];
+    public System.Data.DataTable DuLieu { get; set; } = new();
+    // Referenced catalogue rows per column: key -> display name.
+    public Dictionary<string, Dictionary<string, string>> ThamChieu { get; set; } = new();
+    public bool DuocSua { get; set; }
+}
+
 public class BaoCaoPageViewModel
 {
     public string SelectedMaHocKy { get; set; } = string.Empty;
