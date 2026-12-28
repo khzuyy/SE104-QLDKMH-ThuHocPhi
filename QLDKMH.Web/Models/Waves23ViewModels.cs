@@ -13,6 +13,8 @@ public class ChuongTrinhHocPageViewModel
     public List<KhoaDTO> Khoas { get; set; } = new();
     public List<NganhDTO> Nganhs { get; set; } = new();
     public List<MonHocDTO> MonHocs { get; set; } = new();
+    // Toàn bộ khung CTH của ngành đang chọn (không theo bộ lọc học kỳ/từ khóa), dùng để in BM3.
+    public List<ChuongTrinhHocDTO> KhungIn { get; set; } = new();
 }
 
 public class MonHocMoPageViewModel

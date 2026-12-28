@@ -118,6 +118,23 @@ public class ChuongTrinhHocDAL
         return rows > 0;
     }
 
+    /// <summary>
+    /// Môn có lớp mở trong học kỳ chưa kết thúc.
+    /// </summary>
+    public bool HasOpenClass(string maMonHoc, DateTime today)
+    {
+        const string sql = @"
+            SELECT COUNT(*) FROM dbo.DSMONHOCMO mm
+            INNER JOIN dbo.HOCKY hk ON mm.MaHocKy = hk.MaHocKy
+            WHERE mm.MaMonHoc = @MaMonHoc AND hk.NgayKetThuc >= @Today";
+        var cnt = Convert.ToInt32(_db.ExecuteScalar(sql, new[]
+        {
+            new SqlParameter("@MaMonHoc", SqlDbType.VarChar, 10) { Value = maMonHoc },
+            new SqlParameter("@Today", SqlDbType.Date) { Value = today.Date }
+        }) ?? 0);
+        return cnt > 0;
+    }
+
     public bool Delete(int maCTHoc)
     {
         var rows = _db.ExecuteNonQuery(
