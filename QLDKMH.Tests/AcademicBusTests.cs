@@ -160,7 +160,7 @@ public class AcademicBusTests
                 MaNganh = "KTPM",
                 MaMonHoc = "TMH9902",
                 HocKyCT = 5,
-                GhiChu = "Kiểm thử"
+                GhiChu = "Tự chọn"
             }, out var cthMsg), cthMsg);
 
             Assert.True(MonHocMoBUS.Instance.MoLopHocPhan(new DSMonHocMoDTO
@@ -170,6 +170,46 @@ public class AcademicBusTests
                 SoLuongToiDa = 15,
                 TrangThaiMo = true
             }, out var openMsg), openMsg);
+        }
+        finally
+        {
+            TestDbFixture.CleanupTestData();
+        }
+    }
+
+    [Fact]
+    public void TC13_ChuongTrinhHocBUS_RefusesRemovingCourseWithOpenClass()
+    {
+        TestDbFixture.CleanupTestData();
+        try
+        {
+            Assert.True(MonHocBUS.Instance.ThemMonHoc(new MonHocDTO
+            {
+                MaMonHoc = "TMH9903",
+                TenMonHoc = "Môn Đang Mở Lớp",
+                MaLoaiMon = "LT",
+                SoTiet = 30
+            }, out var mhMsg), mhMsg);
+
+            // In two curricula on purpose: the other one does not allow the removal
+            foreach (var maNganh in new[] { "KTPM", "HTTT" })
+                Assert.True(ChuongTrinhHocBUS.Instance.ThemMonVaoCTH(new ChuongTrinhHocDTO
+                {
+                    MaNganh = maNganh,
+                    MaMonHoc = "TMH9903",
+                    HocKyCT = 5
+                }, out var cthMsg), cthMsg);
+
+            Assert.True(MonHocMoBUS.Instance.MoLopHocPhan(new DSMonHocMoDTO
+            {
+                MaHocKy = "HK1_2627",
+                MaMonHoc = "TMH9903",
+                SoLuongToiDa = 15,
+                TrangThaiMo = true
+            }, out var openMsg), openMsg);
+
+            var cth = ChuongTrinhHocBUS.Instance.GetList(maNganh: "KTPM").Single(x => x.MaMonHoc == "TMH9903");
+            Assert.False(ChuongTrinhHocBUS.Instance.XoaMonKhoiCTH(cth.MaCTHoc, out _));
         }
         finally
         {

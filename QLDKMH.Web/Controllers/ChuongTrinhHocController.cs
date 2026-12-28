@@ -25,7 +25,8 @@ public class ChuongTrinhHocController : Controller
             DanhSach = ChuongTrinhHocBUS.Instance.GetList(maKhoa, maNganh, hocKy, kw),
             Khoas = SinhVienBUS.Instance.GetAllKhoa(),
             Nganhs = SinhVienBUS.Instance.GetAllNganh(),
-            MonHocs = MonHocBUS.Instance.GetList()
+            MonHocs = MonHocBUS.Instance.GetList(),
+            KhungIn = string.IsNullOrWhiteSpace(maNganh) ? new() : ChuongTrinhHocBUS.Instance.GetList(maNganh: maNganh)
         };
 
         return View("vChuongTrinhHoc", vm);
