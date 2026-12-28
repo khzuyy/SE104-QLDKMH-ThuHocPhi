@@ -14,6 +14,14 @@ GO
 USE QLDKMH_THUHP;
 GO
 
+-- Re-run guard: if the schema already exists, skip the rest of the script (no data is touched).
+IF OBJECT_ID(N'dbo.PHANQUYEN') IS NOT NULL
+BEGIN
+    PRINT N'QLDKMH_THUHP đã có schema, bỏ qua. Muốn tạo lại từ đầu thì xóa database trước.';
+    SET NOEXEC ON;
+END
+GO
+
 -- =============================================================================
 -- PHẦN 1: TẠO 20 BẢNG DỮ LIỆU THEO ĐÚNG THỨ TỰ KHÓA NGOẠI (3NF + TIẾN HÓA)
 -- =============================================================================
@@ -523,4 +531,7 @@ GO
 
 INSERT INTO dbo.PHIEUTHUHP (SoPhieuThu, SoPhieuDK, NgayThu, SoTienThu, NguoiThu, HinhThucThanhToan) VALUES
 ('PT2627_0001', 'DK2627_0001', '2026-09-15T10:15:00', 150000, N'Lê Thị Lan', N'Chuyển khoản');
+GO
+
+SET NOEXEC OFF;
 GO
