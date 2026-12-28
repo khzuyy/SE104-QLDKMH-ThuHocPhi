@@ -1,5 +1,6 @@
 @model QLDKMH.Web.Models.SinhVienPageViewModel
 @using System.Text.Json
+@using QLDKMH.BUS
 @{
     ViewData["Title"] = "Hồ sơ sinh viên";
     var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
@@ -8,7 +9,7 @@
 <div class="uit-page-header">
     <div>
         <h1 class="uit-page-title">Hồ sơ sinh viên</h1>
-        <p class="uit-page-subtitle">Quản lý thông tin lý lịch, quê quán và chế độ miễn giảm học phí (@Model.DanhSach.Count sinh viên)</p>
+        <p class="uit-page-subtitle">Quản lý thông tin lý lịch, quê quán và chế độ miễn giảm học phí (@Model.TongSo sinh viên)</p>
     </div>
     <button type="button" class="uit-btn-primary" onclick="openCreateSvModal()">
         <i class="bi bi-person-plus" aria-hidden="true"></i> Thêm sinh viên
@@ -120,6 +121,22 @@
                 </tbody>
             </table>
         </div>
+
+        var soTrang = (Model.TongSo + SinhVienBUS.CoTrang - 1) / SinhVienBUS.CoTrang;
+        if (soTrang > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Phân trang">
+                <span class="small" style="color: var(--uit-muted);">Trang @Model.Trang / @soTrang</span>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.Trang <= 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-kw="@Model.Keyword" asp-route-maNganh="@Model.MaNganh" asp-route-maDoiTuong="@Model.MaDoiTuong" asp-route-page="@(Model.Trang - 1)">Trước</a>
+                    </li>
+                    <li class="page-item @(Model.Trang >= soTrang ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-kw="@Model.Keyword" asp-route-maNganh="@Model.MaNganh" asp-route-maDoiTuong="@Model.MaDoiTuong" asp-route-page="@(Model.Trang + 1)">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 </div>
 

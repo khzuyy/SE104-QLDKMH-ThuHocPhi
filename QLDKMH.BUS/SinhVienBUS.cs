@@ -16,6 +16,11 @@ public sealed class SinhVienBUS
     public List<SinhVienDTO> GetList(string? keyword = null, string? maNganh = null, string? maDoiTuong = null)
         => _dal.GetList(keyword, maNganh, maDoiTuong);
 
+    public const int CoTrang = 20;
+
+    public List<SinhVienDTO> GetPage(string? keyword, string? maNganh, string? maDoiTuong, int page, out int total)
+        => _dal.GetPage(keyword, maNganh, maDoiTuong, Math.Max(1, page), CoTrang, out total);
+
     public SinhVienDTO? GetByMSSV(string mssv) => _dal.GetByMSSV(mssv);
     public List<TinhDTO> GetAllTinh() => _dal.GetAllTinh();
     public List<HuyenDTO> GetAllHuyen() => _dal.GetAllHuyen();

@@ -8,7 +8,11 @@ public class SinhVienDAL
 {
     private readonly DataProvider _db = DataProvider.Instance;
 
+    // page = 0 returns every match; total counts all matches of the filter.
     public List<SinhVienDTO> GetList(string? keyword = null, string? maNganh = null, string? maDoiTuong = null)
+        => GetPage(keyword, maNganh, maDoiTuong, 0, 0, out _);
+
+    public List<SinhVienDTO> GetPage(string? keyword, string? maNganh, string? maDoiTuong, int page, int pageSize, out int total)
     {
         const string sql = @"
             SELECT sv.MSSV, sv.HoTen, sv.NgaySinh, sv.GioiTinh, sv.DiaChi,
@@ -16,7 +20,8 @@ public class SinhVienDAL
                    h.TenHuyen, h.MaTinh, h.VungSauVungXa, t.TenTinh,
                    dt.TenDoiTuong, dt.TiLeGiamHocPhi,
                    n.TenNganh, n.MaKhoa, k.TenKhoa,
-                   (SELECT STRING_AGG(sd.MaDoiTuong, ',') FROM dbo.SINHVIEN_DOITUONG sd WHERE sd.MSSV = sv.MSSV) AS DsDoiTuong
+                   (SELECT STRING_AGG(sd.MaDoiTuong, ',') FROM dbo.SINHVIEN_DOITUONG sd WHERE sd.MSSV = sv.MSSV) AS DsDoiTuong,
+                   COUNT(*) OVER() AS Tong
             FROM dbo.SINHVIEN sv
             INNER JOIN dbo.HUYEN h     ON sv.MaHuyen = h.MaHuyen
             INNER JOIN dbo.TINH t      ON h.MaTinh = t.MaTinh
@@ -26,15 +31,19 @@ public class SinhVienDAL
             WHERE (@Keyword = N'' OR sv.MSSV LIKE N'%' + @Keyword + N'%' OR sv.HoTen LIKE N'%' + @Keyword + N'%')
               AND (@MaNganh = '' OR sv.MaNganh = @MaNganh)
               AND (@MaDoiTuong = '' OR EXISTS (SELECT 1 FROM dbo.SINHVIEN_DOITUONG f WHERE f.MSSV = sv.MSSV AND f.MaDoiTuong = @MaDoiTuong))
-            ORDER BY sv.MSSV";
+            ORDER BY sv.MSSV
+            OFFSET @Skip ROWS FETCH NEXT @Take ROWS ONLY";
 
         var dt = _db.ExecuteQuery(sql, new[]
         {
             new SqlParameter("@Keyword", SqlDbType.NVarChar, 100) { Value = (keyword ?? string.Empty).Trim() },
             new SqlParameter("@MaNganh", SqlDbType.VarChar, 10) { Value = (maNganh ?? string.Empty).Trim() },
-            new SqlParameter("@MaDoiTuong", SqlDbType.VarChar, 10) { Value = (maDoiTuong ?? string.Empty).Trim() }
+            new SqlParameter("@MaDoiTuong", SqlDbType.VarChar, 10) { Value = (maDoiTuong ?? string.Empty).Trim() },
+            new SqlParameter("@Skip", SqlDbType.Int) { Value = page > 0 ? (page - 1) * pageSize : 0 },
+            new SqlParameter("@Take", SqlDbType.Int) { Value = page > 0 ? pageSize : int.MaxValue }
         });
 
+        total = dt.Rows.Count > 0 ? Convert.ToInt32(dt.Rows[0]["Tong"]) : 0;
         var list = new List<SinhVienDTO>(dt.Rows.Count);
         foreach (DataRow row in dt.Rows)
             list.Add(new SinhVienDTO(row));
