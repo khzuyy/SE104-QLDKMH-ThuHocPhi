@@ -95,7 +95,7 @@
     };
 
     // Global Confirm Delete modal helper with proper listener cleanup
-    window.confirmUitDelete = function (message, onConfirm) {
+    window.confirmUitDelete = function (message, onConfirm, title, okText) {
         const modalEl = document.getElementById("uitConfirmDeleteModal");
         if (!modalEl || typeof bootstrap === "undefined") {
             if (window.confirm(message)) onConfirm();
@@ -104,6 +104,8 @@
         const msgEl = document.getElementById("uitConfirmDeleteMessage");
         const okBtn = document.getElementById("uitConfirmDeleteOkBtn");
         if (msgEl) msgEl.textContent = message;
+        modalEl.querySelector("#uitConfirmDeleteTitle").textContent = title || "Xác nhận xóa dữ liệu";
+        okBtn.textContent = okText || "Xác nhận xóa";
 
         const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
 

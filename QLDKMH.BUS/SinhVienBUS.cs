@@ -124,7 +124,7 @@ public sealed class SinhVienBUS
         if (!ValidateSinhVien(sv, current?.NgaySinh.Date != sv.NgaySinh.Date, out message, out var note))
             return false;
 
-        if (!_dal.Exists(sv.MSSV))
+        if (current == null)
         {
             message = $"Không tìm thấy sinh viên {sv.MSSV} để cập nhật.";
             return false;
