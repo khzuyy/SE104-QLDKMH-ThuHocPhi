@@ -70,6 +70,11 @@
             Công nợ học phí (@Model.KetQuaCongNo.Count)
         </button>
     </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold @TabActive("bienlai")" data-bs-toggle="tab" data-bs-target="#tabBienLai" type="button" role="tab" onclick="setTab('bienlai')">
+            Biên lai (@Model.KetQuaBienLai.Count)
+        </button>
+    </li>
 </ul>
 
 <div class="tab-content uit-card">
@@ -229,6 +234,46 @@
                                         @(cn.SoTienConLai == 0 ? "Đã hoàn thành" : "Còn nợ")
                                     </span>
                                 </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- Tab 5: Biên lai thu học phí -->
+    <div class="tab-pane fade @PaneActive("bienlai")" id="tabBienLai" role="tabpanel">
+        @if (Model.KetQuaBienLai.Count == 0)
+        {
+            <div class="text-center py-4" style="color: var(--uit-muted);">Không tìm thấy biên lai nào.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="uit-table">
+                    <thead>
+                        <tr>
+                            <th>Số phiếu thu</th>
+                            <th>Số phiếu ĐK</th>
+                            <th>Sinh viên</th>
+                            <th>Học kỳ</th>
+                            <th>Ngày thu</th>
+                            <th>Hình thức</th>
+                            <th class="text-end">Số tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var bl in Model.KetQuaBienLai)
+                        {
+                            <tr>
+                                <td class="fw-bold" style="color: var(--uit-navy);">@bl.SoPhieuThu</td>
+                                <td>@bl.SoPhieuDK</td>
+                                <td>@bl.HoTen (@bl.MSSV)</td>
+                                <td>@bl.TenHocKy</td>
+                                <td>@bl.NgayThu.ToString("dd/MM/yyyy")</td>
+                                <td>@bl.HinhThucThanhToan</td>
+                                <td class="text-end fw-bold text-success">@bl.SoTienThu.ToString("N0") đ</td>
                             </tr>
                         }
                     </tbody>

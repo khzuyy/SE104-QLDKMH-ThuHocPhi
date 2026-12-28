@@ -21,6 +21,9 @@ public sealed class TraCuuBUS
     public List<PhieuDKMHDTO> TraCuuPhieuDKHP(string? keyword = null, string? maHocKy = null, string? onlyMssv = null)
         => _dal.TraCuuPhieuDKHP(keyword, maHocKy, onlyMssv);
 
+    public List<PhieuThuHPDTO> TraCuuBienLai(string? keyword = null, string? maHocKy = null, string? onlyMssv = null)
+        => _dal.TraCuuBienLai(keyword, maHocKy, onlyMssv);
+
     public List<PhieuDKMHDTO> TraCuuCongNo(string? keyword = null, string? maHocKy = null, string? onlyMssv = null)
         => _dal.TraCuuCongNo(keyword, maHocKy, onlyMssv);
 }

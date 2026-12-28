@@ -36,7 +36,8 @@ public class TraCuuController : Controller
             KetQuaSinhVien = TraCuuBUS.Instance.TraCuuSinhVien(kw, maNganh, onlyMssv),
             KetQuaCTH = TraCuuBUS.Instance.TraCuuChuongTrinhHoc(kw, maNganh),
             KetQuaPhieuDK = TraCuuBUS.Instance.TraCuuPhieuDKHP(kw, maHK, onlyMssv),
-            KetQuaCongNo = TraCuuBUS.Instance.TraCuuCongNo(kw, maHK, onlyMssv)
+            KetQuaCongNo = TraCuuBUS.Instance.TraCuuCongNo(kw, maHK, onlyMssv),
+            KetQuaBienLai = TraCuuBUS.Instance.TraCuuBienLai(kw, maHK, onlyMssv)
         };
 
         return View("vTraCuu", vm);

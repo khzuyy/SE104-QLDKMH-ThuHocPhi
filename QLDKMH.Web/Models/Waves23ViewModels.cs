@@ -88,4 +88,5 @@ public class TraCuuPageViewModel
     public List<ChuongTrinhHocDTO> KetQuaCTH { get; set; } = new();
     public List<PhieuDKMHDTO> KetQuaPhieuDK { get; set; } = new();
     public List<PhieuDKMHDTO> KetQuaCongNo { get; set; } = new();
+    public List<PhieuThuHPDTO> KetQuaBienLai { get; set; } = new();
 }

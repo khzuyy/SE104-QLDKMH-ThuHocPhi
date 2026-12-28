@@ -89,6 +89,33 @@ public class TraCuuDAL
         return list;
     }
 
+    public List<PhieuThuHPDTO> TraCuuBienLai(string? keyword = null, string? maHocKy = null, string? onlyMssv = null)
+    {
+        const string sql = @"
+            SELECT pt.SoPhieuThu, pt.SoPhieuDK, pt.NgayThu, pt.SoTienThu, pt.NguoiThu, pt.HinhThucThanhToan,
+                   p.MSSV, sv.HoTen, p.MaHocKy, hk.TenHocKy + N' · ' + hk.NamHoc AS TenHocKy
+            FROM dbo.PHIEUTHUHP pt
+            INNER JOIN dbo.PHIEUDKMH p ON pt.SoPhieuDK = p.SoPhieuDK
+            INNER JOIN dbo.SINHVIEN sv ON p.MSSV = sv.MSSV
+            INNER JOIN dbo.HOCKY hk    ON p.MaHocKy = hk.MaHocKy
+            WHERE (@OnlyMssv = '' OR p.MSSV = @OnlyMssv)
+              AND (@MaHocKy = '' OR p.MaHocKy = @MaHocKy)
+              AND (@Keyword = N'' OR pt.SoPhieuThu LIKE N'%' + @Keyword + N'%' OR pt.SoPhieuDK LIKE N'%' + @Keyword + N'%' OR p.MSSV LIKE N'%' + @Keyword + N'%' OR sv.HoTen LIKE N'%' + @Keyword + N'%')
+            ORDER BY pt.NgayThu DESC";
+
+        var dt = _db.ExecuteQuery(sql, new[]
+        {
+            new SqlParameter("@OnlyMssv", SqlDbType.VarChar, 10) { Value = (onlyMssv ?? string.Empty).Trim() },
+            new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = (maHocKy ?? string.Empty).Trim() },
+            new SqlParameter("@Keyword", SqlDbType.NVarChar, 100) { Value = (keyword ?? string.Empty).Trim() }
+        });
+
+        var list = new List<PhieuThuHPDTO>(dt.Rows.Count);
+        foreach (DataRow row in dt.Rows)
+            list.Add(new PhieuThuHPDTO(row));
+        return list;
+    }
+
     public List<PhieuDKMHDTO> TraCuuCongNo(string? keyword = null, string? maHocKy = null, string? onlyMssv = null)
     {
         const string sql = @"
