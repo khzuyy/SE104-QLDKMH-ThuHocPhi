@@ -109,7 +109,7 @@
                                 </button>
                                 @if (mm.SoLuongDaDangKy == 0)
                                 {
-                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteLop('@mm.MaMonMo', '@mm.TenMonHoc?.Replace("'", "\\'")')">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteLop(@JsonSerializer.Serialize(mm.MaMonMo), @JsonSerializer.Serialize(mm.TenMonHoc))">
                                         <i class="bi bi-trash" aria-hidden="true"></i> Xóa
                                     </button>
                                 }

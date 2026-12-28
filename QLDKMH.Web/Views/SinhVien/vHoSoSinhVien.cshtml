@@ -107,7 +107,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick='openEditSvModal(@Html.Raw(JsonSerializer.Serialize(sv, jsonOpts)))'>
                                     <i class="bi bi-pencil" aria-hidden="true"></i> Sửa
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteSinhVien('@sv.MSSV', '@sv.HoTen.Replace("'", "\\'")')">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteSinhVien(@JsonSerializer.Serialize(sv.MSSV), @JsonSerializer.Serialize(sv.HoTen))">
                                     <i class="bi bi-trash" aria-hidden="true"></i> Xóa
                                 </button>
                             </td>
@@ -226,7 +226,7 @@
             const filtered = ALL_HUYENS.filter(h => h.maTinh === maTinh);
             sel.innerHTML = filtered.map(h => {
                 const tag = h.vungSauVungXa ? " (Vùng sâu/xa)" : "";
-                return `<option value="${h.maHuyen}" data-vsvx="${h.vungSauVungXa}">${h.tenHuyen}${tag}</option>`;
+                return `<option value="${escapeHtml(h.maHuyen)}" data-vsvx="${h.vungSauVungXa}">${escapeHtml(h.tenHuyen)}${tag}</option>`;
             }).join("");
             if (selectedMaHuyen) sel.value = selectedMaHuyen;
             updatePriorityNote();
@@ -235,7 +235,7 @@
         function populateNganh(maKhoa, selectedMaNganh) {
             const sel = document.getElementById("svNganh");
             const filtered = ALL_NGANHS.filter(n => n.maKhoa === maKhoa);
-            sel.innerHTML = filtered.map(n => `<option value="${n.maNganh}">${n.tenNganh}</option>`).join("");
+            sel.innerHTML = filtered.map(n => `<option value="${escapeHtml(n.maNganh)}">${escapeHtml(n.tenNganh)}</option>`).join("");
             if (selectedMaNganh) sel.value = selectedMaNganh;
         }
 

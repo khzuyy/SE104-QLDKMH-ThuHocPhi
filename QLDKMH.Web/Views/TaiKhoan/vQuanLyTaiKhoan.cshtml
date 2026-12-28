@@ -80,13 +80,13 @@
                                     </span>
                                 </td>
                                 <td class="text-end text-nowrap">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick="openResetPwModal('@tk.TenDangNhap')">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick="openResetPwModal(@JsonSerializer.Serialize(tk.TenDangNhap))">
                                         <i class="bi bi-key" aria-hidden="true"></i> Đặt mật khẩu
                                     </button>
                                     @if (!isSelf)
                                     {
                                         <button type="button" class="btn btn-sm @(tk.TrangThai ? "btn-outline-danger" : "btn-outline-success")"
-                                                onclick="toggleLockAccount('@tk.TenDangNhap', @(!tk.TrangThai ? "true" : "false"))">
+                                                onclick="toggleLockAccount(@JsonSerializer.Serialize(tk.TenDangNhap), @(!tk.TrangThai ? "true" : "false"))">
                                             <i class="bi @(tk.TrangThai ? "bi-lock" : "bi-unlock")" aria-hidden="true"></i>
                                             @(tk.TrangThai ? "Khóa" : "Mở khóa")
                                         </button>

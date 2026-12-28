@@ -88,7 +88,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick='openEditMhModal(@Html.Raw(JsonSerializer.Serialize(mh, jsonOpts)))'>
                                     <i class="bi bi-pencil" aria-hidden="true"></i> Sửa
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteMonHoc('@mh.MaMonHoc', '@mh.TenMonHoc.Replace("'", "\\'")')">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteMonHoc(@JsonSerializer.Serialize(mh.MaMonHoc), @JsonSerializer.Serialize(mh.TenMonHoc))">
                                     <i class="bi bi-trash" aria-hidden="true"></i> Xóa
                                 </button>
                             </td>

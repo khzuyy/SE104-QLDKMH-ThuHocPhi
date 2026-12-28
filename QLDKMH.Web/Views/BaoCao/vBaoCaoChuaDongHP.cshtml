@@ -286,12 +286,12 @@
             } else {
                 tbody.innerHTML = bc.chiTiet.map(ct => `
                     <tr>
-                        <td class="fw-bold">${ct.mssv}</td>
-                        <td>${ct.hoTen || ""}</td>
+                        <td class="fw-bold">${escapeHtml(ct.mssv)}</td>
+                        <td>${escapeHtml(ct.hoTen)}</td>
                         <td class="text-end">${Math.round(ct.tongTienPhaiDong).toLocaleString("vi-VN")} đ</td>
                         <td class="text-end text-success">${Math.round(ct.soTienDaDong).toLocaleString("vi-VN")} đ</td>
                         <td class="text-end text-danger fw-bold">${Math.round(ct.soTienConLai).toLocaleString("vi-VN")} đ</td>
-                        <td>${ct.ghiChuXuLy || "—"}</td>
+                        <td>${escapeHtml(ct.ghiChuXuLy || "—")}</td>
                     </tr>`).join("");
             }
             bcDetailModal.show();
