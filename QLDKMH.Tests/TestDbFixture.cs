@@ -9,8 +9,10 @@ namespace QLDKMH.Tests;
 
 public class TestDbFixture
 {
-    private const string ConnectionString =
-        "Server=localhost;Database=QLDKMH_THUHP;Trusted_Connection=True;TrustServerCertificate=True;";
+    // Tests write and delete data: point this variable at a separate test database.
+    private static readonly string ConnectionString =
+        Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
+        ?? "Server=localhost;Database=QLDKMH_THUHP;Trusted_Connection=True;TrustServerCertificate=True;";
 
     public TestDbFixture()
     {

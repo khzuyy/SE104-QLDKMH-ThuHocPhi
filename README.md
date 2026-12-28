@@ -174,6 +174,17 @@ Mở `QLDKMH.Web/appsettings.json` và đối chiếu `DefaultConnection`:
 }
 ```
 
+**Linux / SQL Server chạy bằng Docker:** không có Windows authentication, ghi đè chuỗi kết nối bằng biến môi trường (không sửa `appsettings.json`, không commit mật khẩu):
+```bash
+export SA_PASSWORD='<mật khẩu mạnh của bạn>'
+docker run -d --name qldkmh-sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$SA_PASSWORD" -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+# đợi SQL Server khởi động xong (khoảng 30 giây)
+docker cp database/QLDKMH_THUHP.sql qldkmh-sql:/tmp/
+docker exec qldkmh-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -C -I -f 65001 -i /tmp/QLDKMH_THUHP.sql
+export ConnectionStrings__DefaultConnection="Server=localhost;Database=QLDKMH_THUHP;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True;"
+```
+Chạy test trên database riêng: tạo `QLDKMH_THUHP_TEST` từ cùng script (đổi tên database), rồi trỏ `ConnectionStrings__DefaultConnection` vào đó trước khi `dotnet test`.
+
 **4. Khởi chạy ứng dụng Web**
 ```powershell
 dotnet run --project QLDKMH.Web
@@ -184,7 +195,7 @@ Mở trình duyệt tại **`http://localhost:5006`**.
 <summary>🔧 Xử lý các lỗi cài đặt thường gặp</summary>
 
 - **Dùng SQL Server Express (`SQLEXPRESS`):** Thay `-S localhost` bằng `-S .\SQLEXPRESS` khi chạy `sqlcmd` và sửa `Server=.\SQLEXPRESS` trong `QLDKMH.Web/appsettings.json`.
-- **Lỗi `Msg 1934` hoặc lỗi dấu tiếng Việt:** Chạy lại bước 2 với đầy đủ cờ `-I -f 65001` (script có sẵn khối `DROP DATABASE` làm sạch lại từ đầu).
+- **Lỗi `Msg 1934` hoặc lỗi dấu tiếng Việt:** Xóa database `QLDKMH_THUHP` (mất toàn bộ dữ liệu trong đó) rồi chạy lại bước 2 với đầy đủ cờ `-I -f 65001`. Chạy lại script trên database đã có bảng sẽ không làm gì.
 - **Trùng cổng mặc định `5006`:** Chạy kèm tham số cổng tùy chọn: `dotnet run --project QLDKMH.Web --urls http://localhost:5050`.
 
 </details>
