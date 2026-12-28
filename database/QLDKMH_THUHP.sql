@@ -77,9 +77,10 @@ END
 GO
 
 -- New screen: grant it once, so a later permission change by the administrator is kept.
-IF OBJECT_ID(N'dbo.PHANQUYENMANHINH') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.PHANQUYENMANHINH WHERE MaManHinh = 'vDanhMuc')
-    INSERT INTO dbo.PHANQUYENMANHINH (MaVaiTro, MaManHinh)
-    SELECT MaVaiTro, 'vDanhMuc' FROM dbo.PHANQUYEN WHERE MaVaiTro IN ('ADMIN', 'DAOTAO');
+IF OBJECT_ID(N'dbo.PHANQUYENMANHINH') IS NOT NULL -- EXEC: the table does not exist yet on a fresh database
+    EXEC(N'IF NOT EXISTS (SELECT 1 FROM dbo.PHANQUYENMANHINH WHERE MaManHinh = ''vDanhMuc'')
+               INSERT INTO dbo.PHANQUYENMANHINH (MaVaiTro, MaManHinh)
+               SELECT MaVaiTro, ''vDanhMuc'' FROM dbo.PHANQUYEN WHERE MaVaiTro IN (''ADMIN'', ''DAOTAO'')');
 GO
 
 -- Re-run guard: if the schema already exists, skip the rest of the script (no data is touched).
