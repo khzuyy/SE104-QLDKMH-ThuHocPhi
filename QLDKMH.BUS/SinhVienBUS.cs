@@ -21,6 +21,15 @@ public sealed class SinhVienBUS
     public List<SinhVienDTO> GetPage(string? keyword, string? maNganh, string? maDoiTuong, string? maKhoa, int page, out int total)
         => _dal.GetPage(keyword, maNganh, maDoiTuong, maKhoa, Math.Max(1, page), CoTrang, out total);
 
+    public byte[] XuatExcel(string? keyword, string? maNganh, string? maDoiTuong, string? maKhoa)
+        => ExcelBUS.Xuat("Sinh vien",
+            new[] { "MSSV", "Họ tên", "Ngày sinh", "Giới tính", "Địa chỉ", "Huyện", "Tỉnh", "Ngành", "Khoa", "Đối tượng áp dụng", "Giảm (%)" },
+            _dal.GetPage(keyword, maNganh, maDoiTuong, maKhoa, 0, 0, out _).Select(s => new object?[]
+            {
+                s.MSSV, s.HoTen, s.NgaySinh, s.GioiTinh, s.DiaChi, s.TenHuyen, s.TenTinh, s.TenNganh, s.TenKhoa,
+                s.TenDoiTuong, s.TiLeGiamHocPhi * 100m
+            }));
+
     public SinhVienDTO? GetByMSSV(string mssv) => _dal.GetByMSSV(mssv);
     public List<TinhDTO> GetAllTinh() => _dal.GetAllTinh();
     public List<HuyenDTO> GetAllHuyen() => _dal.GetAllHuyen();

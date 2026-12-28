@@ -69,6 +69,15 @@ public sealed class BaoCaoBUS
         return true;
     }
 
+    public byte[] XuatExcelBaoCao(string maHocKy)
+        => ExcelBUS.Xuat("BM7",
+            new[] { "STT", "MSSV", "Họ tên", "Ngành học", "Đối tượng", "Số tiền đăng ký", "Số tiền phải đóng", "Số tiền đã đóng", "Số tiền còn lại" },
+            GetDanhSachSinhVienNo(maHocKy).Select((r, i) => new object?[]
+            {
+                i + 1, r.MSSV, r.HoTen, r.TenNganh, r.TenDoiTuong,
+                r.TongHocPhiGoc, r.TongTienPhaiDong, r.SoTienDaDong, r.SoTienConLai
+            }));
+
     public byte[] XuatCsvBaoCao(string maHocKy)
     {
         var listNo = GetDanhSachSinhVienNo(maHocKy);

@@ -61,6 +61,12 @@ public class BaoCaoController : Controller
     [HttpGet]
     [RequireScreen("vBaoCaoChuaDongHP")]
     public IActionResult XuatExcel(string maHK)
+        => File(BaoCaoBUS.Instance.XuatExcelBaoCao(maHK),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"BaoCaoCongNo_{maHK}_{DateTime.Now:yyyyMMdd}.xlsx");
+
+    [HttpGet]
+    [RequireScreen("vBaoCaoChuaDongHP")]
+    public IActionResult XuatCsv(string maHK)
     {
         var bytes = BaoCaoBUS.Instance.XuatCsvBaoCao(maHK);
         var fileName = $"BaoCaoCongNo_{maHK}_{DateTime.Now:yyyyMMdd}.csv";

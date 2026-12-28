@@ -11,9 +11,14 @@
         <h1 class="uit-page-title">Hồ sơ sinh viên</h1>
         <p class="uit-page-subtitle">Quản lý thông tin lý lịch, quê quán và chế độ miễn giảm học phí (@Model.TongSo sinh viên)</p>
     </div>
-    <button type="button" class="uit-btn-primary" onclick="openCreateSvModal()">
-        <i class="bi bi-person-plus" aria-hidden="true"></i> Thêm sinh viên
-    </button>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="uit-btn-outline" asp-controller="SinhVien" asp-action="XuatExcel" asp-route-kw="@Model.Keyword" asp-route-maNganh="@Model.MaNganh" asp-route-maDoiTuong="@Model.MaDoiTuong" asp-route-maKhoa="@Model.MaKhoa">
+            <i class="bi bi-download" aria-hidden="true"></i> Xuất Excel
+        </a>
+        <button type="button" class="uit-btn-primary" onclick="openCreateSvModal()">
+            <i class="bi bi-person-plus" aria-hidden="true"></i> Thêm sinh viên
+        </button>
+    </div>
 </div>
 
 <div class="uit-card">

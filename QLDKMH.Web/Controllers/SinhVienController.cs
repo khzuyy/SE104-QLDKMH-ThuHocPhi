@@ -44,6 +44,11 @@ public class SinhVienController : Controller
         return View("vHoSoSinhVien", vm);
     }
 
+    [RequireScreen("vHoSoSinhVien")]
+    public IActionResult XuatExcel(string? kw = null, string? maNganh = null, string? maDoiTuong = null, string? maKhoa = null)
+        => File(SinhVienBUS.Instance.XuatExcel(kw, maNganh, maDoiTuong, maKhoa),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"DanhSachSinhVien_{DateTime.Now:yyyyMMdd}.xlsx");
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     [RequireScreen("vHoSoSinhVien")]

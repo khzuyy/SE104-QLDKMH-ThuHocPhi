@@ -6,7 +6,15 @@
     var tongConLai = Model.DanhSachNo.Sum(x => x.SoTienConLai);
 }
 
-<div class="uit-page-header">
+<div class="d-none d-print-block text-center mb-3">
+    <h2 class="fw-bold">DANH SÁCH SINH VIÊN CHƯA HOÀN THÀNH VIỆC ĐÓNG HỌC PHÍ</h2>
+    @if (Model.HocKy != null)
+    {
+        <div>Học kỳ: @Model.HocKy.TenHocKy · Năm học: @Model.HocKy.NamHoc</div>
+    }
+</div>
+
+<div class="uit-page-header d-print-none">
     <div>
         <h1 class="uit-page-title">Báo cáo sinh viên chưa đóng học phí</h1>
         <p class="uit-page-subtitle">
@@ -23,15 +31,21 @@
 
     <div class="d-flex flex-wrap gap-2">
         <a class="uit-btn-outline" asp-controller="BaoCao" asp-action="XuatExcel" asp-route-maHK="@Model.SelectedMaHocKy">
-            <i class="bi bi-download" aria-hidden="true"></i> Xuất Excel (.csv)
+            <i class="bi bi-download" aria-hidden="true"></i> Xuất Excel
         </a>
+        <a class="uit-btn-outline" asp-controller="BaoCao" asp-action="XuatCsv" asp-route-maHK="@Model.SelectedMaHocKy">
+            <i class="bi bi-filetype-csv" aria-hidden="true"></i> Xuất CSV
+        </a>
+        <button type="button" class="uit-btn-outline" onclick="window.print()">
+            <i class="bi bi-printer" aria-hidden="true"></i> In / PDF
+        </button>
         <button type="button" id="chotSoBtn" class="uit-btn-primary" onclick="chotSoBaoCao()">
             <i class="bi bi-check2-square" aria-hidden="true"></i> Chốt sổ báo cáo
         </button>
     </div>
 </div>
 
-<div class="uit-card mb-3 py-3">
+<div class="uit-card mb-3 py-3 d-print-none">
     <form method="get" asp-controller="BaoCao" asp-action="Index" class="uit-filter-bar mb-0">
         <label for="bcHkSel" class="form-label mb-0">Chọn học kỳ:</label>
         <select id="bcHkSel" name="maHK" class="form-select" style="max-width: 280px;" onchange="this.form.submit()">
@@ -43,7 +57,7 @@
     </form>
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-4 d-print-none">
     <div class="col-sm-6 col-xl-3">
         <div class="uit-kpi-card">
             <div class="uit-kpi-label">Sinh viên còn nợ</div>
@@ -101,7 +115,7 @@
                         <th class="text-end">Phải đóng</th>
                         <th class="text-end">Đã đóng</th>
                         <th class="text-end">Còn lại</th>
-                        <th class="text-end">Thao tác</th>
+                        <th class="text-end d-print-none">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -122,7 +136,7 @@
                             <td class="text-end">@sv.TongTienPhaiDong.ToString("N0") đ</td>
                             <td class="text-end text-success fw-semibold">@sv.SoTienDaDong.ToString("N0") đ</td>
                             <td class="text-end text-danger fw-bold">@sv.SoTienConLai.ToString("N0") đ</td>
-                            <td class="text-end">
+                            <td class="text-end d-print-none">
                                 <a class="btn btn-sm btn-outline-primary"
                                    asp-controller="PhieuThuHP"
                                    asp-action="Index"
@@ -167,7 +181,7 @@
     </section>
 }
 
-<section class="uit-card">
+<section class="uit-card d-print-none">
     <div class="uit-card-header">
         <h2 class="uit-card-title">Lịch sử các đợt chốt báo cáo (@Model.LichSuBaoCao.Count)</h2>
     </div>
