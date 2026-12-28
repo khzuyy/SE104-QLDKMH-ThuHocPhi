@@ -509,7 +509,10 @@ INSERT INTO dbo.MONHOC (MaMonHoc, TenMonHoc, MaLoaiMon, SoTiet, SoTinChi, MaMonT
 ('IT004',    N'Cơ sở Dữ liệu',                  'LT', 45, 3, 'IT003'),
 ('SE104',    N'Nhập môn Công nghệ Phần mềm',    'LT', 45, 3, NULL),
 ('SE104_TH', N'Thực hành Nhập môn CNPM',        'TH', 60, 2, NULL),
-('IT004_TH', N'Thực hành Cơ sở Dữ liệu',        'TH', 60, 2, NULL);
+('IT004_TH', N'Thực hành Cơ sở Dữ liệu',        'TH', 60, 2, NULL),
+('IT002',    N'Lập trình hướng đối tượng',      'LT', 60, 4, NULL),
+('MA006',    N'Giải tích',                      'LT', 60, 4, NULL),
+('SS006',    N'Pháp luật đại cương',            'LT', 30, 2, NULL);
 GO
 
 INSERT INTO dbo.CHUONGTRINHHOC (MaNganh, MaMonHoc, HocKyCT, GhiChu) VALUES
@@ -517,17 +520,21 @@ INSERT INTO dbo.CHUONGTRINHHOC (MaNganh, MaMonHoc, HocKyCT, GhiChu) VALUES
 ('KTPM', 'IT004',    4, N'Bắt buộc'),
 ('KTPM', 'SE104',    5, N'Bắt buộc'),
 ('KTPM', 'SE104_TH', 5, N'Bắt buộc'),
-('KTPM', 'IT004_TH', 4, N'Bắt buộc');
+('KTPM', 'IT004_TH', 4, N'Bắt buộc'),
+('KTPM', 'IT002',    2, N'Bắt buộc'),
+('KTPM', 'MA006',    1, N'Bắt buộc'),
+('KTPM', 'SS006',    1, N'Bắt buộc');
 GO
 
 INSERT INTO dbo.HOCKY (MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh, NgayMoDangKy, NgayDongDangKy) VALUES
+('HK2_2526', N'Học kỳ II', '2025-2026', '2026-02-09', '2026-06-14', '2026-04-10', 1, '2026-01-12', '2026-02-01'),
 ('HK1_2627', N'Học kỳ I',  '2026-2027', '2026-09-07', '2027-01-10', '2026-10-30', 1, '2026-08-17', '2026-09-20'),
 ('HK2_2627', N'Học kỳ II', '2026-2027', '2027-01-25', '2027-06-06', '2027-03-15', 1, '2026-12-21', '2027-01-24');
 GO
 
 INSERT INTO dbo.DSMONHOCMO (MaMonMo, MaHocKy, MaMonHoc, SoLuongToiDa, SoLuongDaDangKy, TrangThaiMo) VALUES
 ('HK1_SE104',   'HK1_2627', 'SE104',    80, 1, 1),
-('HK1_IT003',   'HK1_2627', 'IT003',    80, 1, 1),
+('HK1_IT003',   'HK1_2627', 'IT003',    80, 0, 1),
 ('HK1_IT004',   'HK1_2627', 'IT004',    80, 1, 1),
 ('HK1_SE104TH', 'HK1_2627', 'SE104_TH', 40, 1, 1),
 ('HK1_IT004TH', 'HK1_2627', 'IT004_TH', 40, 1, 1),
@@ -535,17 +542,35 @@ INSERT INTO dbo.DSMONHOCMO (MaMonMo, MaHocKy, MaMonHoc, SoLuongToiDa, SoLuongDaD
 ('HK2_IT003',   'HK2_2627', 'IT003',    80, 0, 1),
 ('HK2_IT004',   'HK2_2627', 'IT004',    80, 0, 1),
 ('HK2_SE104TH', 'HK2_2627', 'SE104_TH', 40, 0, 1),
-('HK2_IT004TH', 'HK2_2627', 'IT004_TH', 40, 0, 1);
+('HK2_IT004TH', 'HK2_2627', 'IT004_TH', 40, 0, 1),
+('HK2_IT002',   'HK2_2627', 'IT002',    80, 0, 1),
+('HK1_IT002',   'HK1_2627', 'IT002',    80, 1, 1),
+('HK526_IT003', 'HK2_2526', 'IT003',    80, 1, 0),
+('HK526_MA006', 'HK2_2526', 'MA006',    80, 1, 0),
+('HK526_SS006', 'HK2_2526', 'SS006',    80, 1, 0);
 GO
 
 -- 4.8. Giao dịch mẫu chuẩn cho MSSV 24520501 (10 LT + 4 TH = 14 TC = 418.000đ gốc; -30% = 292.600đ)
+-- Earlier semester (fully paid): IT003 is taken here, so IT004 in HK1 satisfies its prerequisite.
+INSERT INTO dbo.PHIEUDKMH (SoPhieuDK, MSSV, MaHocKy, NgayLap, TongSoTinChi, TongHocPhiGoc, TiLeGiamApDung, TongTienPhaiDong, SoTienDaDong, SoTienConLai) VALUES
+('DK2526_0001', '24520501', 'HK2_2526', '2026-01-15T09:00:00', 10, 270000, 0.30, 189000, 189000, 0);
+
+INSERT INTO dbo.CTPHIEUDKMH (SoPhieuDK, MaMonMo, SoTinChi, DonGiaTaiThoiDiemDK, HocPhiMon) VALUES
+('DK2526_0001', 'HK526_IT003', 4, 27000, 108000),
+('DK2526_0001', 'HK526_MA006', 4, 27000, 108000),
+('DK2526_0001', 'HK526_SS006', 2, 27000,  54000);
+
+INSERT INTO dbo.PHIEUTHUHP (SoPhieuThu, SoPhieuDK, NgayThu, SoTienThu, NguoiThu, HinhThucThanhToan) VALUES
+('PT2526_0001', 'DK2526_0001', '2026-03-02T10:00:00', 189000, N'Lê Thị Lan', N'Tiền mặt');
+GO
+
 INSERT INTO dbo.PHIEUDKMH (SoPhieuDK, MSSV, MaHocKy, NgayLap, TongSoTinChi, TongHocPhiGoc, TiLeGiamApDung, TongTienPhaiDong, SoTienDaDong, SoTienConLai) VALUES
 ('DK2627_0001', '24520501', 'HK1_2627', '2026-09-12T09:30:00', 14, 418000, 0.30, 292600, 150000, 142600);
 GO
 
 INSERT INTO dbo.CTPHIEUDKMH (SoPhieuDK, MaMonMo, SoTinChi, DonGiaTaiThoiDiemDK, HocPhiMon) VALUES
 ('DK2627_0001', 'HK1_SE104',   3, 27000,  81000),
-('DK2627_0001', 'HK1_IT003',   4, 27000, 108000),
+('DK2627_0001', 'HK1_IT002',   4, 27000, 108000),
 ('DK2627_0001', 'HK1_IT004',   3, 27000,  81000),
 ('DK2627_0001', 'HK1_SE104TH', 2, 37000,  74000),
 ('DK2627_0001', 'HK1_IT004TH', 2, 37000,  74000);
