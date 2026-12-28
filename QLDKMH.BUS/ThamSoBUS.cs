@@ -105,7 +105,7 @@ public sealed class ThamSoBUS
         var hocKys = _dal.GetAllHocKy();
         foreach (var (maHk, (mo, dong)) in dangKyValues ?? new Dictionary<string, (DateTime, DateTime)>())
         {
-            var hk = hocKys.FirstOrDefault(x => x.MaHocKy == maHk);
+            var hk = hocKys.FirstOrDefault(x => string.Equals(x.MaHocKy, maHk, StringComparison.OrdinalIgnoreCase));
             if (hk == null || !MonHocMoBUS.KiemTraThoiGianDangKy(mo, dong, hk.NgayKetThuc, out _))
             {
                 message = $"Thời gian đăng ký học kỳ {maHk} không hợp lệ (yêu cầu Ngày mở ≤ Ngày đóng ≤ Ngày kết thúc học kỳ).";
@@ -116,8 +116,13 @@ public sealed class ThamSoBUS
         // Only changed deadlines are validated, so an old row does not block saving the other settings.
         foreach (var (maHk, hanDong) in hanDongValues)
         {
-            var hk = hocKys.FirstOrDefault(x => x.MaHocKy == maHk);
-            if (hk == null || hk.HanDongHocPhi.Date == hanDong.Date)
+            var hk = hocKys.FirstOrDefault(x => string.Equals(x.MaHocKy, maHk, StringComparison.OrdinalIgnoreCase));
+            if (hk == null)
+            {
+                message = $"Không tìm thấy học kỳ {maHk}.";
+                return false;
+            }
+            if (hk.HanDongHocPhi.Date == hanDong.Date)
                 continue;
             var ngayMo = dangKyValues != null && dangKyValues.TryGetValue(maHk, out var dk) ? dk.Mo : hk.NgayMoDangKy;
             if (!MonHocMoBUS.KiemTraHanDongHocPhi(hanDong, ngayMo, hk.NgayKetThuc, out var loi))

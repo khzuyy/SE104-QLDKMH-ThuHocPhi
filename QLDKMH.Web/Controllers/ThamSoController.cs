@@ -70,13 +70,13 @@ public class ThamSoController : Controller
             {
                 if (!DateTime.TryParseExact(val, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var han))
                     return Json(new { success = false, message = $"Hạn đóng học phí học kỳ {key[3..]} không hợp lệ." });
-                hkMap[key[3..]] = han;
+                hkMap[key[3..].Trim()] = han;
             }
             else if (val.Length > 0 && (key.StartsWith("mo_") || key.StartsWith("dong_")))
             {
                 if (!DateTime.TryParseExact(val, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var ngay))
                     return Json(new { success = false, message = "Thời gian đăng ký học phần không hợp lệ." });
-                (key.StartsWith("mo_") ? moMap : dongMap)[key[(key.IndexOf('_') + 1)..]] = ngay;
+                (key.StartsWith("mo_") ? moMap : dongMap)[key[(key.IndexOf('_') + 1)..].Trim()] = ngay;
             }
         }
 
