@@ -155,7 +155,7 @@
                             <div class="col-md-5">
                                 <label for="soTienThuInput" class="form-label">Số tiền thu (đ)</label>
                                 <div class="input-group">
-                                    <input id="soTienThuInput" name="soTienThu" type="number" min="1000" max="@p.SoTienConLai.ToString("0", CultureInfo.InvariantCulture)" step="1000" class="form-control uit-tabular" value="@p.SoTienConLai.ToString("0", CultureInfo.InvariantCulture)" required />
+                                    <input id="soTienThuInput" name="soTienThu" type="number" min="1" max="@p.SoTienConLai.ToString("0", CultureInfo.InvariantCulture)" step="1" class="form-control uit-tabular" value="@p.SoTienConLai.ToString("0", CultureInfo.InvariantCulture)" required />
                                     <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('soTienThuInput').value='@p.SoTienConLai.ToString("0", CultureInfo.InvariantCulture)'">
                                         Đóng đủ
                                     </button>
