@@ -49,9 +49,9 @@ public sealed class PhieuThuHPBUS
             message = $"Phiếu {phieu.SoPhieuDK} đã hoàn thành đóng học phí.";
             return false;
         }
-        if (soTienThu <= 0)
+        if (soTienThu <= 0 || soTienThu != Math.Truncate(soTienThu))
         {
-            message = "Số tiền thu phải lớn hơn 0.";
+            message = "Số tiền thu phải là số nguyên dương (đồng).";
             return false;
         }
         if (soTienThu > phieu.SoTienConLai)
