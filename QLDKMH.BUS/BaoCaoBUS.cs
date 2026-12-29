@@ -109,6 +109,9 @@ public sealed class BaoCaoBUS
     private static string EscapeCsv(string? val)
     {
         var s = val ?? string.Empty;
+        // Excel runs a cell starting with one of these as a formula; the quote keeps it as text.
+        if (s.Length > 0 && "=+-@".Contains(s[0]))
+            s = "'" + s;
         if (s.Contains(',') || s.Contains('"') || s.Contains('\n'))
             return "\"" + s.Replace("\"", "\"\"") + "\"";
         return s;
