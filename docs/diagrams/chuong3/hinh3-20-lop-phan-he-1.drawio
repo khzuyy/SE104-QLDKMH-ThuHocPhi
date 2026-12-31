@@ -1,0 +1,106 @@
+<mxfile host="localhost">
+  <diagram id="6bq593vb-4dp2" name="Page-1">
+    <mxGraphModel dx="9330" dy="3835" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ti" parent="1" style="text;align=left;verticalAlign=middle;fontStyle=1;fontSize=18;whiteSpace=wrap;html=1;" value="Phân hệ 1: Tài khoản, phân quyền và hồ sơ sinh viên" vertex="1">
+          <mxGeometry height="28" width="700" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="tkc" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;TaiKhoanController&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;hr&gt;+DangNhap(returnUrl)&lt;br&gt;+DangNhap(model)&lt;br&gt;+DangXuat()&lt;br&gt;+DoiMatKhau()&lt;br&gt;+DoiMatKhau(model)&lt;br&gt;+TuChoiTruyCap(screen)&lt;br&gt;+QuanLyTaiKhoan(kw, maVaiTro)&lt;br&gt;+ThemTaiKhoan(model, matKhau)&lt;br&gt;+KhoaMo(tenDangNhap, trangThai)&lt;br&gt;+DatLaiMatKhau(tenDangNhap,&lt;br&gt;&amp;emsp;matKhauMoi)&lt;br&gt;+LuuPhanQuyen(maVaiTro,&lt;br&gt;&amp;emsp;dsManHinh)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="262" width="250" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tkb" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;TaiKhoanBUS&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;u&gt;+Instance: TaiKhoanBUS&lt;/u&gt;&lt;br&gt;&lt;u&gt;+QuyTacMatKhau: string&lt;/u&gt;&lt;br&gt;-_taiKhoanDAL: TaiKhoanDAL&lt;br&gt;-_sinhVienDAL: SinhVienDAL&lt;hr&gt;&lt;u&gt;+MatKhauDuManh(matKhau: string?): bool&lt;/u&gt;&lt;br&gt;+HashPassword(rawPassword: string): string&lt;br&gt;+VerifyPassword(rawPassword: string, storedHash: string): bool&lt;br&gt;+EnsureDemoPasswordsSeeded(): void&lt;br&gt;+KhoiTaoMatKhauAdmin(matKhau: string?): void&lt;br&gt;+KiemTraDangNhap(tenDangNhap: string, matKhau: string,&lt;br&gt;&amp;emsp;out error: string): TaiKhoanDTO?&lt;br&gt;+PhienConHieuLuc(tenDangNhap: string?, maVaiTro: string?): bool&lt;br&gt;+DoiMatKhau(tenDangNhap: string, matKhauCu: string,&lt;br&gt;&amp;emsp;matKhauMoi: string, out error: string): bool&lt;br&gt;+KiemTraPhanQuyen(maVaiTro: string): List&amp;lt;string&amp;gt;&lt;br&gt;+GetAllTaiKhoan(): List&amp;lt;TaiKhoanDTO&amp;gt;&lt;br&gt;+GetAllVaiTro(): List&amp;lt;PhanQuyenDTO&amp;gt;&lt;br&gt;+GetSinhVienChuaCoTaiKhoan(): List&amp;lt;SinhVienDTO&amp;gt;&lt;br&gt;+ThemTaiKhoan(tk: TaiKhoanDTO, rawPassword: string,&lt;br&gt;&amp;emsp;out message: string): bool&lt;br&gt;+KhoaMoTaiKhoan(targetUser: string, currentUser: string,&lt;br&gt;&amp;emsp;trangThai: bool, out message: string): bool&lt;br&gt;+DatLaiMatKhau(targetUser: string, newPassword: string,&lt;br&gt;&amp;emsp;out message: string): bool&lt;br&gt;+CapNhatPhanQuyenManHinh(maVaiTro: string,&lt;br&gt;&amp;emsp;danhSachMaManHinh: IEnumerable&amp;lt;string&amp;gt;,&lt;br&gt;&amp;emsp;out message: string): bool&lt;/div&gt;" vertex="1">
+          <mxGeometry height="505" width="440" x="340" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tkd" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;TaiKhoanDAL&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;-_db: DataProvider&lt;hr&gt;+GetByUsername(tenDangNhap)&lt;br&gt;+GetAllTaiKhoan()&lt;br&gt;+ExistsByMSSV(mssv)&lt;br&gt;+GetSinhVienChuaCoTaiKhoan()&lt;br&gt;+UpdatePassword(tenDangNhap,&lt;br&gt;&amp;emsp;newHashedPassword)&lt;br&gt;+GetManHinhByVaiTro(maVaiTro)&lt;br&gt;+GetAllVaiTro()&lt;br&gt;+SavePhanQuyen(maVaiTro,&lt;br&gt;&amp;emsp;danhSachMaManHinh)&lt;br&gt;+Insert(tk)&lt;br&gt;+UpdateTrangThai(tenDangNhap, trangThai)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="262" width="300" x="880" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="dp" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="(phân hệ 4)&lt;br&gt;&lt;b&gt;DataProvider&lt;/b&gt;" vertex="1">
+          <mxGeometry height="130" width="150" x="1260" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="svc" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;SinhVienController&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;hr&gt;+Index(kw, maNganh, maDoiTuong,&lt;br&gt;&amp;emsp;page, maKhoa)&lt;br&gt;+XuatExcel(kw, maNganh,&lt;br&gt;&amp;emsp;maDoiTuong, maKhoa)&lt;br&gt;+LuuHoSo(model, isEdit)&lt;br&gt;+XoaHoSo(mssv)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="160" width="250" x="20" y="575" as="geometry" />
+        </mxCell>
+        <mxCell id="svb" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;SinhVienBUS&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;u&gt;+Instance: SinhVienBUS&lt;/u&gt;&lt;br&gt;&lt;u&gt;+CoTrang: int&lt;/u&gt;&lt;br&gt;-_dal: SinhVienDAL&lt;br&gt;-_thamSoDAL: ThamSoDAL&lt;hr&gt;+GetList(keyword: string?, maNganh: string?,&lt;br&gt;&amp;emsp;maDoiTuong: string?): List&amp;lt;SinhVienDTO&amp;gt;&lt;br&gt;+GetPage(keyword: string?, maNganh: string?,&lt;br&gt;&amp;emsp;maDoiTuong: string?, maKhoa: string?, page: int,&lt;br&gt;&amp;emsp;out total: int): List&amp;lt;SinhVienDTO&amp;gt;&lt;br&gt;+XuatExcel(keyword: string?, maNganh: string?,&lt;br&gt;&amp;emsp;maDoiTuong: string?, maKhoa: string?): byte[]&lt;br&gt;+GetByMSSV(mssv: string): SinhVienDTO?&lt;br&gt;+GetAllTinh(): List&amp;lt;TinhDTO&amp;gt;&lt;br&gt;+GetAllHuyen(): List&amp;lt;HuyenDTO&amp;gt;&lt;br&gt;+GetAllKhoa(): List&amp;lt;KhoaDTO&amp;gt;&lt;br&gt;+GetAllNganh(): List&amp;lt;NganhDTO&amp;gt;&lt;br&gt;+GetAllDoiTuong(): List&amp;lt;DoiTuongDTO&amp;gt;&lt;br&gt;+GetGioiHanTuoi(out minTuoi: int, out maxTuoi: int): void&lt;br&gt;+KiemTraTuoiHopLe(ngaySinh: DateTime, out tuoi: int,&lt;br&gt;&amp;emsp;out minTuoi: int, out maxTuoi: int): bool&lt;br&gt;+ThemSinhVien(sv: SinhVienDTO, out message: string): bool&lt;br&gt;+CapNhatSinhVien(sv: SinhVienDTO, out message: string): bool&lt;br&gt;+XoaSinhVien(mssv: string, out message: string): bool&lt;/div&gt;" vertex="1">
+          <mxGeometry height="435" width="440" x="340" y="575" as="geometry" />
+        </mxCell>
+        <mxCell id="svd" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;SinhVienDAL&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;-_db: DataProvider&lt;hr&gt;+GetList(keyword, maNganh, maDoiTuong)&lt;br&gt;+GetPage(keyword, maNganh, maDoiTuong,&lt;br&gt;&amp;emsp;maKhoa, page, pageSize, total)&lt;br&gt;+GetByMSSV(mssv)&lt;br&gt;+Exists(mssv)&lt;br&gt;+HasRelatedRecords(mssv)&lt;br&gt;+ApDungDoiTuong(mssv)&lt;br&gt;+Insert(sv)&lt;br&gt;+Update(sv)&lt;br&gt;+Delete(mssv)&lt;br&gt;+GetAllTinh()&lt;br&gt;+GetAllHuyen()&lt;br&gt;+GetAllKhoa()&lt;br&gt;+GetAllNganh()&lt;br&gt;+CoKhaiBao(maDoiTuong)&lt;br&gt;+GetAllDoiTuong()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="340" width="300" x="880" y="575" as="geometry" />
+        </mxCell>
+        <mxCell id="tsd" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="(phân hệ 4)&lt;br&gt;&lt;b&gt;ThamSoDAL&lt;/b&gt;" vertex="1">
+          <mxGeometry height="46" width="300" x="880" y="935" as="geometry" />
+        </mxCell>
+        <mxCell id="xl" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="«static»&lt;br&gt;&lt;b&gt;ExcelBUS&lt;/b&gt;" vertex="1">
+          <mxGeometry height="46" width="440" x="340" y="1032" as="geometry" />
+        </mxCell>
+        <mxCell id="hc" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;HomeController&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;hr&gt;+Index()&lt;br&gt;+Error()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="92" width="250" x="20" y="1085" as="geometry" />
+        </mxCell>
+        <mxCell id="bcb" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="(phân hệ 4)&lt;br&gt;&lt;b&gt;BaoCaoBUS&lt;/b&gt;" vertex="1">
+          <mxGeometry height="46" width="440" x="340" y="1108" as="geometry" />
+        </mxCell>
+        <mxCell id="dl" parent="1" style="text;align=left;verticalAlign=middle;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" value="Lớp dữ liệu (QLDKMH.DTO) trao đổi giữa ba lớp:" vertex="1">
+          <mxGeometry height="22" width="500" x="20" y="1200" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;TaiKhoanDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+TenDangNhap&lt;br&gt;+MatKhau&lt;br&gt;+HoTen&lt;br&gt;+MaVaiTro&lt;br&gt;+MSSV&lt;br&gt;+TrangThai&lt;br&gt;+TenVaiTro&lt;/div&gt;" vertex="1">
+          <mxGeometry height="158" width="240" x="20" y="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;KhoaDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+MaKhoa&lt;br&gt;+TenKhoa&lt;/div&gt;" vertex="1">
+          <mxGeometry height="78" width="240" x="20" y="1406" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;PhanQuyenDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+MaVaiTro&lt;br&gt;+TenVaiTro&lt;br&gt;+MoTaQuyen&lt;/div&gt;" vertex="1">
+          <mxGeometry height="94" width="240" x="330" y="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;DoiTuongDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+MaDoiTuong&lt;br&gt;+TenDoiTuong&lt;br&gt;+TiLeGiamHocPhi&lt;br&gt;+DoUuTien&lt;br&gt;+TheoHuyenVungSau&lt;/div&gt;" vertex="1">
+          <mxGeometry height="126" width="240" x="330" y="1344" as="geometry" />
+        </mxCell>
+        <mxCell id="d5" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;SinhVienDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+MSSV&lt;br&gt;+HoTen&lt;br&gt;+NgaySinh&lt;br&gt;+GioiTinh&lt;br&gt;+DiaChi&lt;br&gt;+MaHuyen&lt;br&gt;+MaDoiTuong&lt;br&gt;+MaNganh&lt;br&gt;+DsDoiTuong&lt;br&gt;+DsKhaiBao&lt;br&gt;+TenHuyen&lt;br&gt;+MaTinh&lt;br&gt;+TenTinh&lt;br&gt;+VungSauVungXa&lt;br&gt;+TenDoiTuong&lt;br&gt;+TiLeGiamHocPhi&lt;br&gt;+MaKhoa&lt;br&gt;+TenKhoa&lt;br&gt;+TenNganh&lt;/div&gt;" vertex="1">
+          <mxGeometry height="346" width="240" x="640" y="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="d6" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;TinhDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+MaTinh&lt;br&gt;+TenTinh&lt;/div&gt;" vertex="1">
+          <mxGeometry height="78" width="240" x="950" y="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="d7" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;HuyenDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+MaHuyen&lt;br&gt;+TenHuyen&lt;br&gt;+MaTinh&lt;br&gt;+VungSauVungXa&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="240" x="950" y="1328" as="geometry" />
+        </mxCell>
+        <mxCell id="d8" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;NganhDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+MaNganh&lt;br&gt;+TenNganh&lt;br&gt;+MaKhoa&lt;/div&gt;" vertex="1">
+          <mxGeometry height="94" width="240" x="950" y="1458" as="geometry" />
+        </mxCell>
+        <mxCell id="fn" parent="1" style="text;align=left;verticalAlign=middle;fontSize=13;whiteSpace=wrap;html=1;" value="Đường liền: liên kết (lớp giữ tham chiếu trong thuộc tính). Nét đứt: phụ thuộc (gọi qua Instance hoặc thành viên static).&lt;br&gt;Thành viên gạch chân: static. Hộp chỉ ghi tên: lớp được dùng, đặc tả ở phân hệ ghi trong ngoặc hoặc là lớp tiện ích." vertex="1">
+          <mxGeometry height="40" width="1100" x="20" y="1595" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="tkc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;endArrow=open;endSize=10;exitX=1;exitY=0.069;entryX=0;entryY=0.0364;html=1;" target="tkb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="tkb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;endSize=10;exitX=1;exitY=0.0364;entryX=0;entryY=0.069;html=1;" target="tkd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" points="1080,400" source="tkb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;endSize=10;exitX=1;exitY=0.693;entryX=0.667;entryY=0;html=1;" target="svd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="tkd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;endSize=10;exitX=1;exitY=0.069;entryX=0;entryY=0.138;html=1;" target="dp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" points="1220,593 1220,150" source="svd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;endSize=10;exitX=1;exitY=0.054;entryX=0;entryY=0.77;html=1;" target="dp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="svc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;endArrow=open;endSize=10;exitX=1;exitY=0.117;entryX=0;entryY=0.042;html=1;" target="svb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="svb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;endSize=10;exitX=1;exitY=0.042;entryX=0;entryY=0.054;html=1;" target="svd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="svb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;endSize=10;entryX=0;entryY=0.5;html=1;exitX=1;exitY=0.88046;exitDx=0;exitDy=0;" target="tsd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="svb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;endArrow=open;endSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" target="xl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="hc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;endArrow=open;endSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="bcb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

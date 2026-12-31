@@ -1,0 +1,285 @@
+<mxfile host="localhost">
+  <diagram id="0ug72f8d-o6hh" name="Page-1">
+    <mxGraphModel dx="10180" dy="3835" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t" parent="1" style="text;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;whiteSpace=wrap;html=1;" value="Phân hệ 4: Tra cứu, báo cáo, quy định và danh mục" vertex="1">
+          <mxGeometry height="30" width="700" x="-40" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;TraCuuController&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;hr&gt;+Index(tab, kw, maNganh, maHK,&lt;br&gt;&amp;emsp;maKhoa)&lt;br&gt;+XuatExcel(tab, kw, maNganh, maHK,&lt;br&gt;&amp;emsp;maKhoa)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="300" x="-40" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;BaoCaoController&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;hr&gt;+Index(maHK, maKhoa)&lt;br&gt;+ChotSo(maHocKy)&lt;br&gt;+ChiTietBaoCao(maBaoCao)&lt;br&gt;+XuatExcel(maHK, maKhoa)&lt;br&gt;+XuatCsv(maHK, maKhoa)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="150" width="300" x="-40" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;ThamSoController&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;hr&gt;+Index()&lt;br&gt;+LuuThamSo(form)&lt;br&gt;+KhoiPhucMacDinh()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="300" x="-40" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;DanhMucController&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;hr&gt;+Index(loai)&lt;br&gt;+Luu(loai, isEdit, form)&lt;br&gt;+Xoa(loai, ma)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="300" x="-40" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;TraCuuBUS&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;u&gt;+Instance: TraCuuBUS&lt;/u&gt;&lt;br&gt;-_dal: TraCuuDAL&lt;hr&gt;+TraCuuSinhVien(keyword: string?, maNganh: string?,&lt;br&gt;&amp;emsp;onlyMssv: string?, maKhoa: string?): List&amp;lt;SinhVienDTO&amp;gt;&lt;br&gt;+TraCuuChuongTrinhHoc(keyword: string?, maNganh: string?,&lt;br&gt;&amp;emsp;maKhoa: string?): List&amp;lt;ChuongTrinhHocDTO&amp;gt;&lt;br&gt;+TraCuuPhieuDKHP(keyword: string?, maHocKy: string?,&lt;br&gt;&amp;emsp;onlyMssv: string?): List&amp;lt;PhieuDKMHDTO&amp;gt;&lt;br&gt;+TraCuuBienLai(keyword: string?, maHocKy: string?,&lt;br&gt;&amp;emsp;onlyMssv: string?): List&amp;lt;PhieuThuHPDTO&amp;gt;&lt;br&gt;+TraCuuCongNo(keyword: string?, maHocKy: string?,&lt;br&gt;&amp;emsp;onlyMssv: string?): List&amp;lt;PhieuDKMHDTO&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="270" width="560" x="440" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;BaoCaoBUS&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;u&gt;+Instance: BaoCaoBUS&lt;/u&gt;&lt;br&gt;-_baoCaoDAL: BaoCaoDAL&lt;br&gt;-_mmDAL: MonHocMoDAL&lt;hr&gt;+GetActiveHocKy(): HocKyDTO?&lt;br&gt;+GetDashboardKpi(mssv: string?): DashboardKpiDTO&lt;br&gt;+GetDanhSachSinhVienNo(maHocKy: string, maKhoa: string?):&lt;br&gt;&amp;emsp;List&amp;lt;CTBaoCaoDTO&amp;gt;&lt;br&gt;+GetLichSuBaoCao(maHocKy: string?): List&amp;lt;BaoCaoDTO&amp;gt;&lt;br&gt;+GetBaoCaoById(maBaoCao: string): BaoCaoDTO?&lt;br&gt;+ChotSoBaoCao(maHocKy: string, nguoiLap: string,&lt;br&gt;&amp;emsp;out created: BaoCaoDTO?, out message: string): bool&lt;br&gt;+XuatExcelBaoCao(maHocKy: string, maKhoa: string?): byte[]&lt;br&gt;+XuatCsvBaoCao(maHocKy: string, maKhoa: string?): byte[]&lt;/div&gt;" vertex="1">
+          <mxGeometry height="280" width="560" x="440" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;ThamSoBUS&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;u&gt;+Instance: ThamSoBUS&lt;/u&gt;&lt;br&gt;-_dal: ThamSoDAL&lt;br&gt;-_svDAL: SinhVienDAL&lt;br&gt;-_monHocDAL: MonHocDAL&lt;hr&gt;+GetAllThamSo(): List&amp;lt;ThamSoDTO&amp;gt;&lt;br&gt;+GetAllLoaiMon(): List&amp;lt;LoaiMonDTO&amp;gt;&lt;br&gt;+GetAllDoiTuong(): List&amp;lt;DoiTuongDTO&amp;gt;&lt;br&gt;+GetAllHocKy(): List&amp;lt;HocKyDTO&amp;gt;&lt;br&gt;+GetGiaTri(tenThamSo: string): string?&lt;br&gt;+LuuTatCa(thamSoValues: IDictionary&amp;lt;string, string&amp;gt;,&lt;br&gt;&amp;emsp;loaiMonValues: IDictionary&amp;lt;string, int&amp;gt;,&lt;br&gt;&amp;emsp;doiTuongValues: IDictionary&amp;lt;string, decimal&amp;gt;,&lt;br&gt;&amp;emsp;hanDongValues: IDictionary&amp;lt;string, DateTime&amp;gt;,&lt;br&gt;&amp;emsp;out message: string, dangKyValues:&lt;br&gt;&amp;emsp;IDictionary&amp;lt;string, (DateTime Mo, DateTime Dong)&amp;gt;?,&lt;br&gt;&amp;emsp;donGiaValues: IDictionary&amp;lt;string, decimal&amp;gt;?): bool&lt;br&gt;+KhoiPhucMacDinh(out message: string): bool&lt;/div&gt;" vertex="1">
+          <mxGeometry height="330" width="560" x="440" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;DanhMucBUS&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;u&gt;+Instance: DanhMucBUS&lt;/u&gt;&lt;br&gt;&lt;u&gt;+MatMacDinh: string&lt;/u&gt;&lt;br&gt;-_dal: DanhMucDAL&lt;br&gt;-_svDAL: SinhVienDAL&lt;br&gt;-_monHocDAL: MonHocDAL&lt;hr&gt;+GetAll(dm: DanhMucDTO): DataTable&lt;br&gt;+Luu(dm: DanhMucDTO, giaTri: IDictionary&amp;lt;string, string&amp;gt;,&lt;br&gt;&amp;emsp;laSua: bool, out message: string): bool&lt;br&gt;+Xoa(dm: DanhMucDTO, ma: string, out message: string): bool&lt;/div&gt;" vertex="1">
+          <mxGeometry height="200" width="560" x="440" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;TraCuuDAL&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;-_db: DataProvider&lt;hr&gt;+TraCuuSinhVien(keyword, maNganh,&lt;br&gt;&amp;emsp;onlyMssv, maKhoa)&lt;br&gt;+TraCuuChuongTrinhHoc(keyword,&lt;br&gt;&amp;emsp;maNganh, maKhoa)&lt;br&gt;+TraCuuPhieuDKHP(keyword, maHocKy,&lt;br&gt;&amp;emsp;onlyMssv)&lt;br&gt;+TraCuuBienLai(keyword, maHocKy,&lt;br&gt;&amp;emsp;onlyMssv)&lt;br&gt;+TraCuuCongNo(keyword, maHocKy,&lt;br&gt;&amp;emsp;onlyMssv)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="250" width="330" x="1110" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;BaoCaoDAL&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;-_db: DataProvider&lt;hr&gt;+GetActiveHocKy()&lt;br&gt;+GetDashboardKpi(mssv)&lt;br&gt;+GetDanhSachSinhVienNo(maHocKy,&lt;br&gt;&amp;emsp;maKhoa)&lt;br&gt;+GetLichSuBaoCao(maHocKy)&lt;br&gt;+GetBaoCaoById(maBaoCao)&lt;br&gt;+GetChiTietBaoCao(maBaoCao)&lt;br&gt;+ChotSoBaoCaoTransaction(bc, chiTiet,&lt;br&gt;&amp;emsp;namHoc)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="230" width="330" x="1110" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;ThamSoDAL&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;-_db: DataProvider&lt;hr&gt;+GetAllThamSo()&lt;br&gt;+GetGiaTri(tenThamSo)&lt;br&gt;+GetAllLoaiMon()&lt;br&gt;+GetAllDoiTuong()&lt;br&gt;+GetAllHocKy()&lt;br&gt;+SaveAllTransaction(thamSoValues,&lt;br&gt;&amp;emsp;loaiMonValues, doiTuongValues,&lt;br&gt;&amp;emsp;hanDongValues, dangKyValues,&lt;br&gt;&amp;emsp;donGiaValues)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="245" width="330" x="1110" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;DanhMucDAL&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;-_db: DataProvider&lt;hr&gt;+GetAll(dm)&lt;br&gt;+Insert(dm, giaTri)&lt;br&gt;+Update(dm, giaTri)&lt;br&gt;+Delete(dm, ma)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="150" width="330" x="1110" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="dp" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;DataProvider&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;&lt;u&gt;+Instance: DataProvider&lt;/u&gt;&lt;br&gt;-_connectionString: string&lt;hr&gt;+SetConnectionString(&lt;br&gt;&amp;emsp;connectionString)&lt;br&gt;+CreateConnection()&lt;br&gt;+ExecuteQuery(sql, parameters)&lt;br&gt;+ExecuteNonQuery(sql, parameters)&lt;br&gt;+ExecuteScalar(sql, parameters)&lt;br&gt;&lt;u&gt;+NextNumber(conn, trans, table,&lt;br&gt;&amp;emsp;column, prefix)&lt;/u&gt;&lt;br&gt;+ExecuteTransaction(work)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="260" width="300" x="1570" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="rmh" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="(phân hệ 2)&lt;br&gt;&lt;b&gt;MonHocBUS&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="560" x="440" y="1270" as="geometry" />
+        </mxCell>
+        <mxCell id="rex" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="«static»&lt;br&gt;&lt;b&gt;ExcelBUS&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="560" x="440" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="rmm" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="(phân hệ 2)&lt;br&gt;&lt;b&gt;MonHocMoBUS&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="560" x="440" y="1410" as="geometry" />
+        </mxCell>
+        <mxCell id="rsv" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="(phân hệ 1)&lt;br&gt;&lt;b&gt;SinhVienBUS&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="560" x="440" y="1480" as="geometry" />
+        </mxCell>
+        <mxCell id="rtk" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="(phân hệ 1)&lt;br&gt;&lt;b&gt;TaiKhoanBUS&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="560" x="440" y="1550" as="geometry" />
+        </mxCell>
+        <mxCell id="rmmd" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="(phân hệ 2)&lt;br&gt;&lt;b&gt;MonHocMoDAL&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="330" x="1110" y="1270" as="geometry" />
+        </mxCell>
+        <mxCell id="rsvd" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="(phân hệ 1)&lt;br&gt;&lt;b&gt;SinhVienDAL&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="330" x="1110" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="rmhd" parent="1" style="verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="(phân hệ 2)&lt;br&gt;&lt;b&gt;MonHocDAL&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="330" x="1110" y="1410" as="geometry" />
+        </mxCell>
+        <mxCell id="lb" parent="1" style="text;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;whiteSpace=wrap;html=1;" value="Lớp dữ liệu (QLDKMH.DTO) trao đổi giữa ba lớp:" vertex="1">
+          <mxGeometry height="30" width="500" x="-40" y="1625" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;BaoCaoDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+MaBaoCao&lt;br&gt;+MaHocKy&lt;br&gt;+NgayLapBaoCao&lt;br&gt;+NguoiLap&lt;br&gt;+TongSoSVNo&lt;br&gt;+TongTienNo&lt;br&gt;+TenHocKy&lt;br&gt;+NamHoc&lt;br&gt;+ChiTiet&lt;/div&gt;" vertex="1">
+          <mxGeometry height="190" width="300" x="-40" y="1665" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;CTBaoCaoDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+MaBaoCao&lt;br&gt;+MSSV&lt;br&gt;+TongHocPhiGoc&lt;br&gt;+TongTienPhaiDong&lt;br&gt;+SoTienDaDong&lt;br&gt;+SoTienConLai&lt;br&gt;+GhiChuXuLy&lt;br&gt;+HoTen&lt;br&gt;+TenNganh&lt;br&gt;+TenDoiTuong&lt;br&gt;+TiLeGiamHocPhi&lt;br&gt;+SoPhieuDK&lt;/div&gt;" vertex="1">
+          <mxGeometry height="240" width="300" x="520" y="1665" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;ThamSoDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+TenThamSo&lt;br&gt;+GiaTri&lt;br&gt;+KieuDuLieu&lt;br&gt;+DonViTinh&lt;br&gt;+NgayCapNhat&lt;br&gt;+GiaiThich&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="1110" y="1665" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;DanhMucDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+Ma&lt;br&gt;+Bang&lt;br&gt;+TieuDe&lt;br&gt;+LaQuyDinh&lt;br&gt;+Cot&lt;/div&gt;" vertex="1">
+          <mxGeometry height="125" width="330" x="1110" y="1830" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" parent="1" style="overflow=width;align=left;verticalAlign=top;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;div style=&quot;padding:2px 6px&quot;&gt;&lt;center&gt;&lt;b&gt;DashboardKpiDTO&lt;/b&gt;&lt;/center&gt;&lt;hr&gt;+TongSinhVien&lt;br&gt;+TongKhoa&lt;br&gt;+TongMonHoc&lt;br&gt;+TongMonHocMo&lt;br&gt;+TongPhieuDK&lt;br&gt;+TongTienPhaiDong&lt;br&gt;+TongTienDaDong&lt;br&gt;+TongDuNo&lt;br&gt;+SoSinhVienConNo&lt;br&gt;+HocKyHienTai&lt;br&gt;+TenHocKy&lt;br&gt;+NamHoc&lt;br&gt;+HanDongHocPhi&lt;br&gt;+LaSinhVien&lt;br&gt;+SoTinChiDaDangKy&lt;br&gt;+TuoiToiThieu&lt;br&gt;+TuoiToiDa&lt;br&gt;+SoTCToiThieu&lt;br&gt;+SoTCToiDa&lt;br&gt;+SiSoToiThieuMoLop&lt;br&gt;+SiSoToiDaMacDinh&lt;br&gt;+DinhMucLT&lt;br&gt;+DinhMucTH&lt;br&gt;+TomTatMienGiam&lt;br&gt;+MonDaDangKy&lt;br&gt;+LichSuBienLai&lt;br&gt;+DanhSachCongNo&lt;br&gt;+DanhSachLopMo&lt;/div&gt;" vertex="1">
+          <mxGeometry height="500" width="300" x="1570" y="1665" as="geometry" />
+        </mxCell>
+        <mxCell id="n" parent="1" style="text;align=left;verticalAlign=middle;fontSize=13;whiteSpace=wrap;html=1;" value="Đường liền: liên kết (lớp giữ tham chiếu trong thuộc tính). Nét đứt: phụ thuộc (gọi qua Instance hoặc thành viên static).&lt;br&gt;Thành viên gạch chân: static. Hộp chỉ ghi tên: lớp được dùng, đặc tả ở phân hệ ghi trong ngoặc hoặc là lớp tiện ích." vertex="1">
+          <mxGeometry height="40" width="900" x="-40" y="2190" as="geometry" />
+        </mxCell>
+        <mxCell id="comp" edge="1" parent="1" source="p1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=open;endSize=10;startArrow=diamondThin;startFill=1;startSize=18;verticalAlign=top;fontSize=13;exitX=1;exitY=0.5;entryX=0;entryY=0.396;html=1;" target="p2" value="ChiTiet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" parent="1" style="text;align=left;verticalAlign=middle;fontSize=13;whiteSpace=wrap;html=1;" value="1" vertex="1">
+          <mxGeometry height="20" width="20" x="282" y="1737" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" parent="1" style="text;align=left;verticalAlign=middle;fontSize=13;whiteSpace=wrap;html=1;" value="0..*" vertex="1">
+          <mxGeometry height="20" width="32" x="485" y="1737" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="c1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.1923;entryX=0;entryY=0.0926;" target="b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="c1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.1923;entryX=0;entryY=0.24;" target="rex">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="290" y="85" />
+              <mxPoint x="290" y="1352" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="c1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.1923;entryX=0;entryY=0.2;" target="rmm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="290" y="85" />
+              <mxPoint x="290" y="1420" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="c1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.1923;entryX=0;entryY=0.3;" target="rsv">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="290" y="85" />
+              <mxPoint x="290" y="1495" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="c2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.1667;entryX=0;entryY=0.0893;" target="b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="c2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.1667;entryX=0;entryY=0.5;" target="rmm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="315" y="385" />
+              <mxPoint x="315" y="1435" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="c2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.1667;entryX=0;entryY=0.7;" target="rsv">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="315" y="385" />
+              <mxPoint x="315" y="1515" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="c3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.2273;entryX=0;entryY=0.0758;" target="b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="c4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.2273;entryX=0;entryY=0.125;" target="b4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="c4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.2273;entryX=0;entryY=0.5;" target="rtk">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="340" y="1065" />
+              <mxPoint x="340" y="1575" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="b2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=0;exitY=0.5357;entryX=0;entryY=0.76;" target="rex">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="365" y="510" />
+              <mxPoint x="365" y="1378" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="b3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=0;exitY=0.4848;entryX=0;entryY=0.4;" target="b4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="390" y="840" />
+              <mxPoint x="390" y="1120" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="b3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=0;exitY=0.4848;entryX=0;entryY=0.3;" target="rmh">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="390" y="840" />
+              <mxPoint x="390" y="1285" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="b3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=0;exitY=0.4848;entryX=0;entryY=0.8;" target="rmm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="390" y="840" />
+              <mxPoint x="390" y="1450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="b4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;dashed=1;endArrow=open;endSize=10;html=1;exitX=0;exitY=0.8;entryX=0;entryY=0.7;" target="rmh">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="415" y="1200" />
+              <mxPoint x="415" y="1305" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a1" edge="1" parent="1" source="b1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.0926;entryX=0;entryY=0.1;" target="d1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" edge="1" parent="1" source="b2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.0893;entryX=0;entryY=0.1087;" target="d2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" edge="1" parent="1" source="b2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.0893;entryX=0;entryY=0.5;" target="rmmd">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1025" y="385" />
+              <mxPoint x="1025" y="1295" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a4" edge="1" parent="1" source="b3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.0758;entryX=0;entryY=0.102;" target="d3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" edge="1" parent="1" source="b3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.0758;entryX=0;entryY=0.24;" target="rsvd">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1055" y="705" />
+              <mxPoint x="1055" y="1352" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a6" edge="1" parent="1" source="b3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.0758;entryX=0;entryY=0.24;" target="rmhd">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1055" y="705" />
+              <mxPoint x="1055" y="1422" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a7" edge="1" parent="1" source="b4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.125;entryX=0;entryY=0.1667;" target="d4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a8" edge="1" parent="1" source="b4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.125;entryX=0;entryY=0.7;" target="rsvd">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1085" y="1065" />
+              <mxPoint x="1085" y="1375" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a9" edge="1" parent="1" source="b4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.125;entryX=0;entryY=0.74;" target="rmhd">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1085" y="1065" />
+              <mxPoint x="1085" y="1447" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f1" edge="1" parent="1" source="d1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.1;entryX=0;entryY=0.0962;" target="dp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" edge="1" parent="1" source="d2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.1087;entryX=0;entryY=0.2115;" target="dp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1470" y="385" />
+              <mxPoint x="1470" y="115" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f3" edge="1" parent="1" source="d3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.102;entryX=0;entryY=0.3077;" target="dp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1505" y="705" />
+              <mxPoint x="1505" y="140" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f4" edge="1" parent="1" source="d4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jumpStyle=arc;jumpSize=10;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.1667;entryX=0;entryY=0.4038;" target="dp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1540" y="1065" />
+              <mxPoint x="1540" y="165" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
