@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using QLDKMH.BUS;
@@ -55,15 +56,18 @@ public class PhieuThuHPController : Controller
     [RequireScreen("vPhieuThuHocPhi")]
     public IActionResult LapPhieuThu(
         [FromForm] string soPhieuDK,
-        [FromForm] decimal soTienThu,
+        [FromForm] string soTienThu,
         [FromForm] string hinhThucThanhToan,
         [FromForm] bool xacNhanDacCach = false,
         [FromForm] string? lyDoDacCach = null)
     {
+        // Whole dong, digits only: vi-VN binding would read "100.5" as 1005, invariant parsing "1.000" as 1.
+        decimal.TryParse(soTienThu, NumberStyles.None, CultureInfo.InvariantCulture, out var soTien);
+
         var nguoiThu = User.FindFirstValue("HoTen") ?? User.Identity?.Name ?? "Nhân viên Tài vụ";
         var ok = PhieuThuHPBUS.Instance.LapPhieuThu(
             soPhieuDK,
-            soTienThu,
+            soTien,
             hinhThucThanhToan,
             nguoiThu,
             xacNhanDacCach,
