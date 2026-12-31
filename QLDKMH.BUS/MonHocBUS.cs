@@ -55,6 +55,16 @@ public sealed class MonHocBUS
         return true;
     }
 
+    // QD2: a new norm must still divide the periods of every existing course of that type.
+    public bool KiemTraDinhMuc(string maLoaiMon, int soTiet, out string message)
+    {
+        var lech = _dal.GetList(maLoaiMon: maLoaiMon).Where(m => m.SoTiet % soTiet != 0).Select(m => m.MaMonHoc).ToList();
+        message = lech.Count == 0
+            ? string.Empty
+            : $"Không thể đổi định mức loại môn {maLoaiMon} thành {soTiet} tiết/tín chỉ vì số tiết của các môn {string.Join(", ", lech)} không chia hết.";
+        return lech.Count == 0;
+    }
+
     private bool CreatesPrerequisiteCycle(string maMonHoc, string? maTienQuyet)
     {
         if (string.IsNullOrWhiteSpace(maTienQuyet))

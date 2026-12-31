@@ -65,6 +65,14 @@ public class MonHocDAL
         return dt.Rows.Count > 0 ? new LoaiMonDTO(dt.Rows[0]) : null;
     }
 
+    // Courses whose periods do not divide are skipped: the BUS refuses such a norm beforehand.
+    public void TinhLaiSoTinChi()
+        => _db.ExecuteNonQuery(@"
+            UPDATE mh SET SoTinChi = mh.SoTiet / lm.SoTietTrenMotTC
+            FROM dbo.MONHOC mh
+            INNER JOIN dbo.LOAIMON lm ON lm.MaLoaiMon = mh.MaLoaiMon
+            WHERE mh.SoTiet % lm.SoTietTrenMotTC = 0");
+
     public bool Exists(string maMonHoc)
     {
         var cnt = Convert.ToInt32(_db.ExecuteScalar(
