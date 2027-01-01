@@ -114,7 +114,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick='openEditCthModal(@Html.Raw(JsonSerializer.Serialize(item, jsonOpts)))'>
                                     <i class="bi bi-pencil" aria-hidden="true"></i> Sửa
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCth(@item.MaCTHoc, @JsonSerializer.Serialize(item.MaMonHoc), @JsonSerializer.Serialize(item.TenNganh))">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCth(@item.MaCTHoc, '@item.MaMonHoc', '@item.TenNganh?.Replace("'", "\\'")')">
                                     <i class="bi bi-trash" aria-hidden="true"></i> Xóa
                                 </button>
                             </td>
@@ -276,7 +276,7 @@
         function fillNganhByKhoa(maKhoa) {
             const sel = document.getElementById("cthAddNganh");
             const filtered = CTH_NGANHS.filter(n => n.maKhoa === maKhoa);
-            sel.innerHTML = filtered.map(n => `<option value="${escapeHtml(n.maNganh)}">${escapeHtml(n.tenNganh)}</option>`).join("");
+            sel.innerHTML = filtered.map(n => `<option value="${n.maNganh}">${n.tenNganh}</option>`).join("");
         }
 
         document.getElementById("cthAddKhoa").addEventListener("change", e => fillNganhByKhoa(e.target.value));

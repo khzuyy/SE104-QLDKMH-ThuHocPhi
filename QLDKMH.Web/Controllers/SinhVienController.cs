@@ -9,7 +9,7 @@ namespace QLDKMH.Web.Controllers;
 public class SinhVienController : Controller
 {
     [RequireScreen("vHoSoSinhVien")]
-    public IActionResult Index(string? kw = null, string? maNganh = null, string? maDoiTuong = null, int page = 1, string? maKhoa = null)
+    public IActionResult Index(string? kw = null, string? maNganh = null, string? maDoiTuong = null)
     {
         ViewData["Title"] = "Hồ sơ sinh viên";
         ViewData["ActiveScreen"] = "vHoSoSinhVien";
@@ -18,11 +18,6 @@ public class SinhVienController : Controller
 
         SinhVienBUS.Instance.GetGioiHanTuoi(out var minTuoi, out var maxTuoi);
 
-        page = Math.Max(1, page);
-        var danhSach = SinhVienBUS.Instance.GetPage(kw, maNganh, maDoiTuong, maKhoa, page, out var total);
-        if (danhSach.Count == 0 && page > 1) // e.g. the last row of the last page was deleted
-            return RedirectToAction(nameof(Index), new { kw, maNganh, maDoiTuong, maKhoa });
-
         var vm = new SinhVienPageViewModel
         {
             Keyword = kw ?? string.Empty,
@@ -30,10 +25,7 @@ public class SinhVienController : Controller
             MaDoiTuong = maDoiTuong ?? string.Empty,
             MinTuoi = minTuoi,
             MaxTuoi = maxTuoi,
-            DanhSach = danhSach,
-            Trang = page,
-            MaKhoa = maKhoa ?? string.Empty,
-            TongSo = total,
+            DanhSach = SinhVienBUS.Instance.GetList(kw, maNganh, maDoiTuong),
             Tinhs = SinhVienBUS.Instance.GetAllTinh(),
             Huyens = SinhVienBUS.Instance.GetAllHuyen(),
             Khoas = SinhVienBUS.Instance.GetAllKhoa(),
@@ -43,11 +35,6 @@ public class SinhVienController : Controller
 
         return View("vHoSoSinhVien", vm);
     }
-
-    [RequireScreen("vHoSoSinhVien")]
-    public IActionResult XuatExcel(string? kw = null, string? maNganh = null, string? maDoiTuong = null, string? maKhoa = null)
-        => File(SinhVienBUS.Instance.XuatExcel(kw, maNganh, maDoiTuong, maKhoa),
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"DanhSachSinhVien_{DateTime.Now:yyyyMMdd}.xlsx");
 
     [HttpPost]
     [ValidateAntiForgeryToken]

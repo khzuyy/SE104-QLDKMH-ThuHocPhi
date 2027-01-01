@@ -57,8 +57,7 @@ public class PhieuThuHPController : Controller
         [FromForm] string soPhieuDK,
         [FromForm] decimal soTienThu,
         [FromForm] string hinhThucThanhToan,
-        [FromForm] bool xacNhanDacCach = false,
-        [FromForm] string? lyDoDacCach = null)
+        [FromForm] bool xacNhanDacCach = false)
     {
         var nguoiThu = User.FindFirstValue("HoTen") ?? User.Identity?.Name ?? "Nhân viên Tài vụ";
         var ok = PhieuThuHPBUS.Instance.LapPhieuThu(
@@ -69,9 +68,7 @@ public class PhieuThuHPController : Controller
             xacNhanDacCach,
             out var requireOverride,
             out var receipt,
-            out var msg,
-            lyDoDacCach,
-            User.IsInRole("ADMIN"));
+            out var msg);
 
         return Json(new
         {

@@ -31,7 +31,7 @@ public class MonHocMoController : Controller
             MaxSiSo = maxSiSo,
             HocKys = hocKys,
             DanhSach = MonHocMoBUS.Instance.GetList(selectedHk, kw),
-            MonHocs = MonHocMoBUS.Instance.GetMonHocCoTheMo()
+            MonHocs = MonHocBUS.Instance.GetList()
         };
 
         return View("vMonHocMo", vm);

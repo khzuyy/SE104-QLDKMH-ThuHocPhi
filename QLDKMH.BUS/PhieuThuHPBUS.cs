@@ -29,9 +29,7 @@ public sealed class PhieuThuHPBUS
         bool xacNhanDacCach,
         out bool requireOverride,
         out PhieuThuHPDTO? createdReceipt,
-        out string message,
-        string? lyDoDacCach = null,
-        bool laAdmin = false)
+        out string message)
     {
         requireOverride = false;
         createdReceipt = null;
@@ -51,9 +49,9 @@ public sealed class PhieuThuHPBUS
             message = $"Phiếu {phieu.SoPhieuDK} đã hoàn thành đóng học phí.";
             return false;
         }
-        if (soTienThu <= 0 || soTienThu != Math.Truncate(soTienThu))
+        if (soTienThu <= 0)
         {
-            message = "Số tiền thu phải là số nguyên dương (đồng).";
+            message = "Số tiền thu phải lớn hơn 0.";
             return false;
         }
         if (soTienThu > phieu.SoTienConLai)
@@ -67,36 +65,24 @@ public sealed class PhieuThuHPBUS
             return false;
         }
 
-        var quaHan = DateTime.Today > phieu.HanDongHocPhi.Date;
-        lyDoDacCach = (lyDoDacCach ?? string.Empty).Trim();
-        if (lyDoDacCach.Length > 200) lyDoDacCach = lyDoDacCach[..200];
-
-        // QD6-MR: only an administrator may approve a late payment.
-        if (quaHan && !laAdmin)
-        {
-            message = $"Đã quá hạn đóng học phí của {phieu.TenHocKy} ({phieu.HanDongHocPhi:dd/MM/yyyy}). Chỉ Quản trị viên được thu đặc cách.";
-            return false;
-        }
-        if (quaHan && (!xacNhanDacCach || lyDoDacCach.Length == 0))
+        if (DateTime.Today > phieu.HanDongHocPhi.Date && !xacNhanDacCach)
         {
             requireOverride = true;
-            message = $"Đã quá hạn đóng học phí của {phieu.TenHocKy} ({phieu.HanDongHocPhi:dd/MM/yyyy}). Vui lòng xác nhận thu đặc cách quá hạn và ghi rõ lý do.";
+            message = $"Đã quá hạn đóng học phí của {phieu.TenHocKy} ({phieu.HanDongHocPhi:dd/MM/yyyy}). Vui lòng xác nhận thu đặc cách quá hạn.";
             return false;
         }
 
         var pt = new PhieuThuHPDTO
         {
+            SoPhieuThu = _dal.GenerateNextSoPhieuThu(phieu.NamHoc ?? string.Empty),
             SoPhieuDK = phieu.SoPhieuDK,
             NgayThu = DateTime.Now,
             SoTienThu = soTienThu,
             NguoiThu = nguoiThu,
-            HinhThucThanhToan = hinhThucThanhToan,
-            // The signed-in user who confirms the late payment is recorded as its approver.
-            NguoiDuyetDacCach = quaHan ? nguoiThu : null,
-            LyDoDacCach = quaHan ? lyDoDacCach : null
+            HinhThucThanhToan = hinhThucThanhToan
         };
 
-        if (!_dal.InsertTransaction(pt, phieu.NamHoc ?? string.Empty, out var txErr))
+        if (!_dal.InsertTransaction(pt, out var txErr))
         {
             message = string.IsNullOrWhiteSpace(txErr) ? "Không thể lập phiếu thu học phí." : txErr;
             return false;

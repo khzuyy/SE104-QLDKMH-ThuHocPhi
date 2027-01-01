@@ -93,16 +93,20 @@
                             <span class="input-group-text small">TC</span>
                         </div>
                     </div>
-                    @foreach (var lm in Model.LoaiMons)
-                    {
-                        <div class="col-sm-6">
-                            <label for="gia_@lm.MaLoaiMon" class="form-label">Đơn giá 1 tín chỉ @lm.TenLoaiMon</label>
-                            <div class="input-group">
-                                <input id="gia_@lm.MaLoaiMon" name="gia_@lm.MaLoaiMon" type="number" min="1" step="1" class="form-control uit-tabular" value="@lm.DonGiaTinChi.ToString("0")" required />
-                                <span class="input-group-text small">đ</span>
-                            </div>
+                    <div class="col-sm-6">
+                        <label for="ts_DonGiaTinChiLT" class="form-label">Đơn giá 1 tín chỉ Lý thuyết</label>
+                        <div class="input-group">
+                            <input id="ts_DonGiaTinChiLT" name="ts_DonGiaTinChiLT" type="number" min="1000" step="1000" class="form-control uit-tabular" value="@Model.GetVal("DonGiaTinChiLT", "27000")" required />
+                            <span class="input-group-text small">đ</span>
                         </div>
-                    }
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="ts_DonGiaTinChiTH" class="form-label">Đơn giá 1 tín chỉ Thực hành</label>
+                        <div class="input-group">
+                            <input id="ts_DonGiaTinChiTH" name="ts_DonGiaTinChiTH" type="number" min="1000" step="1000" class="form-control uit-tabular" value="@Model.GetVal("DonGiaTinChiTH", "37000")" required />
+                            <span class="input-group-text small">đ</span>
+                        </div>
+                    </div>
                     <div class="col-sm-6">
                         <label for="ts_SoNgayChoPhepHuyMon" class="form-label">Thời hạn cho phép hủy môn</label>
                         <div class="input-group">
@@ -165,10 +169,10 @@
         </div>
 
         <!-- Nhóm 4: Hạn đóng học phí theo học kỳ -->
-        <div class="col-12">
+        <div class="col-lg-6">
             <section class="uit-card h-100">
                 <div class="uit-card-header">
-                    <h2 class="uit-card-title">Thời gian đăng ký &amp; hạn đóng học phí</h2>
+                    <h2 class="uit-card-title">Hạn đóng học phí theo học kỳ</h2>
                 </div>
                 <div class="table-responsive">
                     <table class="uit-table">
@@ -176,8 +180,6 @@
                             <tr>
                                 <th>Học kỳ</th>
                                 <th>Thời gian học</th>
-                                <th>Mở đăng ký</th>
-                                <th>Đóng đăng ký</th>
                                 <th>Hạn chót đóng học phí</th>
                             </tr>
                         </thead>
@@ -191,12 +193,6 @@
                                     </td>
                                     <td class="small">
                                         @hk.NgayBatDau.ToString("dd/MM/yyyy") – @hk.NgayKetThuc.ToString("dd/MM/yyyy")
-                                    </td>
-                                    <td>
-                                        <input name="mo_@hk.MaHocKy" type="date" aria-label="Ngày mở đăng ký @hk.TenHocKy" class="form-control form-control-sm uit-tabular" value="@(hk.NgayMoDangKy == default ? "" : hk.NgayMoDangKy.ToString("yyyy-MM-dd"))" />
-                                    </td>
-                                    <td>
-                                        <input name="dong_@hk.MaHocKy" type="date" aria-label="Ngày đóng đăng ký @hk.TenHocKy" class="form-control form-control-sm uit-tabular" value="@(hk.NgayDongDangKy == default ? "" : hk.NgayDongDangKy.ToString("yyyy-MM-dd"))" />
                                     </td>
                                     <td>
                                         <label for="hk_@hk.MaHocKy" class="visually-hidden">Hạn đóng học phí @hk.TenHocKy</label>

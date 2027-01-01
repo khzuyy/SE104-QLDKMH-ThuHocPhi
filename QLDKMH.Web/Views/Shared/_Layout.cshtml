@@ -67,7 +67,7 @@
                     </a>
                 }
 
-                @if (CanSee("vHoSoSinhVien") || CanSee("vDanhSachMonHoc") || CanSee("vChuongTrinhHoc") || CanSee("vMonHocMo") || CanSee("vDanhMuc"))
+                @if (CanSee("vHoSoSinhVien") || CanSee("vDanhSachMonHoc") || CanSee("vChuongTrinhHoc") || CanSee("vMonHocMo"))
                 {
                     <div class="uit-nav-group">Học vụ &amp; Đào tạo</div>
                     @if (CanSee("vHoSoSinhVien"))
@@ -103,15 +103,6 @@
                             <span class="uit-nav-label">
                                 <i class="bi bi-calendar2-check uit-nav-icon" aria-hidden="true"></i>
                                 <span>Môn học mở</span>
-                            </span>
-                        </a>
-                    }
-                    @if (CanSee("vDanhMuc"))
-                    {
-                        <a class="uit-nav-link @Active("vDanhMuc")" aria-current="@AriaCurrent("vDanhMuc")" asp-controller="DanhMuc" asp-action="Index">
-                            <span class="uit-nav-label">
-                                <i class="bi bi-list-ul uit-nav-icon" aria-hidden="true"></i>
-                                <span>Danh mục</span>
                             </span>
                         </a>
                     }

@@ -15,14 +15,6 @@ public sealed class MonHocBUS
     public List<MonHocDTO> GetList(string? keyword = null, string? maLoaiMon = null)
         => _dal.GetList(keyword, maLoaiMon);
 
-    public byte[] XuatExcel(string? keyword, string? maLoaiMon)
-        => ExcelBUS.Xuat("Mon hoc",
-            new[] { "Mã môn", "Tên môn", "Loại môn", "Số tiết", "Số tín chỉ", "Môn tiên quyết" },
-            _dal.GetList(keyword, maLoaiMon).Select(m => new object?[]
-            {
-                m.MaMonHoc, m.TenMonHoc, m.TenLoaiMon, m.SoTiet, m.SoTinChi, m.MaMonTienQuyet
-            }));
-
     public MonHocDTO? GetById(string maMonHoc) => _dal.GetById(maMonHoc);
 
     public List<LoaiMonDTO> GetAllLoaiMon() => _dal.GetAllLoaiMon();

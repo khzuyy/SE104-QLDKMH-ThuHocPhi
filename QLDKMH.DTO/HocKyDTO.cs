@@ -11,10 +11,6 @@ public class HocKyDTO
     public DateTime NgayKetThuc { get; set; }
     public DateTime HanDongHocPhi { get; set; }
     public bool LaHocKyChinh { get; set; } = true;
-    public DateTime NgayMoDangKy { get; set; }
-    public DateTime NgayDongDangKy { get; set; }
-
-    public bool DangMoDangKy => DateTime.Today >= NgayMoDangKy.Date && DateTime.Today <= NgayDongDangKy.Date;
 
     public HocKyDTO() { }
 
@@ -27,7 +23,5 @@ public class HocKyDTO
         NgayKetThuc = DtoRowHelper.GetDateTime(row, "NgayKetThuc");
         HanDongHocPhi = DtoRowHelper.GetDateTime(row, "HanDongHocPhi");
         LaHocKyChinh = DtoRowHelper.GetBool(row, "LaHocKyChinh", true);
-        NgayMoDangKy = DtoRowHelper.GetDateTime(row, "NgayMoDangKy");
-        NgayDongDangKy = DtoRowHelper.GetDateTime(row, "NgayDongDangKy");
     }
 }

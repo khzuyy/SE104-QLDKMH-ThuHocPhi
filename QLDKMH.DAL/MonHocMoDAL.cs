@@ -11,7 +11,7 @@ public class MonHocMoDAL
     public List<HocKyDTO> GetAllHocKy()
     {
         const string sql = @"
-            SELECT MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh, NgayMoDangKy, NgayDongDangKy
+            SELECT MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh
             FROM dbo.HOCKY
             ORDER BY NgayBatDau DESC";
         var dt = _db.ExecuteQuery(sql);
@@ -23,7 +23,7 @@ public class MonHocMoDAL
     public HocKyDTO? GetHocKyById(string maHocKy)
     {
         const string sql = @"
-            SELECT MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh, NgayMoDangKy, NgayDongDangKy
+            SELECT MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh
             FROM dbo.HOCKY
             WHERE MaHocKy = @MaHocKy";
         var dt = _db.ExecuteQuery(sql, new[] { new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = maHocKy } });
@@ -40,8 +40,8 @@ public class MonHocMoDAL
     public bool InsertHocKy(HocKyDTO hk)
     {
         const string sql = @"
-            INSERT INTO dbo.HOCKY (MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh, NgayMoDangKy, NgayDongDangKy)
-            VALUES (@MaHocKy, @TenHocKy, @NamHoc, @NgayBatDau, @NgayKetThuc, @HanDongHocPhi, @LaHocKyChinh, @NgayMoDangKy, @NgayDongDangKy)";
+            INSERT INTO dbo.HOCKY (MaHocKy, TenHocKy, NamHoc, NgayBatDau, NgayKetThuc, HanDongHocPhi, LaHocKyChinh)
+            VALUES (@MaHocKy, @TenHocKy, @NamHoc, @NgayBatDau, @NgayKetThuc, @HanDongHocPhi, @LaHocKyChinh)";
         var rows = _db.ExecuteNonQuery(sql, new[]
         {
             new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = hk.MaHocKy },
@@ -50,9 +50,7 @@ public class MonHocMoDAL
             new SqlParameter("@NgayBatDau", SqlDbType.Date) { Value = hk.NgayBatDau.Date },
             new SqlParameter("@NgayKetThuc", SqlDbType.Date) { Value = hk.NgayKetThuc.Date },
             new SqlParameter("@HanDongHocPhi", SqlDbType.Date) { Value = hk.HanDongHocPhi.Date },
-            new SqlParameter("@LaHocKyChinh", SqlDbType.Bit) { Value = hk.LaHocKyChinh },
-            new SqlParameter("@NgayMoDangKy", SqlDbType.Date) { Value = hk.NgayMoDangKy.Date },
-            new SqlParameter("@NgayDongDangKy", SqlDbType.Date) { Value = hk.NgayDongDangKy.Date }
+            new SqlParameter("@LaHocKyChinh", SqlDbType.Bit) { Value = hk.LaHocKyChinh }
         });
         return rows > 0;
     }
@@ -62,7 +60,7 @@ public class MonHocMoDAL
         const string sql = @"
             SELECT mm.MaMonMo, mm.MaHocKy, mm.MaMonHoc, mm.SoLuongToiDa, mm.SoLuongDaDangKy, mm.TrangThaiMo,
                    hk.TenHocKy, hk.NamHoc,
-                   mh.TenMonHoc, mh.MaLoaiMon, lm.TenLoaiMon, lm.DonGiaTinChi, mh.SoTiet, mh.SoTinChi, mh.MaMonTienQuyet,
+                   mh.TenMonHoc, mh.MaLoaiMon, lm.TenLoaiMon, mh.SoTiet, mh.SoTinChi, mh.MaMonTienQuyet,
                    CAST(CASE WHEN @MaNganh = '' OR EXISTS (
                        SELECT 1 FROM dbo.CHUONGTRINHHOC cth WHERE cth.MaNganh = @MaNganh AND cth.MaMonHoc = mm.MaMonHoc
                    ) THEN 1 ELSE 0 END AS BIT) AS ThuocChuongTrinhHoc
@@ -94,7 +92,7 @@ public class MonHocMoDAL
         const string sql = @"
             SELECT mm.MaMonMo, mm.MaHocKy, mm.MaMonHoc, mm.SoLuongToiDa, mm.SoLuongDaDangKy, mm.TrangThaiMo,
                    hk.TenHocKy, hk.NamHoc,
-                   mh.TenMonHoc, mh.MaLoaiMon, lm.TenLoaiMon, lm.DonGiaTinChi, mh.SoTiet, mh.SoTinChi, mh.MaMonTienQuyet,
+                   mh.TenMonHoc, mh.MaLoaiMon, lm.TenLoaiMon, mh.SoTiet, mh.SoTinChi, mh.MaMonTienQuyet,
                    CAST(1 AS BIT) AS ThuocChuongTrinhHoc
             FROM dbo.DSMONHOCMO mm
             INNER JOIN dbo.HOCKY hk    ON mm.MaHocKy = hk.MaHocKy
