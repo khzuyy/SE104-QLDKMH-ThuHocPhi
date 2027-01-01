@@ -8,6 +8,8 @@ public class LoaiMonDTO
     public string TenLoaiMon { get; set; } = string.Empty;
     public int SoTietTrenMotTC { get; set; }
 
+    public decimal DonGiaTinChi { get; set; }
+
     public LoaiMonDTO() { }
 
     public LoaiMonDTO(DataRow row)
@@ -15,5 +17,6 @@ public class LoaiMonDTO
         MaLoaiMon = DtoRowHelper.GetString(row, "MaLoaiMon");
         TenLoaiMon = DtoRowHelper.GetString(row, "TenLoaiMon");
         SoTietTrenMotTC = DtoRowHelper.GetInt(row, "SoTietTrenMotTC");
+        DonGiaTinChi = DtoRowHelper.GetDecimal(row, "DonGiaTinChi");
     }
 }

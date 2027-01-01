@@ -16,6 +16,20 @@ public sealed class SinhVienBUS
     public List<SinhVienDTO> GetList(string? keyword = null, string? maNganh = null, string? maDoiTuong = null)
         => _dal.GetList(keyword, maNganh, maDoiTuong);
 
+    public const int CoTrang = 20;
+
+    public List<SinhVienDTO> GetPage(string? keyword, string? maNganh, string? maDoiTuong, string? maKhoa, int page, out int total)
+        => _dal.GetPage(keyword, maNganh, maDoiTuong, maKhoa, Math.Max(1, page), CoTrang, out total);
+
+    public byte[] XuatExcel(string? keyword, string? maNganh, string? maDoiTuong, string? maKhoa)
+        => ExcelBUS.Xuat("Sinh vien",
+            new[] { "MSSV", "Họ tên", "Ngày sinh", "Giới tính", "Địa chỉ", "Huyện", "Tỉnh", "Ngành", "Khoa", "Đối tượng áp dụng", "Giảm (%)" },
+            _dal.GetPage(keyword, maNganh, maDoiTuong, maKhoa, 0, 0, out _).Select(s => new object?[]
+            {
+                s.MSSV, s.HoTen, s.NgaySinh, s.GioiTinh, s.DiaChi, s.TenHuyen, s.TenTinh, s.TenNganh, s.TenKhoa,
+                s.TenDoiTuong, s.TiLeGiamHocPhi * 100m
+            }));
+
     public SinhVienDTO? GetByMSSV(string mssv) => _dal.GetByMSSV(mssv);
     public List<TinhDTO> GetAllTinh() => _dal.GetAllTinh();
     public List<HuyenDTO> GetAllHuyen() => _dal.GetAllHuyen();
@@ -40,29 +54,9 @@ public sealed class SinhVienBUS
         return tuoi >= minTuoi && tuoi <= maxTuoi;
     }
 
-    public string ChuanHoaDoiTuongUuTien(string maHuyen, string maDoiTuong, out bool daNangVungXa)
-    {
-        daNangVungXa = false;
-        var huyen = _dal.GetHuyenById(maHuyen);
-        var dtSelected = _dal.GetDoiTuongById(maDoiTuong);
-        var dtVsvx = _dal.GetDoiTuongById("VSVX");
-
-        if (huyen is { VungSauVungXa: true } && dtVsvx != null)
-        {
-            var selectedRate = dtSelected?.TiLeGiamHocPhi ?? 0m;
-            if (selectedRate < dtVsvx.TiLeGiamHocPhi)
-            {
-                daNangVungXa = true;
-                return dtVsvx.MaDoiTuong;
-            }
-        }
-        return maDoiTuong;
-    }
-
-    private bool ValidateSinhVien(SinhVienDTO sv, out string error, out string normalizedMessageNote)
+    private bool ValidateSinhVien(SinhVienDTO sv, bool kiemTraTuoi, out string error)
     {
         error = string.Empty;
-        normalizedMessageNote = string.Empty;
 
         sv.MSSV = (sv.MSSV ?? string.Empty).Trim();
         sv.HoTen = (sv.HoTen ?? string.Empty).Trim();
@@ -83,27 +77,43 @@ public sealed class SinhVienBUS
             error = "Giới tính chỉ nhận giá trị Nam hoặc Nữ.";
             return false;
         }
-        if (string.IsNullOrWhiteSpace(sv.MaHuyen) || string.IsNullOrWhiteSpace(sv.MaNganh) || string.IsNullOrWhiteSpace(sv.MaDoiTuong))
+        if (string.IsNullOrWhiteSpace(sv.MaHuyen) || string.IsNullOrWhiteSpace(sv.MaNganh))
         {
-            error = "Vui lòng chọn đầy đủ Quê quán (Huyện), Ngành học và Đối tượng ưu tiên.";
+            error = "Vui lòng chọn đầy đủ Quê quán (Huyện) và Ngành học.";
             return false;
         }
-        if (!KiemTraTuoiHopLe(sv.NgaySinh, out var tuoi, out var minTuoi, out var maxTuoi))
+        if (kiemTraTuoi && !KiemTraTuoiHopLe(sv.NgaySinh, out var tuoi, out var minTuoi, out var maxTuoi))
         {
             error = $"Độ tuổi sinh viên ({tuoi} tuổi) không nằm trong quy định hợp lệ ({minTuoi}–{maxTuoi} tuổi).";
             return false;
         }
 
-        sv.MaDoiTuong = ChuanHoaDoiTuongUuTien(sv.MaHuyen, sv.MaDoiTuong, out var upgraded);
-        if (upgraded)
-            normalizedMessageNote = " (Hệ thống đã tự động áp dụng mức ưu tiên Vùng sâu/vùng xa 30%).";
+        var danhMuc = _dal.GetAllDoiTuong();
+        var chon = sv.DsDoiTuong.Count > 0 ? sv.DsDoiTuong : new List<string> { sv.MaDoiTuong };
+        sv.DsDoiTuong = chon.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (sv.DsDoiTuong.Any(x => !danhMuc.Any(d => string.Equals(d.MaDoiTuong, x, StringComparison.OrdinalIgnoreCase))))
+        {
+            error = "Đối tượng ưu tiên không tồn tại.";
+            return false;
+        }
+        // Placeholder for the NOT NULL column; the DAL applies the highest priority object after saving.
+        // District-based objects follow the student's district only; they cannot be declared by hand.
+        sv.DsDoiTuong.RemoveAll(x => danhMuc.Any(d => d.TheoHuyenVungSau && string.Equals(d.MaDoiTuong, x, StringComparison.OrdinalIgnoreCase)));
+        sv.MaDoiTuong = sv.DsDoiTuong.FirstOrDefault() ?? danhMuc[^1].MaDoiTuong;
 
         return true;
     }
 
+    private string GhiChuDoiTuong(string mssv)
+    {
+        var sv = _dal.GetByMSSV(mssv);
+        return sv == null ? string.Empty : $" Đối tượng áp dụng: {sv.TenDoiTuong} (giảm {sv.TiLeGiamHocPhi * 100m:0}%).";
+    }
+
     public bool ThemSinhVien(SinhVienDTO sv, out string message)
     {
-        if (!ValidateSinhVien(sv, out message, out var note))
+        if (!ValidateSinhVien(sv, true, out message))
             return false;
 
         if (_dal.Exists(sv.MSSV))
@@ -113,23 +123,25 @@ public sealed class SinhVienBUS
         }
 
         var ok = _dal.Insert(sv);
-        message = ok ? $"Đã tiếp nhận hồ sơ sinh viên {sv.HoTen} ({sv.MSSV}).{note}" : "Không thể lưu hồ sơ sinh viên.";
+        message = ok ? $"Đã tiếp nhận hồ sơ sinh viên {sv.HoTen} ({sv.MSSV}).{GhiChuDoiTuong(sv.MSSV)}" : "Không thể lưu hồ sơ sinh viên.";
         return ok;
     }
 
     public bool CapNhatSinhVien(SinhVienDTO sv, out string message)
     {
-        if (!ValidateSinhVien(sv, out message, out var note))
+        // QĐ1 is an admission rule: re-check the age only when the birth date itself changes.
+        var current = _dal.GetByMSSV((sv.MSSV ?? string.Empty).Trim());
+        if (!ValidateSinhVien(sv, current?.NgaySinh.Date != sv.NgaySinh.Date, out message))
             return false;
 
-        if (!_dal.Exists(sv.MSSV))
+        if (current == null)
         {
             message = $"Không tìm thấy sinh viên {sv.MSSV} để cập nhật.";
             return false;
         }
 
         var ok = _dal.Update(sv);
-        message = ok ? $"Đã cập nhật hồ sơ sinh viên {sv.HoTen} ({sv.MSSV}).{note}" : "Không thể cập nhật hồ sơ sinh viên.";
+        message = ok ? $"Đã cập nhật hồ sơ sinh viên {sv.HoTen} ({current.MSSV}).{GhiChuDoiTuong(current.MSSV)}" : "Không thể cập nhật hồ sơ sinh viên.";
         return ok;
     }
 

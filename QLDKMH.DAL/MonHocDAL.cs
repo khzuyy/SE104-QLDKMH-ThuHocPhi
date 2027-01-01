@@ -50,7 +50,7 @@ public class MonHocDAL
 
     public List<LoaiMonDTO> GetAllLoaiMon()
     {
-        var dt = _db.ExecuteQuery("SELECT MaLoaiMon, TenLoaiMon, SoTietTrenMotTC FROM dbo.LOAIMON ORDER BY MaLoaiMon");
+        var dt = _db.ExecuteQuery("SELECT MaLoaiMon, TenLoaiMon, SoTietTrenMotTC, DonGiaTinChi FROM dbo.LOAIMON ORDER BY MaLoaiMon");
         var list = new List<LoaiMonDTO>(dt.Rows.Count);
         foreach (DataRow row in dt.Rows)
             list.Add(new LoaiMonDTO(row));
@@ -60,7 +60,7 @@ public class MonHocDAL
     public LoaiMonDTO? GetLoaiMonById(string maLoaiMon)
     {
         var dt = _db.ExecuteQuery(
-            "SELECT MaLoaiMon, TenLoaiMon, SoTietTrenMotTC FROM dbo.LOAIMON WHERE MaLoaiMon = @MaLoaiMon",
+            "SELECT MaLoaiMon, TenLoaiMon, SoTietTrenMotTC, DonGiaTinChi FROM dbo.LOAIMON WHERE MaLoaiMon = @MaLoaiMon",
             new[] { new SqlParameter("@MaLoaiMon", SqlDbType.VarChar, 10) { Value = maLoaiMon } });
         return dt.Rows.Count > 0 ? new LoaiMonDTO(dt.Rows[0]) : null;
     }

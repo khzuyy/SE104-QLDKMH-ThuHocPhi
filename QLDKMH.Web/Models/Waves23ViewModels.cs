@@ -38,11 +38,11 @@ public class PhieuDKMHPageViewModel
     public SinhVienDTO? SinhVien { get; set; }
     public HocKyDTO? HocKy { get; set; }
     public PhieuDKMHDTO? PhieuHienTai { get; set; }
+    public HashSet<string> MonDaDangKyKyTruoc { get; set; } = new();
 
     public int MinTC { get; set; } = 10;
     public int MaxTC { get; set; } = 24;
-    public decimal DonGiaLT { get; set; } = 27000m;
-    public decimal DonGiaTH { get; set; } = 37000m;
+    public List<LoaiMonDTO> LoaiMons { get; set; } = new();
     public bool ChoPhepNgoaiCTH { get; set; }
     public int SoNgayChoPhepHuy { get; set; } = 14;
 
@@ -63,8 +63,19 @@ public class PhieuThuHPPageViewModel
     public List<PhieuThuHPDTO> LichSuThu { get; set; } = new();
 }
 
+public class DanhMucPageViewModel
+{
+    public DanhMucDTO DanhMuc { get; set; } = DanhMucDTO.TatCa[0];
+    public System.Data.DataTable DuLieu { get; set; } = new();
+    // Referenced catalogue rows per column: key -> display name.
+    public Dictionary<string, Dictionary<string, string>> ThamChieu { get; set; } = new();
+    public bool DuocSua { get; set; }
+}
+
 public class BaoCaoPageViewModel
 {
+    public string MaKhoa { get; set; } = string.Empty;
+    public List<KhoaDTO> Khoas { get; set; } = new();
     public string SelectedMaHocKy { get; set; } = string.Empty;
     public HocKyDTO? HocKy { get; set; }
 
@@ -80,7 +91,9 @@ public class TraCuuPageViewModel
     public string Keyword { get; set; } = string.Empty;
     public string MaNganh { get; set; } = string.Empty;
     public string MaHocKy { get; set; } = string.Empty;
+    public string MaKhoa { get; set; } = string.Empty;
 
+    public List<KhoaDTO> Khoas { get; set; } = new();
     public List<NganhDTO> Nganhs { get; set; } = new();
     public List<HocKyDTO> HocKys { get; set; } = new();
 
@@ -88,4 +101,5 @@ public class TraCuuPageViewModel
     public List<ChuongTrinhHocDTO> KetQuaCTH { get; set; } = new();
     public List<PhieuDKMHDTO> KetQuaPhieuDK { get; set; } = new();
     public List<PhieuDKMHDTO> KetQuaCongNo { get; set; } = new();
+    public List<PhieuThuHPDTO> KetQuaBienLai { get; set; } = new();
 }

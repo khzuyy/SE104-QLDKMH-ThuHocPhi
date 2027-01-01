@@ -19,7 +19,9 @@
         <p class="uit-page-subtitle">
             @if (Model.HocKy != null)
             {
-                <span>@Model.HocKy.TenHocKy · @Model.HocKy.NamHoc — Định mức @Model.MinTC–@Model.MaxTC tín chỉ</span>
+                <span>@Model.HocKy.TenHocKy · @Model.HocKy.NamHoc — Định mức @Model.MinTC–@Model.MaxTC tín chỉ · @(Model.HocKy.NgayMoDangKy == default
+                    ? "Chưa mở đăng ký"
+                    : $"Đăng ký từ {Model.HocKy.NgayMoDangKy:dd/MM/yyyy} đến {Model.HocKy.NgayDongDangKy:dd/MM/yyyy}{(Model.HocKy.DangMoDangKy ? "" : " (đang đóng)")}")</span>
             }
             else
             {
@@ -87,7 +89,7 @@ else
                     <div class="uit-card-header">
                         <h2 class="uit-card-title">Danh sách lớp học phần mở</h2>
                         <span class="uit-pill uit-pill-neutral">
-                            LT: @Model.DonGiaLT.ToString("N0")đ/TC · TH: @Model.DonGiaTH.ToString("N0")đ/TC
+                            @string.Join(" · ", Model.LoaiMons.Select(l => $"{l.MaLoaiMon}: {l.DonGiaTinChi:N0}đ/TC"))
                         </span>
                     </div>
 
@@ -118,11 +120,24 @@ else
                                         var frozenItem = Model.PhieuHienTai?.ChiTiet.FirstOrDefault(c => string.Equals(c.MaMonMo, mm.MaMonMo, StringComparison.OrdinalIgnoreCase));
                                         var donGia = frozenItem != null
                                             ? frozenItem.DonGiaTaiThoiDiemDK
-                                            : (string.Equals(mm.MaLoaiMon, "TH", StringComparison.OrdinalIgnoreCase) ? Model.DonGiaTH : Model.DonGiaLT);
-                                        var thanhTien = mm.SoTinChi * donGia;
+                                            : mm.DonGiaTinChi;
+                                        var soTc = frozenItem?.SoTinChi ?? mm.SoTinChi;
+                                        var thanhTien = soTc * donGia;
                                         var conTrong = mm.SoLuongToiDa - mm.SoLuongDaDangKy;
                                         var blockedOutsideCth = !Model.ChoPhepNgoaiCTH && !mm.ThuocChuongTrinhHoc && !isChecked;
                                         var disabled = (!isChecked && (!mm.TrangThaiMo || conTrong <= 0)) || blockedOutsideCth;
+
+                                        var canhBao = new List<string>();
+                                        if (!string.IsNullOrWhiteSpace(mm.MaMonTienQuyet) && !Model.MonDaDangKyKyTruoc.Contains(mm.MaMonTienQuyet))
+                                        {
+                                            canhBao.Add($"{mm.MaMonHoc}: chưa đăng ký môn tiên quyết {mm.MaMonTienQuyet} ở học kỳ trước.");
+                                        }
+                                        if (!mm.ThuocChuongTrinhHoc)
+                                        {
+                                            canhBao.Add(Model.ChoPhepNgoaiCTH
+                                                ? $"{mm.MaMonHoc}: ngoài chương trình học của ngành (đang được phép đăng ký)."
+                                                : $"{mm.MaMonHoc}: ngoài chương trình học của ngành, không được đăng ký.");
+                                        }
 
                                         <tr>
                                             <td>
@@ -130,9 +145,10 @@ else
                                                        type="checkbox"
                                                        name="maMonMos"
                                                        value="@mm.MaMonMo"
-                                                       data-tc="@mm.SoTinChi"
+                                                       data-tc="@soTc"
                                                        data-tien="@thanhTien.ToString(CultureInfo.InvariantCulture)"
                                                        data-name="@mm.MaMonHoc — @mm.TenMonHoc"
+                                                       data-warn="@string.Join("|", canhBao)"
                                                        aria-label="Chọn môn @mm.TenMonHoc"
                                                        @(isChecked ? "checked" : null)
                                                        @(disabled ? "disabled" : null) />
@@ -152,7 +168,7 @@ else
                                                 </div>
                                             </td>
                                             <td><span class="uit-pill @(mm.MaLoaiMon == "LT" ? "uit-pill-blue" : "uit-pill-green")">@mm.TenLoaiMon</span></td>
-                                            <td class="text-center fw-bold">@mm.SoTinChi</td>
+                                            <td class="text-center fw-bold">@soTc</td>
                                             <td class="text-end fw-semibold">@thanhTien.ToString("N0") đ</td>
                                             <td class="text-center">
                                                 @if (!mm.TrangThaiMo)
@@ -192,6 +208,7 @@ else
                     </div>
 
                     <div id="dkhpError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+                    <div id="dkhpWarn" class="alert alert-warning py-2 small d-none" role="alert" style="white-space: pre-line;"></div>
 
                     <div class="mb-3">
                         <div class="d-flex justify-content-between small mb-1">
@@ -236,13 +253,67 @@ else
                         }
                     </div>
 
-                    <button type="submit" id="saveDkhpBtn" class="uit-btn-primary w-100 py-2">
+                    <button type="submit" id="saveDkhpBtn" class="uit-btn-primary w-100 py-2" disabled="@(Model.HocKy?.DangMoDangKy != true)">
                         @(Model.PhieuHienTai != null ? "Cập nhật phiếu đăng ký" : "Xác nhận đăng ký học phần")
                     </button>
+                    @if (Model.PhieuHienTai != null)
+                    {
+                        <button type="button" class="uit-btn-outline w-100 mt-2" onclick="window.print()">
+                            <i class="bi bi-printer" aria-hidden="true"></i> In phiếu đăng ký (BM5)
+                        </button>
+                    }
+                    @if (Model.PhieuHienTai != null && daDong == 0 && Model.HocKy?.DangMoDangKy == true)
+                    {
+                        <button type="button" id="huyDkhpBtn" class="btn btn-outline-danger w-100 mt-2">Hủy phiếu đăng ký</button>
+                    }
                 </section>
             </div>
         </div>
     </form>
+}
+
+@if (Model.PhieuHienTai != null && Model.HocKy != null && Model.SinhVien != null)
+{
+    <!-- Mẫu in BM5 (phiếu đã lưu): khi in chỉ hiện khối này -->
+    <style>
+        #bm5Print { display: none; }
+        @@media print {
+            .uit-sidebar, .uit-topbar, .uit-sidebar-backdrop, .skip-link, #uitToastContainer,
+            #mainContent > :not(#bm5Print), body > .modal, .modal-backdrop { display: none !important; }
+            body, .uit-content { background: #fff; padding: 0; }
+            #bm5Print { display: block; color: #000; }
+            #bm5Print table { width: 100%; border-collapse: collapse; }
+            #bm5Print th, #bm5Print td { border: 1px solid #000; padding: 4px 8px; }
+        }
+    </style>
+    <div id="bm5Print">
+        <h2 class="text-center fw-bold mb-3">PHIẾU ĐĂNG KÝ HỌC PHẦN</h2>
+        <div class="d-flex justify-content-between mb-1">
+            <div>Số phiếu: <strong>@Model.PhieuHienTai.SoPhieuDK</strong></div>
+            <div>Mã số sinh viên: <strong>@Model.SinhVien.MSSV</strong> (@Model.SinhVien.HoTen)</div>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+            <div>Ngày lập: <strong>@Model.PhieuHienTai.NgayLap.ToString("dd/MM/yyyy")</strong></div>
+            <div>Học kỳ / Năm học: <strong>@Model.HocKy.TenHocKy · @Model.HocKy.NamHoc</strong></div>
+        </div>
+        <table>
+            <thead>
+                <tr><th>STT</th><th>Môn học</th><th>Số tín chỉ</th></tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < Model.PhieuHienTai.ChiTiet.Count; i++)
+                {
+                    var ct = Model.PhieuHienTai.ChiTiet[i];
+                    <tr>
+                        <td class="text-center">@(i + 1)</td>
+                        <td>@ct.MaMonHoc — @ct.TenMonHoc</td>
+                        <td class="text-center">@ct.SoTinChi</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="mt-2">Tổng số tín chỉ: <strong>@Model.PhieuHienTai.TongSoTinChi</strong> · Học phí phải đóng: <strong>@Model.PhieuHienTai.TongTienPhaiDong.ToString("N0") đ</strong></div>
+    </div>
 }
 
 @section Scripts {
@@ -269,6 +340,13 @@ else
                 const giam = Math.round(goc * DISCOUNT_RATE);
                 const phaiDong = Math.round(goc - giam);
                 const conLai = Math.max(0, phaiDong - ALREADY_PAID);
+
+                const warnings = checked.flatMap(cb => (cb.dataset.warn || "").split("|").filter(Boolean));
+                const warnEl = document.getElementById("dkhpWarn");
+                if (warnEl) {
+                    warnEl.textContent = warnings.join("\n");
+                    warnEl.classList.toggle("d-none", warnings.length === 0);
+                }
 
                 const countEl = document.getElementById("countSelectedText");
                 if (countEl) countEl.textContent = checked.length + " môn";
@@ -307,6 +385,20 @@ else
             recalc();
 
             const form = document.getElementById("dkhpForm");
+
+            document.getElementById("huyDkhpBtn")?.addEventListener("click", function () {
+                confirmUitDelete("Hủy toàn bộ phiếu đăng ký học phần này?", async function () {
+                    const resp = await fetch("@Url.Action("HuyPhieu", "PhieuDKMH")", { method: "POST", body: new FormData(form) });
+                    const res = await resp.json();
+                    if (res.success) {
+                        showUitToast(res.message, "success");
+                        setTimeout(() => location.reload(), 700);
+                    } else {
+                        showUitToast(res.message, "danger");
+                    }
+                }, "Xác nhận hủy phiếu", "Xác nhận hủy phiếu");
+            });
+
             if (form) {
                 form.addEventListener("submit", async function (e) {
                     e.preventDefault();

@@ -1,5 +1,6 @@
 @model QLDKMH.Web.Models.SinhVienPageViewModel
 @using System.Text.Json
+@using QLDKMH.BUS
 @{
     ViewData["Title"] = "Hồ sơ sinh viên";
     var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
@@ -8,11 +9,16 @@
 <div class="uit-page-header">
     <div>
         <h1 class="uit-page-title">Hồ sơ sinh viên</h1>
-        <p class="uit-page-subtitle">Quản lý thông tin lý lịch, quê quán và chế độ miễn giảm học phí (@Model.DanhSach.Count sinh viên)</p>
+        <p class="uit-page-subtitle">Quản lý thông tin lý lịch, quê quán và chế độ miễn giảm học phí (@Model.TongSo sinh viên)</p>
     </div>
-    <button type="button" class="uit-btn-primary" onclick="openCreateSvModal()">
-        <i class="bi bi-person-plus" aria-hidden="true"></i> Thêm sinh viên
-    </button>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="uit-btn-outline" asp-controller="SinhVien" asp-action="XuatExcel" asp-route-kw="@Model.Keyword" asp-route-maNganh="@Model.MaNganh" asp-route-maDoiTuong="@Model.MaDoiTuong" asp-route-maKhoa="@Model.MaKhoa">
+            <i class="bi bi-download" aria-hidden="true"></i> Xuất Excel
+        </a>
+        <button type="button" class="uit-btn-primary" onclick="openCreateSvModal()">
+            <i class="bi bi-person-plus" aria-hidden="true"></i> Thêm sinh viên
+        </button>
+    </div>
 </div>
 
 <div class="uit-card">
@@ -20,6 +26,16 @@
         <div class="flex-grow-1" style="min-width: 220px;">
             <label for="kwInput" class="visually-hidden">Tìm theo MSSV hoặc họ tên</label>
             <input id="kwInput" name="kw" value="@Model.Keyword" class="form-control" placeholder="Tìm theo MSSV hoặc họ tên..." />
+        </div>
+        <div style="min-width: 190px;">
+            <label for="filterKhoa" class="visually-hidden">Lọc theo khoa</label>
+            <select id="filterKhoa" name="maKhoa" class="form-select">
+                <option value="">Tất cả khoa</option>
+                @foreach (var k in Model.Khoas)
+                {
+                    <option value="@k.MaKhoa" selected="@(Model.MaKhoa == k.MaKhoa)">@k.TenKhoa</option>
+                }
+            </select>
         </div>
         <div style="min-width: 200px;">
             <label for="filterNganh" class="visually-hidden">Lọc theo ngành</label>
@@ -44,7 +60,7 @@
         <button type="submit" class="uit-btn-outline">
             <i class="bi bi-search" aria-hidden="true"></i> Lọc
         </button>
-        @if (!string.IsNullOrWhiteSpace(Model.Keyword) || !string.IsNullOrWhiteSpace(Model.MaNganh) || !string.IsNullOrWhiteSpace(Model.MaDoiTuong))
+        @if (!string.IsNullOrWhiteSpace(Model.Keyword) || !string.IsNullOrWhiteSpace(Model.MaKhoa) || !string.IsNullOrWhiteSpace(Model.MaNganh) || !string.IsNullOrWhiteSpace(Model.MaDoiTuong))
         {
             <a asp-controller="SinhVien" asp-action="Index" class="uit-btn-outline">Đặt lại</a>
         }
@@ -102,12 +118,16 @@
                                 <span class="uit-pill @(sv.TiLeGiamHocPhi > 0 ? "uit-pill-green" : "uit-pill-neutral")">
                                     @sv.TenDoiTuong (-@giamPct%)
                                 </span>
+                                @if (sv.DsDoiTuong.Count > 1)
+                                {
+                                    <div style="font-size: 12px; color: var(--uit-muted);">Thuộc: @string.Join(", ", Model.DoiTuongs.Where(d => sv.DsDoiTuong.Contains(d.MaDoiTuong)).Select(d => d.TenDoiTuong))</div>
+                                }
                             </td>
                             <td class="text-end text-nowrap">
                                 <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick='openEditSvModal(@Html.Raw(JsonSerializer.Serialize(sv, jsonOpts)))'>
                                     <i class="bi bi-pencil" aria-hidden="true"></i> Sửa
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteSinhVien('@sv.MSSV', '@sv.HoTen.Replace("'", "\\'")')">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteSinhVien(@JsonSerializer.Serialize(sv.MSSV), @JsonSerializer.Serialize(sv.HoTen))">
                                     <i class="bi bi-trash" aria-hidden="true"></i> Xóa
                                 </button>
                             </td>
@@ -116,6 +136,22 @@
                 </tbody>
             </table>
         </div>
+
+        var soTrang = (Model.TongSo + SinhVienBUS.CoTrang - 1) / SinhVienBUS.CoTrang;
+        if (soTrang > 1)
+        {
+            <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Phân trang">
+                <span class="small" style="color: var(--uit-muted);">Trang @Model.Trang / @soTrang</span>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.Trang <= 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-kw="@Model.Keyword" asp-route-maNganh="@Model.MaNganh" asp-route-maDoiTuong="@Model.MaDoiTuong" asp-route-maKhoa="@Model.MaKhoa" asp-route-page="@(Model.Trang - 1)">Trước</a>
+                    </li>
+                    <li class="page-item @(Model.Trang >= soTrang ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-kw="@Model.Keyword" asp-route-maNganh="@Model.MaNganh" asp-route-maDoiTuong="@Model.MaDoiTuong" asp-route-maKhoa="@Model.MaKhoa" asp-route-page="@(Model.Trang + 1)">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 </div>
 
@@ -182,15 +218,20 @@
                             <label for="svNganh" class="form-label">Ngành học</label>
                             <select id="svNganh" name="MaNganh" class="form-select" required></select>
                         </div>
-                        <div class="col-md-4">
-                            <label for="svDoiTuong" class="form-label">Đối tượng ưu tiên</label>
-                            <select id="svDoiTuong" name="MaDoiTuong" class="form-select" required>
-                                @foreach (var dt in Model.DoiTuongs)
+                        <fieldset class="col-12">
+                            <legend class="form-label fs-6">Đối tượng ưu tiên (chọn tất cả đối tượng sinh viên thuộc về)</legend>
+                            <div class="d-flex flex-wrap gap-3">
+                                @foreach (var dt in Model.DoiTuongs.Where(d => d.TiLeGiamHocPhi > 0 || d.TheoHuyenVungSau))
                                 {
-                                    <option value="@dt.MaDoiTuong" data-rate="@dt.TiLeGiamHocPhi">@dt.TenDoiTuong (@((dt.TiLeGiamHocPhi * 100m).ToString("0"))%)</option>
+                                    <label class="form-check">
+                                        <input type="checkbox" class="form-check-input sv-dt" name="DsDoiTuong" value="@dt.MaDoiTuong"
+                                               data-vungsau="@(dt.TheoHuyenVungSau ? "1" : null)" data-uutien="@dt.DoUuTien"
+                                               data-ten="@dt.TenDoiTuong (@((dt.TiLeGiamHocPhi * 100m).ToString("0"))%)" />
+                                        <span class="form-check-label">@dt.TenDoiTuong (@((dt.TiLeGiamHocPhi * 100m).ToString("0"))%)@(dt.TheoHuyenVungSau ? " — theo huyện" : "")</span>
+                                    </label>
                                 }
-                            </select>
-                        </div>
+                            </div>
+                        </fieldset>
 
                         <div class="col-12">
                             <label for="svDiaChi" class="form-label">Địa chỉ liên hệ</label>
@@ -226,7 +267,7 @@
             const filtered = ALL_HUYENS.filter(h => h.maTinh === maTinh);
             sel.innerHTML = filtered.map(h => {
                 const tag = h.vungSauVungXa ? " (Vùng sâu/xa)" : "";
-                return `<option value="${h.maHuyen}" data-vsvx="${h.vungSauVungXa}">${h.tenHuyen}${tag}</option>`;
+                return `<option value="${escapeHtml(h.maHuyen)}" data-vsvx="${h.vungSauVungXa}">${escapeHtml(h.tenHuyen)}${tag}</option>`;
             }).join("");
             if (selectedMaHuyen) sel.value = selectedMaHuyen;
             updatePriorityNote();
@@ -235,25 +276,22 @@
         function populateNganh(maKhoa, selectedMaNganh) {
             const sel = document.getElementById("svNganh");
             const filtered = ALL_NGANHS.filter(n => n.maKhoa === maKhoa);
-            sel.innerHTML = filtered.map(n => `<option value="${n.maNganh}">${n.tenNganh}</option>`).join("");
+            sel.innerHTML = filtered.map(n => `<option value="${escapeHtml(n.maNganh)}">${escapeHtml(n.tenNganh)}</option>`).join("");
             if (selectedMaNganh) sel.value = selectedMaNganh;
         }
 
+        // The remote-district object follows the district; the server applies the highest priority one.
         function updatePriorityNote() {
             const hSel = document.getElementById("svHuyen");
-            const dtSel = document.getElementById("svDoiTuong");
-            const note = document.getElementById("svPriorityNote");
             const optH = hSel.options[hSel.selectedIndex];
-            const optDt = dtSel.options[dtSel.selectedIndex];
-            const isVsvx = optH && optH.getAttribute("data-vsvx") === "true";
-            const rate = optDt ? parseFloat(optDt.getAttribute("data-rate") || "0") : 0;
-
-            if (isVsvx && rate < 0.30) {
-                note.textContent = "Huyện quê quán thuộc diện Vùng sâu/vùng xa — khi lưu, hệ thống sẽ tự động áp dụng mức miễn giảm 30%.";
-                note.classList.remove("d-none");
-            } else {
-                note.classList.add("d-none");
-            }
+            const isVsvx = !!optH && optH.getAttribute("data-vsvx") === "true";
+            const boxes = [...document.querySelectorAll(".sv-dt")];
+            // In a remote district the object is ticked and locked; elsewhere it shows what was declared.
+            boxes.filter(b => b.dataset.vungsau).forEach(b => { b.checked = isVsvx; b.disabled = true; });
+            const top = boxes.filter(b => b.checked).sort((a, b) => a.dataset.uutien - b.dataset.uutien)[0];
+            const note = document.getElementById("svPriorityNote");
+            note.textContent = top ? `Đối tượng được áp dụng khi lưu: ${top.dataset.ten}.` : "";
+            note.classList.toggle("d-none", !top);
         }
 
         function updateAgeHint() {
@@ -282,7 +320,7 @@
         document.getElementById("svTinh").addEventListener("change", e => populateHuyen(e.target.value));
         document.getElementById("svKhoa").addEventListener("change", e => populateNganh(e.target.value));
         document.getElementById("svHuyen").addEventListener("change", updatePriorityNote);
-        document.getElementById("svDoiTuong").addEventListener("change", updatePriorityNote);
+        document.querySelectorAll(".sv-dt").forEach(b => b.addEventListener("change", () => { b.dataset.khai = b.checked ? "1" : ""; updatePriorityNote(); }));
         document.getElementById("svNgaySinh").addEventListener("input", updateAgeHint);
 
         function openCreateSvModal() {
@@ -297,7 +335,7 @@
             document.getElementById("svGioiTinh").value = "Nam";
             document.getElementById("svNgaySinh").value = "2006-05-15";
             document.getElementById("svDiaChi").value = "";
-            document.getElementById("svDoiTuong").value = "KUT";
+            document.querySelectorAll(".sv-dt").forEach(b => { b.checked = false; b.dataset.khai = ""; });
             populateHuyen(document.getElementById("svTinh").value);
             populateNganh(document.getElementById("svKhoa").value);
             updateAgeHint();
@@ -320,7 +358,7 @@
             populateHuyen(document.getElementById("svTinh").value, sv.maHuyen);
             if (sv.maKhoa) document.getElementById("svKhoa").value = sv.maKhoa;
             populateNganh(document.getElementById("svKhoa").value, sv.maNganh);
-            document.getElementById("svDoiTuong").value = sv.maDoiTuong;
+            document.querySelectorAll(".sv-dt").forEach(b => { b.checked = sv.dsKhaiBao.includes(b.value); b.dataset.khai = b.checked ? "1" : ""; });
             updatePriorityNote();
             updateAgeHint();
             svModal.show();

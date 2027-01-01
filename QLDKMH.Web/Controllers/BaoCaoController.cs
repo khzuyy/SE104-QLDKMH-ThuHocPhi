@@ -9,7 +9,7 @@ namespace QLDKMH.Web.Controllers;
 public class BaoCaoController : Controller
 {
     [RequireScreen("vBaoCaoChuaDongHP")]
-    public IActionResult Index(string? maHK = null)
+    public IActionResult Index(string? maHK = null, string? maKhoa = null)
     {
         ViewData["Title"] = "Báo cáo công nợ";
         ViewData["ActiveScreen"] = "vBaoCaoChuaDongHP";
@@ -26,7 +26,9 @@ public class BaoCaoController : Controller
             SelectedMaHocKy = selectedHk,
             HocKy = string.IsNullOrWhiteSpace(selectedHk) ? null : MonHocMoBUS.Instance.GetHocKyById(selectedHk),
             HocKys = hocKys,
-            DanhSachNo = BaoCaoBUS.Instance.GetDanhSachSinhVienNo(selectedHk),
+            DanhSachNo = BaoCaoBUS.Instance.GetDanhSachSinhVienNo(selectedHk, maKhoa),
+            MaKhoa = maKhoa ?? string.Empty,
+            Khoas = SinhVienBUS.Instance.GetAllKhoa(),
             LichSuBaoCao = BaoCaoBUS.Instance.GetLichSuBaoCao(selectedHk)
         };
 
@@ -60,9 +62,15 @@ public class BaoCaoController : Controller
 
     [HttpGet]
     [RequireScreen("vBaoCaoChuaDongHP")]
-    public IActionResult XuatExcel(string maHK)
+    public IActionResult XuatExcel(string maHK, string? maKhoa = null)
+        => File(BaoCaoBUS.Instance.XuatExcelBaoCao(maHK, maKhoa),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"BaoCaoCongNo_{maHK}_{DateTime.Now:yyyyMMdd}.xlsx");
+
+    [HttpGet]
+    [RequireScreen("vBaoCaoChuaDongHP")]
+    public IActionResult XuatCsv(string maHK, string? maKhoa = null)
     {
-        var bytes = BaoCaoBUS.Instance.XuatCsvBaoCao(maHK);
+        var bytes = BaoCaoBUS.Instance.XuatCsvBaoCao(maHK, maKhoa);
         var fileName = $"BaoCaoCongNo_{maHK}_{DateTime.Now:yyyyMMdd}.csv";
         return File(bytes, "text/csv; charset=utf-8", fileName);
     }
