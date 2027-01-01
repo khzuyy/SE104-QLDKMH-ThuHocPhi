@@ -24,20 +24,44 @@ public class AcademicBusTests
     }
 
     [Fact]
-    public void TC08_SinhVienBUS_ChuanHoaDoiTuongUuTien_SelectsHighestDiscountRate()
+    public void TC08_SinhVienBUS_AppliesHighestPriorityObjectAndFollowsDistrict()
     {
-        // BDG = Huyện Bù Đăng (VungSauVungXa = 1 -> 30%), TDC = Thủ Đức (0%)
-        var upgKut = SinhVienBUS.Instance.ChuanHoaDoiTuongUuTien("BDG", "KUT", out var autoAppliedKut);
-        Assert.True(autoAppliedKut);
-        Assert.Equal("VSVX", upgKut);
+        TestDbFixture.CleanupTestData();
+        try
+        {
+            var sv = new SinhVienDTO
+            {
+                MSSV = "TSV99008", HoTen = "Sinh viên đa đối tượng", NgaySinh = DateTime.Today.AddYears(-20),
+                GioiTinh = "Nam", MaHuyen = "BDG", MaNganh = "KTPM"
+            };
+            Assert.True(SinhVienBUS.Instance.ThemSinhVien(sv, out var msg), msg);
+            var loaded = SinhVienBUS.Instance.GetByMSSV("TSV99008")!;
+            Assert.Equal("VSVX", loaded.MaDoiTuong);
+            Assert.Equal(new[] { "VSVX" }, loaded.DsDoiTuong);
 
-        var keepTb = SinhVienBUS.Instance.ChuanHoaDoiTuongUuTien("BDG", "TB", out var autoAppliedTb);
-        Assert.False(autoAppliedTb);
-        Assert.Equal("TB", keepTb);
+            sv.DsDoiTuong = new List<string> { "TB", "LS" };
+            Assert.True(SinhVienBUS.Instance.CapNhatSinhVien(sv, out msg), msg);
+            loaded = SinhVienBUS.Instance.GetByMSSV("TSV99008")!;
+            Assert.Equal("LS", loaded.MaDoiTuong);
+            Assert.Equal(3, loaded.DsDoiTuong.Count);
 
-        var keepKutUrban = SinhVienBUS.Instance.ChuanHoaDoiTuongUuTien("TDC", "KUT", out var autoAppliedUrban);
-        Assert.False(autoAppliedUrban);
-        Assert.Equal("KUT", keepKutUrban);
+            sv.MaHuyen = "TDC";
+            sv.DsDoiTuong = new List<string>();
+            sv.MaDoiTuong = string.Empty;
+            Assert.True(SinhVienBUS.Instance.CapNhatSinhVien(sv, out msg), msg);
+            loaded = SinhVienBUS.Instance.GetByMSSV("TSV99008")!;
+            Assert.Equal("KUT", loaded.MaDoiTuong);
+            Assert.Equal(new[] { "KUT" }, loaded.DsDoiTuong);
+
+            // A district-based object cannot be declared by hand outside a remote district
+            sv.DsDoiTuong = new List<string> { "VSVX" };
+            Assert.True(SinhVienBUS.Instance.CapNhatSinhVien(sv, out msg), msg);
+            Assert.Equal("KUT", SinhVienBUS.Instance.GetByMSSV("TSV99008")!.MaDoiTuong);
+        }
+        finally
+        {
+            TestDbFixture.CleanupTestData();
+        }
     }
 
     [Fact]
@@ -132,7 +156,23 @@ public class AcademicBusTests
                 SoTiet = 30
             }, out var mhMsg), mhMsg);
 
-            // Opening course not yet in CTH or capacity outside [15..80] -> rejected
+            // Course in no curriculum -> cannot be opened (QD3)
+            Assert.False(MonHocMoBUS.Instance.MoLopHocPhan(new DSMonHocMoDTO
+            {
+                MaHocKy = "HK1_2627",
+                MaMonHoc = "TMH9902",
+                SoLuongToiDa = 60
+            }, out _));
+
+            Assert.True(ChuongTrinhHocBUS.Instance.ThemMonVaoCTH(new ChuongTrinhHocDTO
+            {
+                MaNganh = "KTPM",
+                MaMonHoc = "TMH9902",
+                HocKyCT = 5,
+                GhiChu = "Tự chọn"
+            }, out var cthMsg), cthMsg);
+
+            // Course now in CTH: capacity outside [15..80] -> rejected
             Assert.False(MonHocMoBUS.Instance.MoLopHocPhan(new DSMonHocMoDTO
             {
                 MaHocKy = "HK1_2627",
@@ -154,14 +194,6 @@ public class AcademicBusTests
                 MaMonHoc = "IT003",
                 SoLuongToiDa = 60
             }, out _));
-
-            Assert.True(ChuongTrinhHocBUS.Instance.ThemMonVaoCTH(new ChuongTrinhHocDTO
-            {
-                MaNganh = "KTPM",
-                MaMonHoc = "TMH9902",
-                HocKyCT = 5,
-                GhiChu = "Tự chọn"
-            }, out var cthMsg), cthMsg);
 
             Assert.True(MonHocMoBUS.Instance.MoLopHocPhan(new DSMonHocMoDTO
             {

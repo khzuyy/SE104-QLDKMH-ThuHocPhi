@@ -64,6 +64,23 @@ public sealed class DataProvider
         return cmd.ExecuteScalar();
     }
 
+    // Highest numeric suffix of the codes starting with prefix, plus one. Call inside ExecuteTransaction.
+    public static int NextNumber(SqlConnection conn, SqlTransaction trans, string table, string column, string prefix)
+    {
+        using var cmd = new SqlCommand($"SELECT {column} FROM {table} WHERE {column} LIKE @Prefix + '%'", conn, trans);
+        cmd.Parameters.Add(new SqlParameter("@Prefix", SqlDbType.VarChar, 15) { Value = prefix });
+        using var rdr = cmd.ExecuteReader();
+
+        var maxNum = 0;
+        while (rdr.Read())
+        {
+            var code = rdr.GetString(0);
+            if (code.Length > prefix.Length && int.TryParse(code[prefix.Length..], out var n) && n > maxNum)
+                maxNum = n;
+        }
+        return maxNum + 1;
+    }
+
     public bool ExecuteTransaction(Func<SqlConnection, SqlTransaction, bool> work)
     {
         using var conn = CreateConnection();
@@ -71,6 +88,12 @@ public sealed class DataProvider
         using var trans = conn.BeginTransaction();
         try
         {
+            // ponytail: one application lock serialises all multi-table writes, so MAX+1 codes and seat
+            // counters cannot race. Lock per semester or use SEQUENCEs if write throughput ever matters.
+            using (var lockCmd = new SqlCommand(
+                "EXEC sp_getapplock @Resource = 'QLDKMH_GHI', @LockMode = 'Exclusive'", conn, trans))
+                lockCmd.ExecuteNonQuery();
+
             var ok = work(conn, trans);
             if (ok)
                 trans.Commit();

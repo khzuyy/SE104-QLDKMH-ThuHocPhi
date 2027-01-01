@@ -10,9 +10,14 @@
         <h1 class="uit-page-title">Danh mục môn học</h1>
         <p class="uit-page-subtitle">Quản lý môn học lý thuyết, thực hành và điều kiện môn tiên quyết (@Model.DanhSach.Count môn)</p>
     </div>
-    <button type="button" class="uit-btn-primary" onclick="openCreateMhModal()">
-        <i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm môn học
-    </button>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="uit-btn-outline" asp-controller="MonHoc" asp-action="XuatExcel" asp-route-kw="@Model.Keyword" asp-route-maLoaiMon="@Model.MaLoaiMon">
+            <i class="bi bi-download" aria-hidden="true"></i> Xuất Excel
+        </a>
+        <button type="button" class="uit-btn-primary" onclick="openCreateMhModal()">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm môn học
+        </button>
+    </div>
 </div>
 
 <div class="uit-card">
@@ -88,7 +93,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick='openEditMhModal(@Html.Raw(JsonSerializer.Serialize(mh, jsonOpts)))'>
                                     <i class="bi bi-pencil" aria-hidden="true"></i> Sửa
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteMonHoc('@mh.MaMonHoc', '@mh.TenMonHoc.Replace("'", "\\'")')">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteMonHoc(@JsonSerializer.Serialize(mh.MaMonHoc), @JsonSerializer.Serialize(mh.TenMonHoc))">
                                     <i class="bi bi-trash" aria-hidden="true"></i> Xóa
                                 </button>
                             </td>

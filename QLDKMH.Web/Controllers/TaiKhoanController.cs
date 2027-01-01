@@ -165,6 +165,7 @@ public class TaiKhoanController : ModuleBaseController
                 new("vDanhSachMonHoc", "Quản lý danh mục môn học", "Học vụ & Đào tạo"),
                 new("vChuongTrinhHoc", "Quản lý chương trình học", "Học vụ & Đào tạo"),
                 new("vMonHocMo", "Quản lý môn học mở", "Học vụ & Đào tạo"),
+                new("vDanhMuc", "Quản lý danh mục", "Học vụ & Đào tạo"),
                 new("vPhieuDKHP", "Đăng ký học phần", "Đăng ký & Học phí"),
                 new("vPhieuThuHocPhi", "Thu học phí", "Đăng ký & Học phí"),
                 new("vTraCuu", "Tra cứu đa tiêu chí", "Tra cứu & Quản trị"),

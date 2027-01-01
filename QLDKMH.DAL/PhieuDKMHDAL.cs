@@ -53,19 +53,21 @@ public class PhieuDKMHDAL
         return list;
     }
 
-    public HashSet<string> GetPreviousRegisteredMonHocIds(string mssv, string excludeMaHocKy)
+    public HashSet<string> GetPreviousRegisteredMonHocIds(string mssv, string maHocKy)
     {
         const string sql = @"
             SELECT DISTINCT mm.MaMonHoc
             FROM dbo.CTPHIEUDKMH ct
             INNER JOIN dbo.PHIEUDKMH p ON ct.SoPhieuDK = p.SoPhieuDK
             INNER JOIN dbo.DSMONHOCMO mm ON ct.MaMonMo = mm.MaMonMo
-            WHERE p.MSSV = @MSSV AND p.MaHocKy <> @ExcludeHK";
+            INNER JOIN dbo.HOCKY hk ON p.MaHocKy = hk.MaHocKy
+            WHERE p.MSSV = @MSSV
+              AND hk.NgayBatDau < (SELECT NgayBatDau FROM dbo.HOCKY WHERE MaHocKy = @MaHocKy)";
 
         var dt = _db.ExecuteQuery(sql, new[]
         {
             new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = mssv },
-            new SqlParameter("@ExcludeHK", SqlDbType.VarChar, 10) { Value = excludeMaHocKy }
+            new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = maHocKy }
         });
 
         var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -77,23 +79,9 @@ public class PhieuDKMHDAL
         return set;
     }
 
-    public string GenerateNextSoPhieuDK(string namHoc)
-    {
-        var yy = ExtractYearSuffix(namHoc);
-        var prefix = $"DK{yy}_";
-        var dt = _db.ExecuteQuery(
-            "SELECT SoPhieuDK FROM dbo.PHIEUDKMH WHERE SoPhieuDK LIKE @Prefix + '%'",
-            new[] { new SqlParameter("@Prefix", SqlDbType.VarChar, 15) { Value = prefix } });
-
-        var maxNum = 0;
-        foreach (DataRow row in dt.Rows)
-        {
-            var code = Convert.ToString(row["SoPhieuDK"]) ?? string.Empty;
-            if (code.Length > prefix.Length && int.TryParse(code[prefix.Length..], out var n) && n > maxNum)
-                maxNum = n;
-        }
-        return $"{prefix}{(maxNum + 1):0000}";
-    }
+    // Cancelled numbers stay taken: a code is never issued twice.
+    private const string CacSoPhieuDaCap =
+        "(SELECT SoPhieuDK FROM dbo.PHIEUDKMH UNION ALL SELECT SoPhieuDK FROM dbo.PHIEUDKMH_DAHUY) x";
 
     private static string ExtractYearSuffix(string namHoc)
     {
@@ -113,8 +101,23 @@ public class PhieuDKMHDAL
 
         var ok = _db.ExecuteTransaction((conn, trans) =>
         {
+            using (var findCmd = new SqlCommand(
+                "SELECT SoPhieuDK FROM dbo.PHIEUDKMH WHERE MSSV = @MSSV AND MaHocKy = @MaHocKy", conn, trans))
+            {
+                findCmd.Parameters.Add(new SqlParameter("@MSSV", SqlDbType.VarChar, 10) { Value = phieu.MSSV });
+                findCmd.Parameters.Add(new SqlParameter("@MaHocKy", SqlDbType.VarChar, 10) { Value = phieu.MaHocKy });
+                if (((string?)findCmd.ExecuteScalar() != null) != isUpdate)
+                {
+                    txError = "Phiếu đăng ký vừa được thay đổi ở phiên làm việc khác. Vui lòng tải lại trang.";
+                    return false;
+                }
+            }
+
             if (!isUpdate)
             {
+                var prefix = $"DK{ExtractYearSuffix(phieu.NamHoc ?? string.Empty)}_";
+                phieu.SoPhieuDK = $"{prefix}{DataProvider.NextNumber(conn, trans, CacSoPhieuDaCap, "SoPhieuDK", prefix):0000}";
+
                 foreach (var item in chiTietMoi)
                 {
                     using var incCmd = new SqlCommand(@"
@@ -219,6 +222,27 @@ public class PhieuDKMHDAL
 
         error = txError;
         return ok;
+    }
+
+    // Releases the seats and deletes the slip; refused once any money has been collected.
+    public bool CancelRegistrationTransaction(string soPhieuDK)
+    {
+        return _db.ExecuteTransaction((conn, trans) =>
+        {
+            using var cmd = new SqlCommand(@"
+                IF NOT EXISTS (SELECT 1 FROM dbo.PHIEUDKMH WITH (UPDLOCK, HOLDLOCK) WHERE SoPhieuDK = @SoPhieuDK AND SoTienDaDong = 0)
+                    RETURN;
+                UPDATE mm SET SoLuongDaDangKy = SoLuongDaDangKy - 1
+                FROM dbo.DSMONHOCMO mm
+                INNER JOIN dbo.CTPHIEUDKMH ct ON ct.MaMonMo = mm.MaMonMo
+                WHERE ct.SoPhieuDK = @SoPhieuDK AND mm.SoLuongDaDangKy > 0;
+                DELETE FROM dbo.CTPHIEUDKMH WHERE SoPhieuDK = @SoPhieuDK;
+                DELETE FROM dbo.PHIEUDKMH WHERE SoPhieuDK = @SoPhieuDK;
+                INSERT INTO dbo.PHIEUDKMH_DAHUY (SoPhieuDK) VALUES (@SoPhieuDK);", conn, trans);
+            cmd.Parameters.Add(new SqlParameter("@SoPhieuDK", SqlDbType.VarChar, 15) { Value = soPhieuDK });
+            // Rows affected is -1 when the guard returned early.
+            return cmd.ExecuteNonQuery() > 0;
+        });
     }
 
     private static void InsertDetailRow(SqlConnection conn, SqlTransaction trans, string soPhieuDK, CTPhieuDKMHDTO item)
