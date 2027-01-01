@@ -109,7 +109,7 @@ public class AuthAndAdminBusTests
         Assert.False(ThamSoBUS.Instance.LuuTatCa(badTc, lm, dt, hk, out _));
 
         // Negative tuition fee
-        var badPrice = new Dictionary<string, decimal> { ["LT"] = -1000m };
-        Assert.False(ThamSoBUS.Instance.LuuTatCa(ts, lm, dt, hk, out _, donGiaValues: badPrice));
+        var badPrice = new Dictionary<string, string>(ts) { ["DonGiaTinChiLT"] = "-1000" };
+        Assert.False(ThamSoBUS.Instance.LuuTatCa(badPrice, lm, dt, hk, out _));
     }
 }

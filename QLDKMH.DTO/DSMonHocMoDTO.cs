@@ -17,7 +17,6 @@ public class DSMonHocMoDTO
     public string? TenMonHoc { get; set; }
     public string? MaLoaiMon { get; set; }
     public string? TenLoaiMon { get; set; }
-    public decimal DonGiaTinChi { get; set; }
     public int SoTiet { get; set; }
     public int SoTinChi { get; set; }
     public string? MaMonTienQuyet { get; set; }
@@ -39,7 +38,6 @@ public class DSMonHocMoDTO
         TenMonHoc = DtoRowHelper.GetNullableString(row, "TenMonHoc");
         MaLoaiMon = DtoRowHelper.GetNullableString(row, "MaLoaiMon");
         TenLoaiMon = DtoRowHelper.GetNullableString(row, "TenLoaiMon");
-        DonGiaTinChi = DtoRowHelper.GetDecimal(row, "DonGiaTinChi");
         SoTiet = DtoRowHelper.GetInt(row, "SoTiet");
         SoTinChi = DtoRowHelper.GetInt(row, "SoTinChi");
         MaMonTienQuyet = DtoRowHelper.GetNullableString(row, "MaMonTienQuyet");

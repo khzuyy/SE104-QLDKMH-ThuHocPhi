@@ -53,7 +53,7 @@ public class PhieuThuHPDAL
     public List<PhieuThuHPDTO> GetLichSuByPhieuDK(string soPhieuDK)
     {
         const string sql = @"
-            SELECT pt.SoPhieuThu, pt.SoPhieuDK, pt.NgayThu, pt.SoTienThu, pt.NguoiThu, pt.HinhThucThanhToan, pt.NguoiDuyetDacCach, pt.LyDoDacCach,
+            SELECT pt.SoPhieuThu, pt.SoPhieuDK, pt.NgayThu, pt.SoTienThu, pt.NguoiThu, pt.HinhThucThanhToan,
                    p.MSSV, sv.HoTen, p.MaHocKy, hk.TenHocKy
             FROM dbo.PHIEUTHUHP pt
             INNER JOIN dbo.PHIEUDKMH p ON pt.SoPhieuDK = p.SoPhieuDK
@@ -69,20 +69,34 @@ public class PhieuThuHPDAL
         return list;
     }
 
-    public bool InsertTransaction(PhieuThuHPDTO pt, string namHoc, out string error)
+    public string GenerateNextSoPhieuThu(string namHoc)
     {
-        string txError = string.Empty;
-
         var parts = (namHoc ?? string.Empty).Split('-', StringSplitOptions.RemoveEmptyEntries);
         var yy = (parts.Length == 2 && parts[0].Trim().Length == 4 && parts[1].Trim().Length == 4)
             ? parts[0].Trim().Substring(2, 2) + parts[1].Trim().Substring(2, 2)
             : DateTime.Now.ToString("yy") + DateTime.Now.AddYears(1).ToString("yy");
+
         var prefix = $"PT{yy}_";
+        var dt = _db.ExecuteQuery(
+            "SELECT SoPhieuThu FROM dbo.PHIEUTHUHP WHERE SoPhieuThu LIKE @Prefix + '%'",
+            new[] { new SqlParameter("@Prefix", SqlDbType.VarChar, 15) { Value = prefix } });
+
+        var maxNum = 0;
+        foreach (DataRow row in dt.Rows)
+        {
+            var code = Convert.ToString(row["SoPhieuThu"]) ?? string.Empty;
+            if (code.Length > prefix.Length && int.TryParse(code[prefix.Length..], out var n) && n > maxNum)
+                maxNum = n;
+        }
+        return $"{prefix}{(maxNum + 1):0000}";
+    }
+
+    public bool InsertTransaction(PhieuThuHPDTO pt, out string error)
+    {
+        string txError = string.Empty;
 
         var ok = _db.ExecuteTransaction((conn, trans) =>
         {
-            pt.SoPhieuThu = $"{prefix}{DataProvider.NextNumber(conn, trans, "dbo.PHIEUTHUHP", "SoPhieuThu", prefix):0000}";
-
             using (var updCmd = new SqlCommand(@"
                 UPDATE dbo.PHIEUDKMH
                 SET SoTienDaDong = SoTienDaDong + @SoTienThu,
@@ -101,16 +115,14 @@ public class PhieuThuHPDAL
             }
 
             using (var insCmd = new SqlCommand(@"
-                INSERT INTO dbo.PHIEUTHUHP (SoPhieuThu, SoPhieuDK, NgayThu, SoTienThu, NguoiThu, HinhThucThanhToan, NguoiDuyetDacCach, LyDoDacCach)
-                VALUES (@SoPhieuThu, @SoPhieuDK, GETDATE(), @SoTienThu, @NguoiThu, @HinhThuc, @NguoiDuyet, @LyDo)", conn, trans))
+                INSERT INTO dbo.PHIEUTHUHP (SoPhieuThu, SoPhieuDK, NgayThu, SoTienThu, NguoiThu, HinhThucThanhToan)
+                VALUES (@SoPhieuThu, @SoPhieuDK, GETDATE(), @SoTienThu, @NguoiThu, @HinhThuc)", conn, trans))
             {
                 insCmd.Parameters.Add(new SqlParameter("@SoPhieuThu", SqlDbType.VarChar, 15) { Value = pt.SoPhieuThu });
                 insCmd.Parameters.Add(new SqlParameter("@SoPhieuDK", SqlDbType.VarChar, 15) { Value = pt.SoPhieuDK });
                 insCmd.Parameters.Add(new SqlParameter("@SoTienThu", SqlDbType.Decimal) { Value = pt.SoTienThu });
                 insCmd.Parameters.Add(new SqlParameter("@NguoiThu", SqlDbType.NVarChar, 50) { Value = pt.NguoiThu });
                 insCmd.Parameters.Add(new SqlParameter("@HinhThuc", SqlDbType.NVarChar, 50) { Value = pt.HinhThucThanhToan });
-                insCmd.Parameters.Add(new SqlParameter("@NguoiDuyet", SqlDbType.NVarChar, 50) { Value = (object?)pt.NguoiDuyetDacCach ?? DBNull.Value });
-                insCmd.Parameters.Add(new SqlParameter("@LyDo", SqlDbType.NVarChar, 200) { Value = (object?)pt.LyDoDacCach ?? DBNull.Value });
                 insCmd.ExecuteNonQuery();
             }
 

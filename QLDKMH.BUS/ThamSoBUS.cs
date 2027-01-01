@@ -25,9 +25,7 @@ public sealed class ThamSoBUS
         IDictionary<string, int> loaiMonValues,
         IDictionary<string, decimal> doiTuongValues,
         IDictionary<string, DateTime> hanDongValues,
-        out string message,
-        IDictionary<string, (DateTime Mo, DateTime Dong)>? dangKyValues = null,
-        IDictionary<string, decimal>? donGiaValues = null)
+        out string message)
     {
         if (!TryGetInt(thamSoValues, "TuoiToiThieu", out var tMin) ||
             !TryGetInt(thamSoValues, "TuoiToiDa", out var tMax) ||
@@ -53,9 +51,10 @@ public sealed class ThamSoBUS
             return false;
         }
 
-        if (donGiaValues?.Values.Any(g => g <= 0 || g != decimal.Truncate(g)) == true)
+        if (!TryGetDecimal(thamSoValues, "DonGiaTinChiLT", out var dgLt) || dgLt <= 0 ||
+            !TryGetDecimal(thamSoValues, "DonGiaTinChiTH", out var dgTh) || dgTh <= 0)
         {
-            message = "Đơn giá tín chỉ phải là số nguyên lớn hơn 0.";
+            message = "Đơn giá tín chỉ Lý thuyết và Thực hành phải lớn hơn 0.";
             return false;
         }
 
@@ -95,44 +94,7 @@ public sealed class ThamSoBUS
             }
         }
 
-        if (!_dal.GetAllDoiTuong().Any(d => !d.TheoHuyenVungSau &&
-                (doiTuongValues.TryGetValue(d.MaDoiTuong, out var moi) ? moi : d.TiLeGiamHocPhi) == 0))
-        {
-            message = DanhMucBUS.MatMacDinh;
-            return false;
-        }
-
-        var hocKys = _dal.GetAllHocKy();
-        foreach (var (maHk, (mo, dong)) in dangKyValues ?? new Dictionary<string, (DateTime, DateTime)>())
-        {
-            var hk = hocKys.FirstOrDefault(x => string.Equals(x.MaHocKy, maHk, StringComparison.OrdinalIgnoreCase));
-            if (hk == null || !MonHocMoBUS.KiemTraThoiGianDangKy(mo, dong, hk.NgayKetThuc, out _))
-            {
-                message = $"Thời gian đăng ký học kỳ {maHk} không hợp lệ (yêu cầu Ngày mở ≤ Ngày đóng ≤ Ngày kết thúc học kỳ).";
-                return false;
-            }
-        }
-
-        // Only changed deadlines are validated, so an old row does not block saving the other settings.
-        foreach (var (maHk, hanDong) in hanDongValues)
-        {
-            var hk = hocKys.FirstOrDefault(x => string.Equals(x.MaHocKy, maHk, StringComparison.OrdinalIgnoreCase));
-            if (hk == null)
-            {
-                message = $"Không tìm thấy học kỳ {maHk}.";
-                return false;
-            }
-            if (hk.HanDongHocPhi.Date == hanDong.Date)
-                continue;
-            var ngayMo = dangKyValues != null && dangKyValues.TryGetValue(maHk, out var dk) ? dk.Mo : hk.NgayMoDangKy;
-            if (!MonHocMoBUS.KiemTraHanDongHocPhi(hanDong, ngayMo, hk.NgayKetThuc, out var loi))
-            {
-                message = $"Học kỳ {maHk}: {loi}";
-                return false;
-            }
-        }
-
-        var ok = _dal.SaveAllTransaction(thamSoValues, loaiMonValues, doiTuongValues, hanDongValues, dangKyValues, donGiaValues);
+        var ok = _dal.SaveAllTransaction(thamSoValues, loaiMonValues, doiTuongValues, hanDongValues);
         message = ok ? "Đã cập nhật toàn bộ quy định và tham số hệ thống." : "Không thể lưu cấu hình tham số.";
         return ok;
     }
@@ -145,6 +107,8 @@ public sealed class ThamSoBUS
             ["TuoiToiDa"] = "25",
             ["SoTCToiThieu"] = "10",
             ["SoTCToiDa"] = "24",
+            ["DonGiaTinChiLT"] = "27000",
+            ["DonGiaTinChiTH"] = "37000",
             ["SiSoToiThieuMoLop"] = "15",
             ["SiSoToiDaMacDinh"] = "80",
             ["SoHocKyToiDaTrongNam"] = "3",
@@ -163,9 +127,12 @@ public sealed class ThamSoBUS
             ["VSVX"] = 0.30m,
             ["KUT"] = 0.00m
         };
-        // Semester dates are operating data, not rule defaults: leave them untouched.
-        var ok = _dal.SaveAllTransaction(ts, lm, dt, new Dictionary<string, DateTime>(), donGiaValues:
-            new Dictionary<string, decimal> { ["LT"] = 27000m, ["TH"] = 37000m });
+        var hk = new Dictionary<string, DateTime>
+        {
+            ["HK1_2627"] = new DateTime(2026, 10, 30)
+        };
+
+        var ok = _dal.SaveAllTransaction(ts, lm, dt, hk);
         message = ok ? "Đã khôi phục toàn bộ tham số về giá trị mặc định chuẩn." : "Không thể khôi phục tham số mặc định.";
         return ok;
     }

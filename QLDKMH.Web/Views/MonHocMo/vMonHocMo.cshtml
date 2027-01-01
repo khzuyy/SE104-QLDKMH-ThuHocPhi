@@ -93,10 +93,6 @@
                                 <div class="progress" style="height: 6px; background: #E2E8F0;">
                                     <div class="progress-bar" style="width: @pct%; background: @(pct >= 90 ? "var(--uit-red)" : "var(--uit-blue-text)");"></div>
                                 </div>
-                                @if (mm.SoLuongDaDangKy < Model.MinSiSo)
-                                {
-                                    <span class="uit-pill uit-pill-red mt-1">Dưới sĩ số tối thiểu (@Model.MinSiSo)</span>
-                                }
                             </td>
                             <td>
                                 <span class="uit-pill @(mm.TrangThaiMo ? "uit-pill-green" : "uit-pill-neutral")">
@@ -109,7 +105,7 @@
                                 </button>
                                 @if (mm.SoLuongDaDangKy == 0)
                                 {
-                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteLop(@JsonSerializer.Serialize(mm.MaMonMo), @JsonSerializer.Serialize(mm.TenMonHoc))">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteLop('@mm.MaMonMo', '@mm.TenMonHoc?.Replace("'", "\\'")')">
                                         <i class="bi bi-trash" aria-hidden="true"></i> Xóa
                                     </button>
                                 }
@@ -244,14 +240,6 @@
                         <div class="col-md-4">
                             <label for="hkKetThuc" class="form-label">Ngày kết thúc</label>
                             <input id="hkKetThuc" name="NgayKetThuc" type="date" class="form-control" required value="2027-06-15" />
-                        </div>
-                        <div class="col-md-6">
-                            <label for="hkMo" class="form-label">Ngày mở đăng ký</label>
-                            <input id="hkMo" name="NgayMoDangKy" type="date" class="form-control" required value="2027-01-04" />
-                        </div>
-                        <div class="col-md-6">
-                            <label for="hkDong" class="form-label">Ngày đóng đăng ký</label>
-                            <input id="hkDong" name="NgayDongDangKy" type="date" class="form-control" required value="2027-01-31" />
                         </div>
                         <div class="col-md-4">
                             <label for="hkHan" class="form-label">Hạn đóng học phí</label>

@@ -28,11 +28,6 @@ public class MonHocController : Controller
         return View("vDanhSachMonHoc", vm);
     }
 
-    [RequireScreen("vDanhSachMonHoc")]
-    public IActionResult XuatExcel(string? kw = null, string? maLoaiMon = null)
-        => File(MonHocBUS.Instance.XuatExcel(kw, maLoaiMon),
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"DanhSachMonHoc_{DateTime.Now:yyyyMMdd}.xlsx");
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     [RequireScreen("vDanhSachMonHoc")]

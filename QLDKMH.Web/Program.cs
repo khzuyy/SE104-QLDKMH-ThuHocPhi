@@ -1,7 +1,5 @@
-using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.WebEncoders;
 using QLDKMH.BUS;
@@ -12,10 +10,7 @@ var connStr = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Thiếu chuỗi kết nối DefaultConnection trong appsettings.json.");
 
 AppConfigBUS.ConfigureDatabase(connStr);
-if (builder.Environment.IsDevelopment())
-    TaiKhoanBUS.Instance.EnsureDemoPasswordsSeeded();
-else
-    TaiKhoanBUS.Instance.KhoiTaoMatKhauAdmin(builder.Configuration["AdminInitialPassword"]);
+TaiKhoanBUS.Instance.EnsureDemoPasswordsSeeded();
 
 // Xuất trực tiếp ký tự Unicode tiếng Việt UTF-8 thay vì HTML entity &#x...
 builder.Services.Configure<WebEncoderOptions>(options =>
@@ -39,16 +34,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.AccessDeniedPath = "/TaiKhoan/TuChoiTruyCap";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
-        // A locked, deleted or re-assigned account loses its session on the very next request.
-        options.Events.OnValidatePrincipal = async context =>
-        {
-            var user = context.Principal!;
-            if (!TaiKhoanBUS.Instance.PhienConHieuLuc(user.Identity?.Name, user.FindFirstValue(ClaimTypes.Role)))
-            {
-                context.RejectPrincipal();
-                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            }
-        };
     });
 
 var app = builder.Build();
@@ -57,7 +42,6 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
-    app.UseHttpsRedirection();
 }
 
 app.UseStaticFiles();

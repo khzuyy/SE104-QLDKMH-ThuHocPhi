@@ -36,7 +36,7 @@ public class PhieuDKMHController : Controller
             ? MonHocMoBUS.Instance.GetList(hk.MaHocKy, null, null, sv?.MaNganh)
             : new List<QLDKMH.DTO.DSMonHocMoDTO>();
 
-        PhieuDKMHBUS.Instance.GetQuyDinhDangKy(out var minTc, out var maxTc, out var choNgoaiCth, out var soNgayHuy);
+        PhieuDKMHBUS.Instance.GetQuyDinhDangKy(out var minTc, out var maxTc, out var dgLt, out var dgTh, out var choNgoaiCth, out var soNgayHuy);
 
         var vm = new PhieuDKMHPageViewModel
         {
@@ -46,12 +46,10 @@ public class PhieuDKMHController : Controller
             SinhVien = sv,
             HocKy = hk,
             PhieuHienTai = phieu,
-            MonDaDangKyKyTruoc = (sv != null && hk != null)
-                ? PhieuDKMHBUS.Instance.GetMonHocDaDangKyKyTruoc(sv.MSSV, hk.MaHocKy)
-                : new HashSet<string>(),
             MinTC = minTc,
             MaxTC = maxTc,
-            LoaiMons = MonHocBUS.Instance.GetAllLoaiMon(),
+            DonGiaLT = dgLt,
+            DonGiaTH = dgTh,
             ChoPhepNgoaiCTH = choNgoaiCth,
             SoNgayChoPhepHuy = soNgayHuy,
             SinhViens = allStudents,
@@ -89,18 +87,5 @@ public class PhieuDKMHController : Controller
             message = msg,
             soPhieuDK = saved?.SoPhieuDK
         });
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [RequireScreen("vPhieuDKHP")]
-    public IActionResult HuyPhieu([FromForm] string mssv, [FromForm] string maHocKy)
-    {
-        var isSv = string.Equals(User.FindFirstValue(ClaimTypes.Role), "SINHVIEN", StringComparison.OrdinalIgnoreCase);
-        if (isSv)
-            mssv = User.FindFirstValue("MSSV") ?? User.Identity?.Name ?? string.Empty;
-
-        var ok = PhieuDKMHBUS.Instance.HuyPhieuDKMH(mssv, maHocKy, isSv, out var msg);
-        return Json(new { success = ok, message = msg });
     }
 }
