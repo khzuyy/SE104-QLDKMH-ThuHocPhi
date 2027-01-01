@@ -18,9 +18,9 @@ public class TestDbFixture
     {
         AppConfigBUS.ConfigureDatabase(ConnectionString);
         TaiKhoanBUS.Instance.EnsureDemoPasswordsSeeded();
-        // The registration tests use HK1_2627: keep its registration window open.
+        // The tests need HK1_2627 running with its registration window open, whatever today is.
         DataProvider.Instance.ExecuteNonQuery(
-            "UPDATE HOCKY SET NgayMoDangKy = CAST(GETDATE() AS DATE), NgayDongDangKy = NgayKetThuc WHERE MaHocKy = 'HK1_2627'");
+            "UPDATE HOCKY SET NgayMoDangKy = CAST(GETDATE() AS DATE), NgayDongDangKy = DATEADD(DAY, 1, CAST(GETDATE() AS DATE)), NgayKetThuc = CASE WHEN NgayKetThuc > GETDATE() THEN NgayKetThuc ELSE DATEADD(DAY, 1, CAST(GETDATE() AS DATE)) END WHERE MaHocKy = 'HK1_2627'");
     }
 
     public static void CleanupTestData()

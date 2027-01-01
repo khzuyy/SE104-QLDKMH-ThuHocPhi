@@ -372,41 +372,29 @@
         <mxCell id="M" parent="1" style="shape=umlEntity;verticalLabelPosition=bottom;verticalAlign=top;fontSize=13;fontStyle=1;html=1;" value=":MONHOC" vertex="1">
           <mxGeometry height="60" width="60" x="720" y="570" as="geometry" />
         </mxCell>
-        <mxCell id="a1" edge="1" parent="1" style="endArrow=block;endSize=8;html=1;">
+        <mxCell id="a1" edge="1" parent="1" style="endArrow=none;startArrow=none;html=1;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="125" y="318" as="sourcePoint" />
-            <mxPoint x="382" y="318" as="targetPoint" />
+            <mxPoint x="112" y="335" as="sourcePoint" />
+            <mxPoint x="388" y="335" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a2" edge="1" parent="1" style="endArrow=open;dashed=1;endSize=8;html=1;">
+        <mxCell id="la1" parent="1" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="→ 1: Nhập thông tin môn học,&lt;br&gt;nhấn &#39;Lưu môn học&#39;" vertex="1">
+          <mxGeometry height="36" width="276" x="112" y="294" as="geometry" />
+        </mxCell>
+        <mxCell id="la2" parent="1" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="← 16: Hiển thị thông báo,&lt;br&gt;tải lại danh sách" vertex="1">
+          <mxGeometry height="36" width="276" x="112" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" edge="1" parent="1" style="endArrow=none;startArrow=none;html=1;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="382" y="350" as="sourcePoint" />
-            <mxPoint x="125" y="350" as="targetPoint" />
+            <mxPoint x="462" y="335" as="sourcePoint" />
+            <mxPoint x="718" y="335" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="la1" parent="1" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="1: Nhập thông tin môn học,&lt;br&gt;nhấn &#39;Lưu môn học&#39;" vertex="1">
-          <mxGeometry height="36" width="257" x="125" y="278" as="geometry" />
+        <mxCell id="lb1" parent="1" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="→ 2: themMonHoc(mh)" vertex="1">
+          <mxGeometry height="20" width="248" x="466" y="312" as="geometry" />
         </mxCell>
-        <mxCell id="la2" parent="1" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="16: Hiển thị thông báo,&lt;br&gt;tải lại danh sách" vertex="1">
-          <mxGeometry height="36" width="257" x="125" y="354" as="geometry" />
-        </mxCell>
-        <mxCell id="b1" edge="1" parent="1" style="endArrow=block;endSize=8;html=1;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="466" y="318" as="sourcePoint" />
-            <mxPoint x="714" y="318" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="b2" edge="1" parent="1" style="endArrow=open;dashed=1;endSize=8;html=1;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="714" y="350" as="sourcePoint" />
-            <mxPoint x="466" y="350" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="lb1" parent="1" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="2: themMonHoc(mh)" vertex="1">
-          <mxGeometry height="20" width="248" x="466" y="294" as="geometry" />
-        </mxCell>
-        <mxCell id="lb2" parent="1" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="15: thông báo thành công" vertex="1">
-          <mxGeometry height="20" width="248" x="466" y="354" as="geometry" />
+        <mxCell id="lb2" parent="1" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="← 15: thông báo thành công" vertex="1">
+          <mxGeometry height="20" width="248" x="466" y="338" as="geometry" />
         </mxCell>
         <mxCell id="s" edge="1" parent="1" source="C" style="endArrow=block;endSize=8;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.3;entryX=1;entryY=0.75;html=1;" target="C">
           <mxGeometry relative="1" as="geometry">
@@ -419,41 +407,29 @@
         <mxCell id="ls" parent="1" style="text;fontSize=12;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" value="3: kiemTraDuLieu(mh)&lt;br&gt;6: tinhSoTinChi(soTiet, maLoaiMon)" vertex="1">
           <mxGeometry height="36" width="220" x="846" y="319" as="geometry" />
         </mxCell>
-        <mxCell id="c1" edge="1" parent="1" style="endArrow=block;endSize=8;html=1;">
+        <mxCell id="c1" edge="1" parent="1" style="endArrow=none;startArrow=none;html=1;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="735" y="296" as="sourcePoint" />
-            <mxPoint x="735" y="136" as="targetPoint" />
+            <mxPoint x="750" y="300" as="sourcePoint" />
+            <mxPoint x="750" y="132" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c2" edge="1" parent="1" style="endArrow=open;dashed=1;endSize=8;html=1;">
+        <mxCell id="lc1" parent="1" style="text;fontSize=12;align=right;verticalAlign=middle;whiteSpace=wrap;html=1;" value="↑ 4: docDinhMuc(maLoaiMon)" vertex="1">
+          <mxGeometry height="20" width="228" x="514" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="lc2" parent="1" style="text;fontSize=12;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" value="↓ 5: soTietTrenMotTC" vertex="1">
+          <mxGeometry height="20" width="200" x="758" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" edge="1" parent="1" style="endArrow=none;startArrow=none;html=1;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="765" y="136" as="sourcePoint" />
-            <mxPoint x="765" y="296" as="targetPoint" />
+            <mxPoint x="750" y="370" as="sourcePoint" />
+            <mxPoint x="750" y="568" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="lc1" parent="1" style="text;fontSize=12;align=right;verticalAlign=middle;whiteSpace=wrap;html=1;" value="4: docDinhMuc(maLoaiMon)" vertex="1">
-          <mxGeometry height="20" width="228" x="500" y="205" as="geometry" />
+        <mxCell id="ld1" parent="1" style="text;fontSize=12;align=right;verticalAlign=middle;whiteSpace=wrap;html=1;" value="↓ 7: kiemTraTonTai(maTienQuyet)&lt;br&gt;↓ 9: *[còn môn tiên quyết] docTheoMa(ma)&lt;br&gt;↓ 11: kiemTraTonTai(maMonHoc)&lt;br&gt;↓ 13: them(mh)" vertex="1">
+          <mxGeometry height="76" width="370" x="372" y="438" as="geometry" />
         </mxCell>
-        <mxCell id="lc2" parent="1" style="text;fontSize=12;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" value="5: soTietTrenMotTC" vertex="1">
-          <mxGeometry height="20" width="200" x="774" y="205" as="geometry" />
-        </mxCell>
-        <mxCell id="d1" edge="1" parent="1" style="endArrow=block;endSize=8;html=1;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="735" y="400" as="sourcePoint" />
-            <mxPoint x="735" y="562" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="d2" edge="1" parent="1" style="endArrow=open;dashed=1;endSize=8;html=1;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="765" y="562" as="sourcePoint" />
-            <mxPoint x="765" y="376" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="ld1" parent="1" style="text;fontSize=12;align=right;verticalAlign=middle;whiteSpace=wrap;html=1;" value="7: kiemTraTonTai(maTienQuyet)&lt;br&gt;9: *[còn môn tiên quyết] docTheoMa(ma)&lt;br&gt;11: kiemTraTonTai(maMonHoc)&lt;br&gt;13: them(mh)" vertex="1">
-          <mxGeometry height="76" width="348" x="380" y="440" as="geometry" />
-        </mxCell>
-        <mxCell id="ld2" parent="1" style="text;fontSize=12;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" value="8: true&lt;br&gt;10: maMonTienQuyet của môn vừa đọc&lt;br&gt;12: false&lt;br&gt;14: thành công" vertex="1">
-          <mxGeometry height="76" width="260" x="774" y="440" as="geometry" />
+        <mxCell id="ld2" parent="1" style="text;fontSize=12;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" value="↑ 8: true&lt;br&gt;↑ 10: maMonTienQuyet của môn vừa đọc&lt;br&gt;↑ 12: false&lt;br&gt;↑ 14: thành công" vertex="1">
+          <mxGeometry height="76" width="280" x="758" y="438" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -1052,41 +1028,29 @@
         <mxCell id="M" value=":CHUONGTRINHHOC" style="shape=umlEntity;verticalLabelPosition=bottom;verticalAlign=top;fontSize=13;fontStyle=1;html=1;" vertex="1" parent="1">
           <mxGeometry x="720" y="570" width="60" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="a1" style="endArrow=block;endSize=8;html=1;" edge="1" parent="1">
+        <mxCell id="a1" style="endArrow=none;startArrow=none;html=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="125" y="318" as="sourcePoint" />
-            <mxPoint x="382" y="318" as="targetPoint" />
+            <mxPoint x="112" y="335" as="sourcePoint" />
+            <mxPoint x="388" y="335" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="a2" style="endArrow=open;dashed=1;endSize=8;html=1;" edge="1" parent="1">
+        <mxCell id="la1" value="→ 1: Chọn môn, ghi chú (Bắt buộc/Tự chọn);&lt;br&gt;nhấn &#39;Thêm vào khung&#39;" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="112" y="294" width="276" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="la2" value="← 11: Hiển thị thông báo,&lt;br&gt;tải lại khung chương trình" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="112" y="340" width="276" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" style="endArrow=none;startArrow=none;html=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="382" y="350" as="sourcePoint" />
-            <mxPoint x="125" y="350" as="targetPoint" />
+            <mxPoint x="462" y="335" as="sourcePoint" />
+            <mxPoint x="718" y="335" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="la1" value="1: Chọn môn, ghi chú (Bắt buộc/Tự chọn);&lt;br&gt;nhấn &#39;Thêm vào khung&#39;" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="125" y="278" width="257" height="36" as="geometry" />
+        <mxCell id="lb1" value="→ 2: themMonVaoCTH(cth)" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="466" y="312" width="248" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="la2" value="11: Hiển thị thông báo,&lt;br&gt;tải lại khung chương trình" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="125" y="354" width="257" height="36" as="geometry" />
-        </mxCell>
-        <mxCell id="b1" style="endArrow=block;endSize=8;html=1;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="466" y="318" as="sourcePoint" />
-            <mxPoint x="714" y="318" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="b2" style="endArrow=open;dashed=1;endSize=8;html=1;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="714" y="350" as="sourcePoint" />
-            <mxPoint x="466" y="350" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="lb1" value="2: themMonVaoCTH(cth)" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="466" y="294" width="248" height="20" as="geometry" />
-        </mxCell>
-        <mxCell id="lb2" value="10: thông báo thành công" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="466" y="354" width="248" height="20" as="geometry" />
+        <mxCell id="lb2" value="← 10: thông báo thành công" style="text;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="466" y="338" width="248" height="20" as="geometry" />
         </mxCell>
         <mxCell id="s" style="endArrow=block;endSize=8;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=1;exitY=0.3;entryX=1;entryY=0.75;html=1;" edge="1" parent="1" source="C" target="C">
           <mxGeometry relative="1" as="geometry">
@@ -1099,41 +1063,29 @@
         <mxCell id="ls" value="3: kiemTraDuLieu(cth)" style="text;fontSize=12;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
           <mxGeometry x="846" y="327" width="200" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="c1" style="endArrow=block;endSize=8;html=1;" edge="1" parent="1">
+        <mxCell id="c1" style="endArrow=none;startArrow=none;html=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="735" y="296" as="sourcePoint" />
-            <mxPoint x="735" y="136" as="targetPoint" />
+            <mxPoint x="750" y="300" as="sourcePoint" />
+            <mxPoint x="750" y="132" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c2" style="endArrow=open;dashed=1;endSize=8;html=1;" edge="1" parent="1">
+        <mxCell id="lc1" value="↑ 4: kiemTraTonTai(maMonHoc)" style="text;fontSize=12;align=right;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="514" y="205" width="228" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lc2" value="↓ 5: true" style="text;fontSize=12;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="758" y="205" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" style="endArrow=none;startArrow=none;html=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="765" y="136" as="sourcePoint" />
-            <mxPoint x="765" y="296" as="targetPoint" />
+            <mxPoint x="750" y="370" as="sourcePoint" />
+            <mxPoint x="750" y="568" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="lc1" value="4: kiemTraTonTai(maMonHoc)" style="text;fontSize=12;align=right;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="500" y="205" width="228" height="20" as="geometry" />
+        <mxCell id="ld1" value="↓ 6: kiemTraTrung(maNganh, maMonHoc)&lt;br&gt;↓ 8: them(cth)" style="text;fontSize=12;align=right;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="450" width="302" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="lc2" value="5: true" style="text;fontSize=12;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="774" y="205" width="200" height="20" as="geometry" />
-        </mxCell>
-        <mxCell id="d1" style="endArrow=block;endSize=8;html=1;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="735" y="400" as="sourcePoint" />
-            <mxPoint x="735" y="562" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="d2" style="endArrow=open;dashed=1;endSize=8;html=1;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="765" y="562" as="sourcePoint" />
-            <mxPoint x="765" y="376" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="ld1" value="6: kiemTraTrung(maNganh, maMonHoc)&lt;br&gt;8: them(cth)" style="text;fontSize=12;align=right;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="440" y="450" width="288" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="ld2" value="7: false&lt;br&gt;9: thành công" style="text;fontSize=12;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="774" y="450" width="200" height="40" as="geometry" />
+        <mxCell id="ld2" value="↑ 7: false&lt;br&gt;↑ 9: thành công" style="text;fontSize=12;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="758" y="450" width="200" height="40" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -1218,65 +1170,65 @@
     </mxGraphModel>
   </diagram>
   <diagram id="uc03uc" name="uc03-0-use-case">
-    <mxGraphModel page="1" grid="1" gridSize="10">
+    <mxGraphModel dx="1866" dy="767" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="box" value="" style="rounded=1;arcSize=2;fillColor=none;strokeWidth=2.5;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="200" y="20" width="780" height="560" as="geometry" />
+        <mxCell id="box" parent="1" style="rounded=1;arcSize=2;fillColor=none;strokeWidth=2.5;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="560" width="780" x="200" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="title" value="UC03: QUẢN LÝ CHƯƠNG TRÌNH HỌC (MỨC 2 — BM3, QĐ3)" style="text;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="200" y="30" width="780" height="30" as="geometry" />
+        <mxCell id="title" parent="1" style="text;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;whiteSpace=wrap;html=1;" value="UC03: QUẢN LÝ CHƯƠNG TRÌNH HỌC (MỨC 2 — BM3, QĐ3)" vertex="1">
+          <mxGeometry height="30" width="780" x="200" y="30" as="geometry" />
         </mxCell>
-        <mxCell id="sep" style="endArrow=none;strokeWidth=2;html=1;" edge="1" parent="1">
+        <mxCell id="sep" edge="1" parent="1" style="endArrow=none;strokeWidth=2;html=1;">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="200" y="70" as="sourcePoint" />
             <mxPoint x="980" y="70" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="act" value="Nhân viên Giáo vụ&lt;br&gt;(Phòng Đào tạo)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;fontStyle=1;fontSize=14;strokeWidth=2;whiteSpace=nowrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="65" y="265" width="40" height="75" as="geometry" />
+        <mxCell id="act" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;fontStyle=1;fontSize=14;strokeWidth=2;whiteSpace=nowrap;html=1;" value="Nhân viên Giáo vụ&lt;br&gt;(Phòng Đào tạo)" vertex="1">
+          <mxGeometry height="75" width="40" x="65" y="265" as="geometry" />
         </mxCell>
-        <mxCell id="u1" value="Xem khung CTH&lt;br&gt;theo Ngành (UC03.1)" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="230" y="100" width="300" height="70" as="geometry" />
+        <mxCell id="u1" parent="1" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" value="Xem khung CTH&lt;br&gt;theo Ngành (UC03.1)" vertex="1">
+          <mxGeometry height="70" width="300" x="230" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="u2" value="Thêm môn vào&lt;br&gt;khung CTH (UC03.2)" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="230" y="220" width="300" height="70" as="geometry" />
+        <mxCell id="u2" parent="1" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" value="Thêm môn vào&lt;br&gt;khung CTH (UC03.2)" vertex="1">
+          <mxGeometry height="70" width="300" x="230" y="220" as="geometry" />
         </mxCell>
-        <mxCell id="u4" value="Sửa mục khung CTH&lt;br&gt;(Học kỳ, Ghi chú) (UC03.4)" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="230" y="340" width="300" height="70" as="geometry" />
+        <mxCell id="u4" parent="1" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" value="Sửa mục khung CTH&lt;br&gt;(Học kỳ, Ghi chú) (UC03.4)" vertex="1">
+          <mxGeometry height="70" width="300" x="230" y="340" as="geometry" />
         </mxCell>
-        <mxCell id="u3" value="Xóa môn khỏi&lt;br&gt;khung CTH (UC03.3)" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="230" y="460" width="300" height="70" as="geometry" />
+        <mxCell id="u3" parent="1" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" value="Xóa môn khỏi&lt;br&gt;khung CTH (UC03.3)" vertex="1">
+          <mxGeometry height="70" width="300" x="230" y="460" as="geometry" />
         </mxCell>
-        <mxCell id="p1x" value="Xuất khung CTH&lt;br&gt;ra PDF (BM3)" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="650" y="100" width="300" height="70" as="geometry" />
+        <mxCell id="p1x" parent="1" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" value="Xuất khung CTH&lt;br&gt;ra PDF (BM3)" vertex="1">
+          <mxGeometry height="70" width="300" x="650" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="p2x" value="Kiểm tra không trùng&lt;br&gt;môn trong Ngành (QĐ3)" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="650" y="220" width="300" height="70" as="geometry" />
+        <mxCell id="p2x" parent="1" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" value="Kiểm tra không trùng&lt;br&gt;môn trong Ngành (QĐ3)" vertex="1">
+          <mxGeometry height="70" width="300" x="650" y="220" as="geometry" />
         </mxCell>
-        <mxCell id="p3x" value="Kiểm tra môn chưa mở&lt;br&gt;lớp trong kỳ" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="650" y="460" width="300" height="70" as="geometry" />
+        <mxCell id="p3x" parent="1" style="ellipse;strokeWidth=2;fontStyle=1;fontSize=14;whiteSpace=wrap;html=1;" value="Kiểm tra môn chưa mở&lt;br&gt;lớp trong kỳ" vertex="1">
+          <mxGeometry height="70" width="300" x="650" y="460" as="geometry" />
         </mxCell>
-        <mxCell id="s1" style="endArrow=none;strokeWidth=2;html=1;" edge="1" parent="1" source="act" target="u1">
+        <mxCell id="s1" edge="1" parent="1" source="act" style="endArrow=none;strokeWidth=2;html=1;" target="u1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="s2" style="endArrow=none;strokeWidth=2;html=1;" edge="1" parent="1" source="act" target="u2">
+        <mxCell id="s2" edge="1" parent="1" source="act" style="endArrow=none;strokeWidth=2;html=1;" target="u2">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="s4" style="endArrow=none;strokeWidth=2;html=1;" edge="1" parent="1" source="act" target="u4">
+        <mxCell id="s4" edge="1" parent="1" source="act" style="endArrow=none;strokeWidth=2;html=1;" target="u4">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="s3" style="endArrow=none;strokeWidth=2;html=1;" edge="1" parent="1" source="act" target="u3">
+        <mxCell id="s3" edge="1" parent="1" source="act" style="endArrow=none;strokeWidth=2;html=1;" target="u3">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="d1x" value="«extend»" style="endArrow=open;endSize=10;dashed=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;verticalAlign=bottom;html=1;" edge="1" parent="1" source="p1x" target="u1">
+        <mxCell id="d1x" edge="1" parent="1" source="p1x" style="endArrow=open;endSize=10;dashed=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;verticalAlign=bottom;html=1;" target="u1" value="«extend»">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="d2x" value="«include»" style="endArrow=open;endSize=10;dashed=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;verticalAlign=bottom;html=1;" edge="1" parent="1" source="u2" target="p2x">
+        <mxCell id="d2x" edge="1" parent="1" source="u2" style="endArrow=open;endSize=10;dashed=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;verticalAlign=bottom;html=1;" target="p2x" value="«include»">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="d3x" value="«include»" style="endArrow=open;endSize=10;dashed=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;verticalAlign=bottom;html=1;" edge="1" parent="1" source="u3" target="p3x">
+        <mxCell id="d3x" edge="1" parent="1" source="u3" style="endArrow=open;endSize=10;dashed=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;verticalAlign=bottom;html=1;" target="p3x" value="«include»">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
