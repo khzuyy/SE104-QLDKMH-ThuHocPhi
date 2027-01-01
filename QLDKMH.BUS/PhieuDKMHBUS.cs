@@ -19,21 +19,61 @@ public sealed class PhieuDKMHBUS
     public PhieuDKMHDTO? GetByMSSVAndHocKy(string mssv, string maHocKy)
         => _dal.GetByMSSVAndHocKy(mssv, maHocKy);
 
+    public HashSet<string> GetMonHocDaDangKyKyTruoc(string mssv, string maHocKy)
+        => _dal.GetPreviousRegisteredMonHocIds(mssv, maHocKy);
+
     public void GetQuyDinhDangKy(
         out int minTc,
         out int maxTc,
-        out decimal donGiaLt,
-        out decimal donGiaTh,
         out bool choPhepNgoaiCth,
         out int soNgayHuy)
     {
         minTc = int.TryParse(_tsDAL.GetGiaTri("SoTCToiThieu"), out var mn) ? mn : 10;
         maxTc = int.TryParse(_tsDAL.GetGiaTri("SoTCToiDa"), out var mx) ? mx : 24;
-        donGiaLt = decimal.TryParse(_tsDAL.GetGiaTri("DonGiaTinChiLT"), out var lt) ? lt : 27000m;
-        donGiaTh = decimal.TryParse(_tsDAL.GetGiaTri("DonGiaTinChiTH"), out var th) ? th : 37000m;
         choPhepNgoaiCth = (_tsDAL.GetGiaTri("AD_DKMonNgoaiCTH") ?? "0") == "1";
         soNgayHuy = int.TryParse(_tsDAL.GetGiaTri("SoNgayChoPhepHuyMon"), out var ng) ? ng : 14;
     }
+
+    private static string NgoaiThoiGianDangKy(HocKyDTO hk)
+        => hk.NgayMoDangKy == default
+            ? $"{hk.TenHocKy} ({hk.NamHoc}) chưa mở đăng ký học phần."
+            : $"Ngoài thời gian đăng ký của {hk.TenHocKy} ({hk.NamHoc}): từ {hk.NgayMoDangKy:dd/MM/yyyy} đến {hk.NgayDongDangKy:dd/MM/yyyy}.";
+
+    public bool HuyPhieuDKMH(string mssv, string maHocKy, bool isStudentActor, out string message)
+    {
+        var hk = _mmDAL.GetHocKyById((maHocKy ?? string.Empty).Trim());
+        var phieu = hk == null ? null : _dal.GetByMSSVAndHocKy((mssv ?? string.Empty).Trim(), hk.MaHocKy);
+        if (hk == null || phieu == null)
+        {
+            message = "Không tìm thấy phiếu đăng ký học phần cần hủy.";
+            return false;
+        }
+        if (!hk.DangMoDangKy)
+        {
+            message = NgoaiThoiGianDangKy(hk);
+            return false;
+        }
+
+        GetQuyDinhDangKy(out _, out _, out _, out var soNgayHuy);
+        // Same as dropping one subject: the drop limit binds students, staff only the registration window.
+        if (isStudentActor && QuaHanHuy(hk, soNgayHuy))
+        {
+            message = $"Đã quá thời hạn cho phép hủy phiếu ({soNgayHuy} ngày kể từ ngày mở đăng ký {hk.NgayMoDangKy:dd/MM/yyyy}).";
+            return false;
+        }
+
+        if (!_dal.CancelRegistrationTransaction(phieu.SoPhieuDK))
+        {
+            message = $"Không thể hủy phiếu {phieu.SoPhieuDK} vì đã có khoản học phí được thu.";
+            return false;
+        }
+
+        message = $"Đã hủy phiếu đăng ký {phieu.SoPhieuDK}.";
+        return true;
+    }
+
+    private static bool QuaHanHuy(HocKyDTO hk, int soNgayHuy)
+        => (DateTime.Today - hk.NgayMoDangKy.Date).TotalDays > soNgayHuy;
 
     public bool LuuPhieuDKMH(
         string mssv,
@@ -61,6 +101,12 @@ public sealed class PhieuDKMHBUS
             return false;
         }
 
+        if (!hk.DangMoDangKy)
+        {
+            message = NgoaiThoiGianDangKy(hk);
+            return false;
+        }
+
         var distinctIds = (selectedMaMonMos ?? Array.Empty<string>())
             .Where(x => !string.IsNullOrWhiteSpace(x))
             .Select(x => x.Trim())
@@ -73,7 +119,7 @@ public sealed class PhieuDKMHBUS
             return false;
         }
 
-        GetQuyDinhDangKy(out var minTc, out var maxTc, out var donGiaLt, out var donGiaTh, out var choPhepNgoaiCth, out var soNgayHuy);
+        GetQuyDinhDangKy(out var minTc, out var maxTc, out var choPhepNgoaiCth, out var soNgayHuy);
 
         var existing = _dal.GetByMSSVAndHocKy(mssv, maHocKy);
         var isUpdate = existing != null;
@@ -98,20 +144,40 @@ public sealed class PhieuDKMHBUS
             selectedClasses.Add(mm);
         }
 
-        // Kiểm tra môn tiên quyết (đã đăng ký ở kỳ trước hoặc cùng đợt đăng ký)
-        var currentMonHocIds = selectedClasses.Select(x => x.MaMonHoc).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Prerequisites count only if registered in an earlier semester.
         foreach (var mm in selectedClasses)
         {
             if (!string.IsNullOrWhiteSpace(mm.MaMonTienQuyet) &&
-                !prevMonHocIds.Contains(mm.MaMonTienQuyet) &&
-                !currentMonHocIds.Contains(mm.MaMonTienQuyet))
+                !prevMonHocIds.Contains(mm.MaMonTienQuyet))
             {
-                message = $"Môn {mm.MaMonHoc} ({mm.TenMonHoc}) yêu cầu môn tiên quyết {mm.MaMonTienQuyet}.";
+                message = $"Môn {mm.MaMonHoc} ({mm.TenMonHoc}) yêu cầu môn tiên quyết {mm.MaMonTienQuyet} đã đăng ký ở học kỳ trước.";
                 return false;
             }
         }
 
-        var tongTc = selectedClasses.Sum(x => x.SoTinChi);
+        // Kept lines stay frozen (credits and unit price); only new lines use the current values.
+        var oldLines = existing?.ChiTiet.ToDictionary(c => c.MaMonMo, StringComparer.OrdinalIgnoreCase)
+            ?? new Dictionary<string, CTPhieuDKMHDTO>(StringComparer.OrdinalIgnoreCase);
+
+        var chiTietMoi = new List<CTPhieuDKMHDTO>(selectedClasses.Count);
+        foreach (var mm in selectedClasses)
+        {
+            if (!oldLines.TryGetValue(mm.MaMonMo, out var line))
+            {
+                var unitPrice = mm.DonGiaTinChi;
+                line = new CTPhieuDKMHDTO
+                {
+                    MaMonMo = mm.MaMonMo,
+                    SoTinChi = mm.SoTinChi,
+                    DonGiaTaiThoiDiemDK = unitPrice,
+                    HocPhiMon = mm.SoTinChi * unitPrice
+                };
+            }
+            chiTietMoi.Add(line);
+        }
+        var tongGoc = chiTietMoi.Sum(x => x.HocPhiMon);
+
+        var tongTc = chiTietMoi.Sum(x => x.SoTinChi);
         if (tongTc < minTc || tongTc > maxTc)
         {
             message = $"Tổng số tín chỉ đăng ký ({tongTc} TC) phải nằm trong quy định {minTc}–{maxTc} tín chỉ.";
@@ -124,36 +190,12 @@ public sealed class PhieuDKMHBUS
             var hasRemoved = oldSet.Any(oldId => !distinctIds.Contains(oldId, StringComparer.OrdinalIgnoreCase));
             if (hasRemoved && isStudentActor)
             {
-                var daysSince = (DateTime.Today - existing.NgayLap.Date).TotalDays;
-                if (daysSince > soNgayHuy)
+                if (QuaHanHuy(hk, soNgayHuy))
                 {
-                    message = $"Đã quá thời hạn cho phép hủy môn ({soNgayHuy} ngày kể từ ngày lập phiếu {existing.NgayLap:dd/MM/yyyy}).";
+                    message = $"Đã quá thời hạn cho phép hủy môn ({soNgayHuy} ngày kể từ ngày mở đăng ký {hk.NgayMoDangKy:dd/MM/yyyy}).";
                     return false;
                 }
             }
-        }
-
-        // Tính chi tiết & đóng băng đơn giá (giữ đơn giá cũ nếu môn đã nằm trong phiếu trước đó)
-        var oldPriceMap = existing?.ChiTiet.ToDictionary(c => c.MaMonMo, c => c.DonGiaTaiThoiDiemDK, StringComparer.OrdinalIgnoreCase)
-            ?? new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
-
-        var chiTietMoi = new List<CTPhieuDKMHDTO>(selectedClasses.Count);
-        decimal tongGoc = 0m;
-        foreach (var mm in selectedClasses)
-        {
-            var unitPrice = oldPriceMap.TryGetValue(mm.MaMonMo, out var frozenPrice)
-                ? frozenPrice
-                : (string.Equals(mm.MaLoaiMon, "TH", StringComparison.OrdinalIgnoreCase) ? donGiaTh : donGiaLt);
-
-            var hocPhiMon = mm.SoTinChi * unitPrice;
-            tongGoc += hocPhiMon;
-            chiTietMoi.Add(new CTPhieuDKMHDTO
-            {
-                MaMonMo = mm.MaMonMo,
-                SoTinChi = mm.SoTinChi,
-                DonGiaTaiThoiDiemDK = unitPrice,
-                HocPhiMon = hocPhiMon
-            });
         }
 
         var tiLeGiam = isUpdate && existing != null ? existing.TiLeGiamApDung : sv.TiLeGiamHocPhi;
@@ -167,7 +209,8 @@ public sealed class PhieuDKMHBUS
 
         var phieu = new PhieuDKMHDTO
         {
-            SoPhieuDK = isUpdate && existing != null ? existing.SoPhieuDK : _dal.GenerateNextSoPhieuDK(hk.NamHoc),
+            SoPhieuDK = existing?.SoPhieuDK ?? string.Empty, // new slips are numbered inside the transaction
+            NamHoc = hk.NamHoc,
             MSSV = sv.MSSV,
             MaHocKy = hk.MaHocKy,
             TongSoTinChi = tongTc,

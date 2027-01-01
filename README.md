@@ -174,17 +174,46 @@ Mở `QLDKMH.Web/appsettings.json` và đối chiếu `DefaultConnection`:
 }
 ```
 
+**Linux / SQL Server chạy bằng Docker:** không có Windows authentication, ghi đè chuỗi kết nối bằng biến môi trường (không sửa `appsettings.json`, không commit mật khẩu):
+```bash
+export SA_PASSWORD='<mật khẩu mạnh của bạn>'
+docker run -d --name qldkmh-sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$SA_PASSWORD" -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+# đợi SQL Server khởi động xong (khoảng 30 giây)
+docker cp database/QLDKMH_THUHP.sql qldkmh-sql:/tmp/
+docker exec qldkmh-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -C -I -f 65001 -i /tmp/QLDKMH_THUHP.sql
+export ConnectionStrings__DefaultConnection="Server=localhost;Database=QLDKMH_THUHP;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True;"
+```
+Chạy test trên database riêng: tạo `QLDKMH_THUHP_TEST` từ cùng script (đổi tên database), rồi trỏ `ConnectionStrings__DefaultConnection` vào đó trước khi `dotnet test`.
+
 **4. Khởi chạy ứng dụng Web**
 ```powershell
 dotnet run --project QLDKMH.Web
 ```
 Mở trình duyệt tại **`http://localhost:5006`**.
 
+**Chạy ngoài môi trường Development:** hãy dùng một database mới tạo từ script. Trên database mới, ứng dụng không đặt mật khẩu mẫu; chỉ tài khoản `admin` được đặt mật khẩu đầu tiên từ biến môi trường `AdminInitialPassword` (tối thiểu 8 ký tự, có chữ hoa, chữ số, ký tự đặc biệt). Database đã từng chạy ở Development vẫn giữ các mật khẩu mẫu (và `AdminInitialPassword` không ghi đè chúng): phải đổi mật khẩu hoặc khóa các tài khoản đó trước khi đưa vào dùng thật. Ứng dụng tự chuyển sang HTTPS nên máy chủ cần có chứng chỉ.
+
+### Sao lưu và phục hồi CSDL
+
+Đường dẫn tệp `.bak` là đường dẫn trên máy chạy SQL Server, tài khoản dịch vụ SQL Server phải ghi được vào đó. `restore.sql` **ghi đè toàn bộ** database, hãy tắt ứng dụng web trước khi chạy.
+
+```powershell
+sqlcmd -S localhost -E -C -b -v DB="QLDKMH_THUHP" FILE="C:\Backup\qldkmh.bak" -i database\backup.sql
+sqlcmd -S localhost -E -C -b -v DB="QLDKMH_THUHP" FILE="C:\Backup\qldkmh.bak" -i database\restore.sql
+```
+
+Với Docker:
+```bash
+docker cp database/backup.sql qldkmh-sql:/tmp/
+docker exec qldkmh-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -C -b -v DB="QLDKMH_THUHP" FILE="/var/opt/mssql/data/qldkmh.bak" -i /tmp/backup.sql
+docker cp qldkmh-sql:/var/opt/mssql/data/qldkmh.bak ./qldkmh.bak   # giữ bản sao ngoài container
+```
+
 <details>
 <summary>🔧 Xử lý các lỗi cài đặt thường gặp</summary>
 
 - **Dùng SQL Server Express (`SQLEXPRESS`):** Thay `-S localhost` bằng `-S .\SQLEXPRESS` khi chạy `sqlcmd` và sửa `Server=.\SQLEXPRESS` trong `QLDKMH.Web/appsettings.json`.
-- **Lỗi `Msg 1934` hoặc lỗi dấu tiếng Việt:** Chạy lại bước 2 với đầy đủ cờ `-I -f 65001` (script có sẵn khối `DROP DATABASE` làm sạch lại từ đầu).
+- **Lỗi `Msg 1934` hoặc lỗi dấu tiếng Việt:** Xóa database `QLDKMH_THUHP` (mất toàn bộ dữ liệu trong đó) rồi chạy lại bước 2 với đầy đủ cờ `-I -f 65001`. Chạy lại script trên database đã có bảng chỉ bổ sung các cột mới còn thiếu, không đụng dữ liệu.
 - **Trùng cổng mặc định `5006`:** Chạy kèm tham số cổng tùy chọn: `dotnet run --project QLDKMH.Web --urls http://localhost:5050`.
 
 </details>
@@ -193,7 +222,7 @@ Mở trình duyệt tại **`http://localhost:5006`**.
 
 ## 🔑 Tài khoản trải nghiệm
 
-Trong lần khởi chạy đầu tiên, hệ thống tự động băm `PBKDF2-SHA256` cho 4 tài khoản mẫu đại diện đủ 4 tác nhân:
+Trong lần khởi chạy đầu tiên ở môi trường Development, hệ thống tự động băm `PBKDF2-SHA256` cho 4 tài khoản mẫu đại diện đủ 4 tác nhân:
 
 | Tên đăng nhập | Vai trò (`MaVaiTro`) | Mật khẩu | Phạm vi truy cập |
 | :--- | :--- | :--- | :--- |
