@@ -2,7 +2,7 @@
 -- HỆ THỐNG WEB QUẢN LÝ ĐĂNG KÝ MÔN HỌC VÀ THU HỌC PHÍ CỦA SINH VIÊN (SE104)
 -- Nhóm 25 - Lớp SE104.R13 - UIT
 -- Hệ quản trị CSDL: Microsoft SQL Server (T-SQL)
--- Đồng bộ 100% với Chương 3 (20 Bảng, 2 Views, 7 Indexes, 14 Tham số QĐ1–QĐ7)
+-- Đồng bộ 100% với Chương 3 (22 bảng, 2 view, 7 index và 1 filtered unique index, 9 tham số QĐ1–QĐ7)
 -- =============================================================================
 
 IF DB_ID(N'QLDKMH_THUHP') IS NULL
@@ -116,7 +116,7 @@ END
 GO
 
 -- =============================================================================
--- PHẦN 1: TẠO 20 BẢNG DỮ LIỆU THEO ĐÚNG THỨ TỰ KHÓA NGOẠI (3NF + TIẾN HÓA)
+-- PHẦN 1: TẠO 22 BẢNG DỮ LIỆU THEO ĐÚNG THỨ TỰ KHÓA NGOẠI (3NF + TIẾN HÓA)
 -- =============================================================================
 
 -- 1. PHANQUYEN
@@ -458,7 +458,7 @@ CREATE NONCLUSTERED INDEX IX_PHIEUTHU_SoPhieuDK
 GO
 
 -- =============================================================================
--- PHẦN 3: TẠO 2 KHUNG NHÌN READ-ONLY PHỤC VỤ TRA CỨU (MỤC 3.2.12.7)
+-- PHẦN 3: TẠO 2 KHUNG NHÌN READ-ONLY PHỤC VỤ TRA CỨU (MỤC 3.2.12.8)
 -- =============================================================================
 
 CREATE VIEW dbo.v_TraCuuSinhVien
@@ -512,7 +512,7 @@ INNER JOIN dbo.HOCKY hk    ON p.MaHocKy = hk.MaHocKy;
 GO
 
 -- =============================================================================
--- PHẦN 4: DỮ LIỆU KHỞI TẠO CHUẨN (14 THAM SỐ, RBAC 13 MÀN HÌNH & DỮ LIỆU MẪU)
+-- PHẦN 4: DỮ LIỆU KHỞI TẠO CHUẨN (9 THAM SỐ, RBAC 14 MÀN HÌNH & DỮ LIỆU MẪU)
 -- =============================================================================
 
 -- 4.1. 4 vai trò RBAC
@@ -555,7 +555,7 @@ INSERT INTO dbo.THAMSO (TenThamSo, GiaTri, KieuDuLieu, DonViTinh, GiaiThich) VAL
 ('SoNgayChoPhepHuyMon',  N'14',    'int',     N'Ngày',    N'QĐ5-MR: Số ngày cho phép hiệu chỉnh/hủy môn kể từ ngày mở ĐK');
 GO
 
--- 4.4. Bảng tham số danh mục còn lại (LOAIMON, DOITUONG - Bảng 3.28 mục 12–13)
+-- 4.4. Bảng tham số danh mục còn lại (LOAIMON, DOITUONG - Bảng 3.28 mục 10–12)
 INSERT INTO dbo.LOAIMON (MaLoaiMon, TenLoaiMon, SoTietTrenMotTC, DonGiaTinChi) VALUES
 ('LT', N'Lý thuyết',  15, 27000),
 ('TH', N'Thực hành',  30, 37000);

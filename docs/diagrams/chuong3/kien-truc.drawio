@@ -75,13 +75,13 @@
         <mxCell id="7" value="«executionEnvironment»&lt;br&gt;SQL Server&lt;br&gt;QLDKMH_THUHP" style="rounded=0;fillColor=#ffe6cc;whiteSpace=wrap;html=1;" vertex="1" parent="1">
           <mxGeometry x="605" y="220" width="140" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="8" value="HTTP" style="endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" edge="1" parent="1" source="3" target="5">
+        <mxCell id="8" value="HTTPS" style="endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" edge="1" parent="1" source="3" target="5">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="9" value="TDS :1433" style="endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" edge="1" parent="1" source="5" target="7">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="10" value="Khi chạy thử, cả ba nằm trên cùng một máy (http://localhost:5006)" style="text;align=center;fontStyle=2;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+        <mxCell id="10" value="Môi trường chạy thử: cả ba nằm trên cùng một máy (http://localhost:5006)" style="text;align=center;fontStyle=2;whiteSpace=wrap;html=1;" vertex="1" parent="1">
           <mxGeometry x="160" y="360" width="480" height="30" as="geometry" />
         </mxCell>
       </root>

@@ -147,7 +147,9 @@ public class SinhVienDAL
                 MaHuyen = @MaHuyen,
                 MaDoiTuong = @MaDoiTuong,
                 MaNganh = @MaNganh
-            WHERE MSSV = @MSSV");
+            WHERE MSSV = @MSSV;
+            -- The linked account keeps a copy of the name.
+            UPDATE dbo.TAIKHOAN SET HoTen = @HoTen WHERE MSSV = @MSSV;");
 
     private bool Save(SinhVienDTO sv, string sql)
         => _db.ExecuteTransaction((conn, trans) =>

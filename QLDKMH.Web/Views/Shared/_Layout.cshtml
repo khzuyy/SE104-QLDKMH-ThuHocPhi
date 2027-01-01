@@ -1,5 +1,4 @@
 @using System.Security.Claims
-@using QLDKMH.BUS
 @using QLDKMH.DTO
 @{
     var isAuth = User.Identity is { IsAuthenticated: true };
@@ -13,11 +12,10 @@
 
     var allowedScreens = ViewBag.AllowedScreens as List<string>
         ?? Context.Items["AllowedScreens"] as List<string>
-        ?? (string.IsNullOrEmpty(maVaiTro) ? new List<string>() : TaiKhoanBUS.Instance.KiemTraPhanQuyen(maVaiTro));
+        ?? new List<string>();
 
     var activeHocKy = ViewBag.ActiveHocKy as HocKyDTO
-        ?? Context.Items["ActiveHocKy"] as HocKyDTO
-        ?? BaoCaoBUS.Instance.GetActiveHocKy();
+        ?? Context.Items["ActiveHocKy"] as HocKyDTO;
 
     var nameParts = hoTen.Split(' ', StringSplitOptions.RemoveEmptyEntries);
     var initials = nameParts.Length >= 2

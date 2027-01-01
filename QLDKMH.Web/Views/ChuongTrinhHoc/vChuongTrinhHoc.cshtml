@@ -288,7 +288,15 @@
 
         function openAddCthModal() {
             document.getElementById("cthAddError").classList.add("d-none");
+            // Prefill from the page filter so a course does not silently go to the first major.
+            const maNganh = @Html.Raw(JsonSerializer.Serialize(Model.MaNganh));
+            const nganh = CTH_NGANHS.find(n => n.maNganh === maNganh);
+            const maKhoa = nganh?.maKhoa || @Html.Raw(JsonSerializer.Serialize(Model.MaKhoa));
+            if (maKhoa) document.getElementById("cthAddKhoa").value = maKhoa;
             fillNganhByKhoa(document.getElementById("cthAddKhoa").value);
+            if (nganh) document.getElementById("cthAddNganh").value = nganh.maNganh;
+            const hocKy = "@Model.HocKyCT";
+            if (hocKy) document.getElementById("cthAddHk").value = hocKy;
             cthAddModal.show();
         }
 

@@ -13,6 +13,7 @@ public sealed class DanhMucBUS
 
     private readonly DanhMucDAL _dal = new();
     private readonly SinhVienDAL _svDAL = new();
+    private readonly MonHocDAL _monHocDAL = new();
 
     private DanhMucBUS() { }
 
@@ -26,7 +27,8 @@ public sealed class DanhMucBUS
         {
             var cot = dm.Cot[i];
             var raw = giaTri.TryGetValue(cot.Cot, out var v) ? v.Trim() : string.Empty;
-            var laSo = decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out var so);
+            // Whole numbers take digits only: invariant parsing would read "27.000" as 27.
+            var laSo = decimal.TryParse(raw, cot.Kieu == KieuCot.PhanTram ? NumberStyles.Number : NumberStyles.None, CultureInfo.InvariantCulture, out var so);
             switch (cot.Kieu)
             {
                 case KieuCot.CoKhong:
@@ -73,10 +75,15 @@ public sealed class DanhMucBUS
             return false;
         }
 
+        if (laSua && dm.Bang == "LOAIMON" &&
+            !MonHocBUS.Instance.KiemTraDinhMuc((string)values[0], Convert.ToInt32(values[Cot(dm, "SoTietTrenMotTC")]), out message))
+            return false;
+
         try
         {
             var ok = laSua ? _dal.Update(dm, values) : _dal.Insert(dm, values);
             if (ok) ApDungLaiDoiTuong(dm);
+            if (ok && dm.Bang == "LOAIMON") _monHocDAL.TinhLaiSoTinChi();
             message = ok ? $"Đã lưu {dm.TieuDe.ToLower()} {values[0]}." : $"Không tìm thấy {values[0]} để cập nhật.";
             return ok;
         }

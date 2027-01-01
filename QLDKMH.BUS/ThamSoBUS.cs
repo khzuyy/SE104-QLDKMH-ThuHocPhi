@@ -10,6 +10,8 @@ public sealed class ThamSoBUS
     public static ThamSoBUS Instance => _lazy.Value;
 
     private readonly ThamSoDAL _dal = new();
+    private readonly SinhVienDAL _svDAL = new();
+    private readonly MonHocDAL _monHocDAL = new();
 
     private ThamSoBUS() { }
 
@@ -84,6 +86,8 @@ public sealed class ThamSoBUS
                 message = $"Định mức số tiết/tín chỉ của loại môn {maLm} phải lớn hơn 0.";
                 return false;
             }
+            if (!MonHocBUS.Instance.KiemTraDinhMuc(maLm, soTiet, out message))
+                return false;
         }
 
         foreach (var (maDt, tiLe) in doiTuongValues)
@@ -133,6 +137,9 @@ public sealed class ThamSoBUS
         }
 
         var ok = _dal.SaveAllTransaction(thamSoValues, loaiMonValues, doiTuongValues, hanDongValues, dangKyValues, donGiaValues);
+        // QD1: rates break priority ties and pick the default object.
+        if (ok) _svDAL.ApDungDoiTuong();
+        if (ok) _monHocDAL.TinhLaiSoTinChi();
         message = ok ? "Đã cập nhật toàn bộ quy định và tham số hệ thống." : "Không thể lưu cấu hình tham số.";
         return ok;
     }
@@ -163,9 +170,16 @@ public sealed class ThamSoBUS
             ["VSVX"] = 0.30m,
             ["KUT"] = 0.00m
         };
+        foreach (var (maLm, soTiet) in lm)
+        {
+            if (!MonHocBUS.Instance.KiemTraDinhMuc(maLm, soTiet, out message))
+                return false;
+        }
         // Semester dates are operating data, not rule defaults: leave them untouched.
         var ok = _dal.SaveAllTransaction(ts, lm, dt, new Dictionary<string, DateTime>(), donGiaValues:
             new Dictionary<string, decimal> { ["LT"] = 27000m, ["TH"] = 37000m });
+        if (ok) _svDAL.ApDungDoiTuong();
+        if (ok) _monHocDAL.TinhLaiSoTinChi();
         message = ok ? "Đã khôi phục toàn bộ tham số về giá trị mặc định chuẩn." : "Không thể khôi phục tham số mặc định.";
         return ok;
     }

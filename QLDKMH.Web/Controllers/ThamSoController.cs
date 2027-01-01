@@ -56,7 +56,7 @@ public class ThamSoController : Controller
             }
             else if (key.StartsWith("gia_", StringComparison.OrdinalIgnoreCase))
             {
-                if (!decimal.TryParse(val, NumberStyles.Number, CultureInfo.InvariantCulture, out var gia))
+                if (!decimal.TryParse(val, NumberStyles.None, CultureInfo.InvariantCulture, out var gia))
                     return Json(new { success = false, message = $"Đơn giá tín chỉ cho loại môn {key[4..]} không hợp lệ." });
                 giaMap[key[4..]] = gia;
             }

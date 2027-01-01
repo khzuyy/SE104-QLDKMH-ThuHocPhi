@@ -121,7 +121,7 @@
                         <th>STT</th>
                         <th>MSSV</th>
                         <th>Sinh viên</th>
-                        <th>Đối tượng</th>
+                        <th>Đối tượng hiện tại</th>
                         <th class="text-end">Học phí gốc</th>
                         <th class="text-end">Phải đóng</th>
                         <th class="text-end">Đã đóng</th>
@@ -140,8 +140,9 @@
                                 <div style="font-size: 12px; color: var(--uit-muted);">@sv.TenNganh</div>
                             </td>
                             <td>
+                                <div>@sv.TenDoiTuong</div>
                                 <span class="uit-pill @(sv.TiLeGiamHocPhi > 0 ? "uit-pill-green" : "uit-pill-neutral")">
-                                    @sv.TenDoiTuong (-@((sv.TiLeGiamHocPhi * 100m).ToString("0"))%)
+                                    Giảm trên phiếu: @((sv.TiLeGiamHocPhi * 100m).ToString("0"))%
                                 </span>
                             </td>
                             <td class="text-end">@sv.TongHocPhiGoc.ToString("N0") đ</td>
@@ -289,6 +290,9 @@
                 } else {
                     showUitToast(res.message || "Không thể chốt báo cáo.", "danger");
                 }
+            } catch {
+                // Also covers non-JSON error pages, where resp.json() throws.
+                showUitToast("Không thể chốt báo cáo: lỗi máy chủ hoặc mất kết nối.", "danger");
             } finally {
                 btn.disabled = false;
             }

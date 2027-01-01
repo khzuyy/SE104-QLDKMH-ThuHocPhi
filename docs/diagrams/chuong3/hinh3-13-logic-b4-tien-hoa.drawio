@@ -1,0 +1,125 @@
+<mxfile host="localhost">
+  <diagram id="o20napsz-ojzv" name="Page-1">
+    <mxGraphModel dx="9330" dy="3835" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ti" parent="1" style="text;fontStyle=1;fontSize=20;whiteSpace=wrap;html=1;" value="Bước 4 – Tính tiến hóa: đơn giá, tỷ lệ giảm, giới hạn tín chỉ, thời gian đăng ký" vertex="1">
+          <mxGeometry height="30" width="900" x="40" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="ts" parent="1" style="swimlane;startSize=36;collapsible=0;fillColor=#333333;swimlaneFillColor=#ffffff;fontColor=#ffffff;fontStyle=1;fontSize=17;whiteSpace=wrap;html=1;" value="THAMSO" vertex="1">
+          <mxGeometry height="84" width="340" x="40" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ts1" parent="ts" style="text;fontSize=15;spacingLeft=8;whiteSpace=wrap;html=1;" value="&lt;u&gt;&lt;b&gt;[PK] TenThamSo&lt;/b&gt;&lt;/u&gt;&lt;br&gt;GiaTri" vertex="1">
+          <mxGeometry height="40" width="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ts2" parent="ts" style="text;fontSize=15;align=right;spacingRight=8;whiteSpace=wrap;html=1;" value="varchar(50)&lt;br&gt;nvarchar(100)" vertex="1">
+          <mxGeometry height="40" width="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="dh" parent="1" style="swimlane;startSize=36;collapsible=0;fillColor=#333333;swimlaneFillColor=#ffffff;fontColor=#ffffff;fontStyle=1;fontSize=17;whiteSpace=wrap;html=1;" value="PHIEUDKMH_DAHUY" vertex="1">
+          <mxGeometry height="84" width="340" x="40" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="dh0" parent="dh" style="fillColor=#fff2a8;strokeColor=#000000;whiteSpace=wrap;html=1;" vertex="1">
+          <mxGeometry height="37" width="332" x="4" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="dh1" parent="dh" style="text;fontSize=15;spacingLeft=8;whiteSpace=wrap;html=1;" value="&lt;u&gt;&lt;b&gt;[PK] SoPhieuDK&lt;/b&gt;&lt;/u&gt;&lt;br&gt;NgayHuy" vertex="1">
+          <mxGeometry height="40" width="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="dh2" parent="dh" style="text;fontSize=15;align=right;spacingRight=8;whiteSpace=wrap;html=1;" value="varchar(15)&lt;br&gt;datetime" vertex="1">
+          <mxGeometry height="40" width="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ct" parent="1" style="swimlane;startSize=36;collapsible=0;fillColor=#333333;swimlaneFillColor=#ffffff;fontColor=#ffffff;fontStyle=1;fontSize=17;whiteSpace=wrap;html=1;" value="CTPHIEUDKMH" vertex="1">
+          <mxGeometry height="138" width="340" x="40" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="ct0" parent="ct" style="fillColor=#fff2a8;strokeColor=#000000;whiteSpace=wrap;html=1;" vertex="1">
+          <mxGeometry height="37" width="332" x="4" y="99" as="geometry" />
+        </mxCell>
+        <mxCell id="ct1" parent="ct" style="text;fontSize=15;spacingLeft=8;whiteSpace=wrap;html=1;" value="&lt;u&gt;&lt;b&gt;[PK,FK] SoPhieuDK&lt;/b&gt;&lt;/u&gt;&lt;br&gt;&lt;u&gt;&lt;b&gt;[PK,FK] MaMonMo&lt;/b&gt;&lt;/u&gt;&lt;br&gt;SoTinChi&lt;br&gt;DonGiaTaiThoiDiemDK&lt;br&gt;HocPhiMon" vertex="1">
+          <mxGeometry height="94" width="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ct2" parent="ct" style="text;fontSize=15;align=right;spacingRight=8;whiteSpace=wrap;html=1;" value="varchar(15)&lt;br&gt;varchar(15)&lt;br&gt;int&lt;br&gt;decimal(18,0)&lt;br&gt;decimal(18,0)" vertex="1">
+          <mxGeometry height="94" width="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="pd" parent="1" style="swimlane;startSize=36;collapsible=0;fillColor=#333333;swimlaneFillColor=#ffffff;fontColor=#ffffff;fontStyle=1;fontSize=17;whiteSpace=wrap;html=1;" value="PHIEUDKMH" vertex="1">
+          <mxGeometry height="228" width="340" x="480" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="pd0" parent="pd" style="fillColor=#fff2a8;strokeColor=#000000;whiteSpace=wrap;html=1;" vertex="1">
+          <mxGeometry height="91" width="332" x="4" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="pd1" parent="pd" style="text;fontSize=15;spacingLeft=8;whiteSpace=wrap;html=1;" value="&lt;u&gt;&lt;b&gt;[PK] SoPhieuDK&lt;/b&gt;&lt;/u&gt;&lt;br&gt;[FK] MSSV&lt;br&gt;[FK] MaHocKy&lt;br&gt;NgayLap&lt;br&gt;TongSoTinChi&lt;br&gt;TongHocPhiGoc&lt;br&gt;TiLeGiamApDung&lt;br&gt;TongTienPhaiDong&lt;br&gt;SoTienDaDong&lt;br&gt;SoTienConLai" vertex="1">
+          <mxGeometry height="184" width="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="pd2" parent="pd" style="text;fontSize=15;align=right;spacingRight=8;whiteSpace=wrap;html=1;" value="varchar(15)&lt;br&gt;varchar(10)&lt;br&gt;varchar(10)&lt;br&gt;datetime&lt;br&gt;int&lt;br&gt;decimal(18,0)&lt;br&gt;decimal(3,2)&lt;br&gt;decimal(18,0)&lt;br&gt;decimal(18,0)&lt;br&gt;decimal(18,0)" vertex="1">
+          <mxGeometry height="184" width="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="hk" parent="1" style="swimlane;startSize=36;collapsible=0;fillColor=#333333;swimlaneFillColor=#ffffff;fontColor=#ffffff;fontStyle=1;fontSize=17;whiteSpace=wrap;html=1;" value="HOCKY" vertex="1">
+          <mxGeometry height="138" width="300" x="920" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="hk0" parent="hk" style="fillColor=#fff2a8;strokeColor=#000000;whiteSpace=wrap;html=1;" vertex="1">
+          <mxGeometry height="37" width="292" x="4" y="99" as="geometry" />
+        </mxCell>
+        <mxCell id="hk1" parent="hk" style="text;fontSize=15;spacingLeft=8;whiteSpace=wrap;html=1;" value="&lt;u&gt;&lt;b&gt;[PK] MaHocKy&lt;/b&gt;&lt;/u&gt;&lt;br&gt;TenHocKy&lt;br&gt;NamHoc&lt;br&gt;NgayMoDangKy&lt;br&gt;NgayDongDangKy" vertex="1">
+          <mxGeometry height="94" width="300" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="hk2" parent="hk" style="text;fontSize=15;align=right;spacingRight=8;whiteSpace=wrap;html=1;" value="varchar(10)&lt;br&gt;nvarchar(50)&lt;br&gt;varchar(20)&lt;br&gt;date&lt;br&gt;date" vertex="1">
+          <mxGeometry height="94" width="300" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ds" parent="1" style="swimlane;startSize=36;collapsible=0;fillColor=#333333;swimlaneFillColor=#ffffff;fontColor=#ffffff;fontStyle=1;fontSize=17;whiteSpace=wrap;html=1;" value="DSMONHOCMO" vertex="1">
+          <mxGeometry height="156" width="340" x="480" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="ds1" parent="ds" style="text;fontSize=15;spacingLeft=8;whiteSpace=wrap;html=1;" value="&lt;u&gt;&lt;b&gt;[PK] MaMonMo&lt;/b&gt;&lt;/u&gt;&lt;br&gt;[FK] MaHocKy&lt;br&gt;[FK] MaMonHoc&lt;br&gt;SoLuongToiDa&lt;br&gt;SoLuongDaDangKy&lt;br&gt;TrangThaiMo" vertex="1">
+          <mxGeometry height="112" width="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ds2" parent="ds" style="text;fontSize=15;align=right;spacingRight=8;whiteSpace=wrap;html=1;" value="varchar(15)&lt;br&gt;varchar(10)&lt;br&gt;varchar(10)&lt;br&gt;int&lt;br&gt;int&lt;br&gt;bit" vertex="1">
+          <mxGeometry height="112" width="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="mh" parent="1" style="swimlane;startSize=36;collapsible=0;fillColor=#333333;swimlaneFillColor=#ffffff;fontColor=#ffffff;fontStyle=1;fontSize=17;whiteSpace=wrap;html=1;" value="MONHOC" vertex="1">
+          <mxGeometry height="120" width="300" x="920" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="mh1" parent="mh" style="text;fontSize=15;spacingLeft=8;whiteSpace=wrap;html=1;" value="&lt;u&gt;&lt;b&gt;[PK] MaMonHoc&lt;/b&gt;&lt;/u&gt;&lt;br&gt;TenMonHoc&lt;br&gt;[FK] MaLoaiMon&lt;br&gt;SoTinChi" vertex="1">
+          <mxGeometry height="76" width="300" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="mh2" parent="mh" style="text;fontSize=15;align=right;spacingRight=8;whiteSpace=wrap;html=1;" value="varchar(10)&lt;br&gt;nvarchar(100)&lt;br&gt;varchar(10)&lt;br&gt;int" vertex="1">
+          <mxGeometry height="76" width="300" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="lm" parent="1" style="swimlane;startSize=36;collapsible=0;fillColor=#333333;swimlaneFillColor=#ffffff;fontColor=#ffffff;fontStyle=1;fontSize=17;whiteSpace=wrap;html=1;" value="LOAIMON" vertex="1">
+          <mxGeometry height="120" width="300" x="1300" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="lm0" parent="lm" style="fillColor=#fff2a8;strokeColor=#000000;whiteSpace=wrap;html=1;" vertex="1">
+          <mxGeometry height="19" width="292" x="4" y="99" as="geometry" />
+        </mxCell>
+        <mxCell id="lm1" parent="lm" style="text;fontSize=15;spacingLeft=8;whiteSpace=wrap;html=1;" value="&lt;u&gt;&lt;b&gt;[PK] MaLoaiMon&lt;/b&gt;&lt;/u&gt;&lt;br&gt;TenLoaiMon&lt;br&gt;SoTietTrenMotTC&lt;br&gt;DonGiaTinChi" vertex="1">
+          <mxGeometry height="76" width="300" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="lm2" parent="lm" style="text;fontSize=15;align=right;spacingRight=8;whiteSpace=wrap;html=1;" value="varchar(10)&lt;br&gt;nvarchar(50)&lt;br&gt;int&lt;br&gt;decimal(18,0)" vertex="1">
+          <mxGeometry height="76" width="300" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="ct" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;endSize=10;exitX=1;exitY=0.145;html=1;entryX=0;entryY=0.89912;entryDx=0;entryDy=0;" target="pd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="ct" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;endSize=10;exitX=1;exitY=0.833;entryX=0;entryY=0.256;html=1;" target="ds">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="pd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;endSize=10;entryX=0;entryY=0.5;html=1;exitX=1;exitY=0.47807;exitDx=0;exitDy=0;" target="hk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="ds" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;endSize=10;exitX=1;exitY=0.128;entryX=0.5;entryY=1;html=1;" target="hk">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1070" y="360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="ds" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;endSize=10;exitX=1;exitY=0.705;entryX=0;entryY=0.5;html=1;" target="mh">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="mh" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;endSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="lm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fn" parent="1" style="text;fontSize=15;whiteSpace=wrap;html=1;" value="Gạch chân: khóa chính [PK]. Mũi tên đi từ bảng chứa khóa ngoại [FK] đến bảng được tham chiếu (n : 1). Nền vàng: thuộc tính thêm ở phần tiến hóa." vertex="1">
+          <mxGeometry height="24" width="1200" x="40" y="535" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

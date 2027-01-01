@@ -21,6 +21,15 @@ public sealed class MonHocMoBUS
     public List<DSMonHocMoDTO> GetList(string? maHocKy = null, string? keyword = null, bool? onlyOpen = null, string? maNganhForCth = null)
         => _dal.GetList(maHocKy, keyword, onlyOpen, maNganhForCth);
 
+    // BM4: the list shown for one semester, with the same keyword filter as the screen.
+    public byte[] XuatExcel(string maHocKy, string? keyword)
+        => ExcelBUS.Xuat("BM4",
+            new[] { "STT", "Mã môn", "Môn học", "Học kỳ", "Năm học", "Trạng thái" },
+            GetList(maHocKy, keyword).Select((m, i) => new object?[]
+            {
+                i + 1, m.MaMonHoc, m.TenMonHoc, m.TenHocKy, m.NamHoc, m.TrangThaiMo ? "Đang mở" : "Đã đóng"
+            }));
+
     // QD3: only courses that belong to at least one curriculum may be opened.
     public List<MonHocDTO> GetMonHocCoTheMo()
     {
@@ -100,11 +109,14 @@ public sealed class MonHocMoBUS
         return message.Length == 0;
     }
 
-    private string GenerateMaMonMo(string maHocKy, string maMonHoc)
+    private string GenerateMaMonMo(string maHocKy, string namHoc, string maMonHoc)
     {
         var hkPrefix = maHocKy.Split('_')[0];
         var cleanMon = maMonHoc.Replace("_", string.Empty);
-        var candidate = $"{hkPrefix}_{cleanMon}";
+        // Semester codes repeat every school year, so the code carries the year: HK1_27_SE104.
+        var year = namHoc.Trim();
+        if (year.Length > 2) year = year[^2..];
+        var candidate = $"{hkPrefix}_{year}_{cleanMon}";
         if (candidate.Length > 15) candidate = candidate[..15];
 
         if (_dal.GetById(candidate) == null)
@@ -133,7 +145,8 @@ public sealed class MonHocMoBUS
             message = "Vui lòng chọn Học kỳ và Môn học cần mở.";
             return false;
         }
-        if (_dal.GetHocKyById(mm.MaHocKy) == null)
+        var hocKy = _dal.GetHocKyById(mm.MaHocKy);
+        if (hocKy == null)
         {
             message = "Học kỳ không tồn tại.";
             return false;
@@ -161,7 +174,7 @@ public sealed class MonHocMoBUS
             return false;
         }
 
-        mm.MaMonMo = GenerateMaMonMo(mm.MaHocKy, mm.MaMonHoc);
+        mm.MaMonMo = GenerateMaMonMo(mm.MaHocKy, hocKy.NamHoc, mm.MaMonHoc);
         var ok = _dal.Insert(mm);
         message = ok ? $"Đã mở lớp {mm.MaMonHoc} (mã lớp {mm.MaMonMo}, sĩ số {mm.SoLuongToiDa})." : "Không thể mở lớp học phần.";
         return ok;

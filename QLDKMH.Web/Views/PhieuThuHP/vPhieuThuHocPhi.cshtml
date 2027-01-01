@@ -140,7 +140,7 @@
                     if (quaHan)
                     {
                         <div class="uit-callout mb-3">
-                            <strong>Lưu ý quá hạn:</strong> Đã qua hạn đóng học phí (@p.HanDongHocPhi.ToString("dd/MM/yyyy")). Hệ thống sẽ yêu cầu xác nhận đặc cách trước khi xuất biên lai.
+                            <strong>Lưu ý quá hạn:</strong> Đã qua hạn đóng học phí (@p.HanDongHocPhi.ToString("dd/MM/yyyy")). @(User.IsInRole("ADMIN") ? "Hệ thống sẽ yêu cầu xác nhận đặc cách trước khi xuất biên lai." : "Chỉ Quản trị viên được thu đặc cách.")
                         </div>
                     }
 
@@ -308,7 +308,10 @@
                 const res = await resp.json();
                 if (res.success) {
                     showUitToast(res.message, "success");
-                    setTimeout(() => location.reload(), 700);
+                    // Reopen the slip just paid: the default selection is sorted by debt and may change.
+                    const url = new URL(location.href);
+                    url.searchParams.set("soPhieuDK", form.elements.soPhieuDK.value);
+                    setTimeout(() => location.assign(url), 700);
                 } else if (res.requireOverride) {
                     document.getElementById("overrideMessage").textContent = res.message;
                     overrideModal.show();
